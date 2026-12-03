@@ -29,7 +29,7 @@ Choose a biological example to compare both buildings from the same angle. In th
 | Beta-glycosidase | [Interlocking housing clusters](/research/urban-design-atlas/#case-3) | Four folded subunits suggest four offset clusters joined at shared entrances. |
 | Beetle antifreeze protein | [Helical terraces](/research/urban-design-atlas/#case-4) | Repeating turns of the beta-helix suggest a sequence of occupied terraces. |
 | Ferritin | [Three-way courtyard entrances](/research/urban-design-atlas/#case-5) | A pore framed by three subunits suggests groups of three housing wings around each entry plaza. |
-| Clathrin | [Three-way lane network](/research/urban-design-atlas/#case-6) | Cage edges and three-way junctions inspire linked polygonal courts. |
+| Clathrin | [Three-way lane network](/research/urban-design-atlas/#case-6) | Three-way junctions connect housing to a central garden. Compare walking distances on a honeycomb and a finite Penrose rhombus patch. |
 | OmpF porin | [Constricted pedestrian lane](/research/urban-design-atlas/#case-7) | The pore’s changing width suggests a lane that narrows before opening into public space. |
 | Human aquaporin-5 | [Water-fed courtyard wall](/research/urban-design-atlas/#case-8) | Transmembrane water passages inspire vertical channels that supply an evaporating surface. |
 | Spinach aquaporin | [Gated courtyard](/research/urban-design-atlas/#case-9) | A movable protein loop suggests pivoting screens at the entrances to a court. |

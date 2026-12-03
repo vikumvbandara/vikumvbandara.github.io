@@ -30,7 +30,25 @@ function scene(i,control=false){
  if(i===2)for(let j=0;j<4;j++){let a=j*Math.PI/2,x=4*Math.cos(a),y=4*Math.sin(a);box(x,y,5,2.7,3.3,a,0,j);box(x-2*Math.sin(a),y+2*Math.cos(a),2.7,4,4,a,0,j)}
  if(i===3)for(let j=0;j<9;j++)box(.8*Math.cos(j),.8*Math.sin(j),8,4,.75,.24*j,.75*j,j%3);
  if(i===4)for(let j=0;j<3;j++){let a=j*2*Math.PI/3;for(let q=0;q<3;q++){let b=a+q*2*Math.PI/3;box(5*Math.cos(a)+2*Math.cos(b),5*Math.sin(a)+2*Math.sin(b),2.8,1.4,2.8,b,0,q)}}
- if(i===5){for(let j=0;j<3;j++){let a=j*2*Math.PI/3;ring(6,3,.75,2.6,3.1*Math.cos(a),3.1*Math.sin(a),Math.PI/6)}}
+ if(i===5){
+   const plan=clathrinPlans[control?0:1];
+   function line(a,b,width,height,z,color){
+     bar(...a,...b,width,height,0,z);
+     boxes[boxes.length-1].color=color;
+   }
+   for(const tile of plan.tiles){
+     tile.forEach((p,j)=>line(p,tile[(j+1)%tile.length],.035,.012,0,'#b6b7a3'));
+   }
+   for(const [i,j] of plan.edges){
+     const farthest=plan.route.some(([a,b])=>a===i&&b===j);
+     line(plan.points[i],plan.points[j],farthest?.22:.14,.045,.025,farthest?'#ce762d':'#258880');
+   }
+   plan.points.forEach(([x,y],j)=>{
+     if(j===0){box(x,y,.9,.9,.12,0,.05,2);boxes.at(-1).color='#477e40';}
+     else{box(x,y,.65,.65,.72,0,.22,0);}
+   });
+   return boxes;
+ }
  if(i===6)for(let sign of [-1,1]){bar(-7,5*sign,0,experiment.gap*sign,1.7,3.5);bar(0,experiment.gap*sign,7,5*sign,1.7,3.5)}
  if(i===7||i===11||i===12){box(0,2,13,3,4);for(let j=-5;j<=5;j+=i===12?2:1){if(i===7){box(j,.38,.27,.35,3.8,0,0,2);box(j,-.4,.65,1.6,.18,0,0,2)}if(i===11){for(let k=0;k<4;k++)box(j,.2,.19,.8,.8,0,k,3);box(j,-.05,1,.6,.15,0,3.9,3)}if(i===12)box(j,-.5,.24,2.4,3.8,0,0,1)}}
  if(i===8){for(let j=0;j<4;j++){let a=j*Math.PI/2;box(5*Math.cos(a),5*Math.sin(a),1.4,6,3.5,a);box(4*Math.cos(a)-3.4*Math.sin(a),4*Math.sin(a)+3.4*Math.cos(a),2.2,.24,2.4,a+.65,0,2)}}
@@ -69,7 +87,7 @@ const controlText=[
  "The control aligns the secondary blocks with their partners. The experimental clusters turn across the junctions.",
  "The control stacks the same nine plates directly above one another. The experimental stack turns and shifts like successive helical layers.",
  "The control aligns the three wings at each entrance in parallel. The experimental wings face three directions around the entry plaza.",
- "The control uses three separate polygonal courts. In the experimental network, adjacent courts approach one another at junctions. Compare route connectivity.",
+ "Both plans have 15 equal housing blocks and one garden on a common site. Each junction has three paths. Pale lines trace tile boundaries, teal marks paths, and orange traces a longest shortest walk to the green garden. Total path length is 66 model units in both. In this pair the longest walk measures 10.67 units on the honeycomb and 10.28 on the Penrose patch (about 3.7% shorter).",
  "The control has parallel lane walls with fixed wall lengths. Change the throat spacing in the experimental lane while holding its mouth and wall heights fixed. Tidal vegetation experiments motivate testing several spacings. Measure wind at the throat, exit and benches for each layout.",
  "The control uses the same backing wall. Switch from a dry face to a uniform wet surface to compare water distribution at equal water input. The experimental wall adds modeled water-delivery features. Physical cooling requires a water supply and evaporation.",
  "The same entrance screens align with the wings in the control and pivot in the experimental arrangement.",
@@ -82,7 +100,7 @@ const controlText=[
  "The same wings surround the recess in both designs. The control uses a uniform mean height, while the experimental wings step upward.",
  "Both models surround the same plaza. The control spreads the entrance walls farther apart; the experimental approach forms a tighter bottleneck."
 ];
-function iCaption(){return sel.selectedIndex===0?"A ring of paired housing wings frames one open-air court. Its shared hollow and two families of openings translate the cage into a walkable plan.":cases[sel.selectedIndex][3]}
+function iCaption(){if(sel.selectedIndex===5)return "A regular honeycomb and a finite Penrose rhombus patch place housing at tile centers. Clathrin supplies the three-way junction rule. The Penrose placement is an architectural experiment.";return sel.selectedIndex===0?"A ring of paired housing wings frames one open-air court. Its shared hollow and two families of openings translate the cage into a walkable plan.":cases[sel.selectedIndex][3]}
 function controlGeometry(i,boxes){
  return boxes.filter((b,j)=>{
    if(i===7||i===11||i===12)return j===0;
@@ -118,7 +136,7 @@ function updateExperiment(){
 }
 document.querySelector('#gap-setting').oninput=e=>{experiment.gap=Number(e.target.value);updateExperiment();render()};
 document.querySelector('#wet-setting').onchange=e=>{experiment.wetControl=e.target.checked;render()};
-function choose(){updateExperiment();let r=cases[sel.selectedIndex];document.querySelector('h2').textContent=r[2];document.querySelector('#idea').textContent=iCaption();document.querySelector('#comparison').textContent=controlText[sel.selectedIndex]+(passageFloors(sel.selectedIndex,false).length?" Teal paving traces the open passage at ground level. Select Plan / oblique view to see its full length.":"");document.querySelector('#test').textContent=r[4];let a=document.querySelector('#ref');a.href=r[1].startsWith('http')?r[1]:'https://www.rcsb.org/3d-view/'+r[1];a.textContent=r[1].startsWith('http')?'See the biological architecture':'Rotate the protein structure';render()}
+function choose(){updateExperiment();document.querySelector("#clathrin-sources").hidden=sel.selectedIndex!==5;let r=cases[sel.selectedIndex];document.querySelector('h2').textContent=r[2];document.querySelector('#idea').textContent=iCaption();document.querySelector('#comparison').textContent=controlText[sel.selectedIndex]+(passageFloors(sel.selectedIndex,false).length?" Teal paving traces the open passage at ground level. Select Plan / oblique view to see its full length.":"");document.querySelector('#test').textContent=r[4];let a=document.querySelector('#ref');a.href=r[1].startsWith('http')?r[1]:'https://www.rcsb.org/3d-view/'+r[1];a.textContent=r[1].startsWith('http')?'See the biological architecture':'Rotate the protein structure';render()}
 sel.onchange=choose;for(const canvas of document.querySelectorAll("#control,#building,#grouped")){canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.012;pitch=Math.max(.12,Math.min(1.5,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];render()}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;}
 document.querySelector('#turn').onclick=()=>{yaw+=Math.PI/6;render()};document.querySelector('#top').onclick=()=>{pitch=pitch>1.4?.63:1.49;render()};window.onresize=render;sel.selectedIndex=Math.max(0,cases.findIndex((r,i)=>'#case-'+(i+1)===location.hash));choose();
 
