@@ -4,7 +4,7 @@ const derivations = {
   "3PTB": "Follow the access path into the binding pocket. The pocket becomes a plaza and the narrowest part of the approach sets the location at which to compare pedestrian clearance.",
   "3D9S": "Trace one continuous water path through a subunit. The facade translates that connectivity into channels linking a water supply to an exposed surface.",
   "1FHA": "Look at a pore where three subunits meet. The design keeps that three-way junction by placing an entrance plaza between three wings.",
-  "6EC0": "Spacing between whole hairs suggests spacing between fins. Compare dispersed and clustered fins at equal material volume; the molecular reference describes packing inside keratin.",
+  "6EC0": "Spacing between whole hairs suggests spacing between fins. Compare a plain wall with a finned wall under the same wind and sun; the molecular reference describes packing inside keratin.",
   "2OMF": "Follow the passage from its mouth to its constriction. Its changing width supplies a profile for the pedestrian lane; airflow beyond the narrow point remains a design question.",
   "2B5F": "In the open state, the gating loop clears the water path. Compare the clearance along that path with the closed state to motivate a screen that swings clear of an entrance.",
   "1Z98": "In the closed state, the gating loop obstructs the water path. The design varies the clear entrance width with a screen while keeping the courtyard footprint fixed.",
