@@ -10,7 +10,7 @@ Can spatial relationships in proteins generate useful urban forms? This collecti
 
 ## Architectural concepts for all examples
 
-[Open the interactive design atlas](/research/urban-design-atlas/). Select a project, rotate the massing and switch to its plan view. Each entry includes the biological reference and a question for testing the urban concept.
+[Open the interactive design atlas](/research/urban-design-atlas/). Each entry starts with a molecular reference, contact statistics and periodic radii. Rotate a computed Voronoi cell or explore sections through the entire tiling. Then rotate the architectural concept and download its STL for physical testing. Candidate tiling layouts and wind experiments are proposed research.
 
 | Biological example | Interactive design | Architectural interpretation |
 |---|---|---|
@@ -55,7 +55,7 @@ The inventory spans 16 protein examples. Four have paired molecular and architec
 | [Spinach aquaporin (open)](https://www.rcsb.org/3d-view/2B5F) | 6,854 | 11.55 | 0.585 | 27.09 |
 | [Horse latherin](https://www.rcsb.org/3d-view/3ZPM) | 1,611 | 12.93 | 0.609 | 23.82 |
 
-Three additional examples concern structure at a larger scale: collagen layers in fish scales and bone, air channels within comet moth silk, and the spacing of keratin hairs on elephant skin. The corresponding urban studies consider turned housing layers, reflective porous surfaces and spaced fins. These examples have no matched atom-level results in this atlas.
+Three additional examples concern structure at a larger scale: collagen layers in fish scales and bone, air channels within comet moth silk, and the spacing of keratin hairs on elephant skin. The corresponding urban studies consider turned housing layers, reflective porous surfaces and spaced fins. Their entries include explicitly labeled molecular proxies: a collagen-like peptide (1CAG), a domestic silkworm fibroin domain (3UA0) and human epidermal keratin fragments (6EC0). Their atom-level values describe those fragments; the fiber-scale geometries require different data.
 
 ### Reading the measurements
 
@@ -133,3 +133,4 @@ The supplied project package is designed to run with standard Python 3 and no th
 ## Research status
 
 These are geometric pilots and research questions. The protein functions provide the biological context for choosing the four structures; they are not evidence of equivalent building-scale thermal behavior. Any performance claim should follow from matched simulations and physical validation.
+
