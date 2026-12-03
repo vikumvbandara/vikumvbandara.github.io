@@ -30,6 +30,26 @@ function scene(i,control=false){
  if(i===2)for(let j=0;j<4;j++){let a=j*Math.PI/2,x=4*Math.cos(a),y=4*Math.sin(a);box(x,y,5,2.7,3.3,a,0,j);box(x-2*Math.sin(a),y+2*Math.cos(a),2.7,4,4,a,0,j)}
  if(i===3)for(let j=0;j<9;j++)box(.8*Math.cos(j),.8*Math.sin(j),8,4,.75,.24*j,.75*j,j%3);
  if(i===4)for(let j=0;j<3;j++){let a=j*2*Math.PI/3;for(let q=0;q<3;q++){let b=a+q*2*Math.PI/3;box(5*Math.cos(a)+2*Math.cos(b),5*Math.sin(a)+2*Math.sin(b),2.8,1.4,2.8,b,0,q)}}
+ if(i===5 && tracedClathrin()){
+   if(control){
+     for(let j=0;j<3;j++){const a=j*2*Math.PI/3;ring(6,3,.75,2.6,3.1*Math.cos(a),3.1*Math.sin(a),Math.PI/6)}
+   }else{
+     clathrinPatch.faces.forEach((cycle,index)=>{
+       const pts=cycle.map(id=>clathrinPatch.points[id]);
+       const center=[0,1].map(k=>pts.reduce((sum,p)=>sum+p[k],0)/pts.length);
+       const inset=pts.map(p=>p.map((v,k)=>center[k]+.86*(v-center[k])));
+       inset.forEach((p,j)=>{
+         const q=inset[(j+1)%inset.length];
+         // Shorten each housing bar so the junctions stay open to pedestrians.
+         const start=p.map((v,k)=>.92*v+.08*q[k]),end=q.map((v,k)=>.08*v+.92*q[k]);
+         bar(...start,...end,.45,1.65,0);boxes.at(-1).color=patchColors[index];
+       });
+     });
+     const [x,y]=clathrinPatch.points[clathrinPatch.vertex];
+     box(x,y,.6,.6,.08,0,0,2);
+   }
+   return boxes;
+ }
  if(i===5 && originalClathrin()){for(let j=0;j<3;j++){const a=j*2*Math.PI/3;ring(6,3,.75,2.6,3.1*Math.cos(a),3.1*Math.sin(a),Math.PI/6)}return control?controlGeometry(i,boxes):boxes}
  if(i===5){
    const plan=clathrinPlans[control?0:1];
@@ -62,7 +82,21 @@ function scene(i,control=false){
  if(i===13 && control && experiment.wetControl)box(0,0,10,6,.08,0,.32,2);
  return boxes;
 }
+const patchColors=['#ab7045','#3f8586','#9a6585'];
+function tracedClathrin(){return document.querySelector('#clathrin-study').value==='traced'}
+function drawPatch(){
+ const el=document.querySelector('#patch-wire'), g=el.getContext('2d');
+ const w=el.clientWidth||330,h=200,d=devicePixelRatio;
+ el.width=w*d;el.height=h*d;g.scale(d,d);const scale=Math.min(w,h)/16;
+ const pts=clathrinPatch.cage.map(([x,y,z])=>{
+   const u=x*Math.cos(yaw)-y*Math.sin(yaw),v=x*Math.sin(yaw)+y*Math.cos(yaw);
+   return [w/2+scale*u,h/2+scale*(v*Math.sin(pitch)-z*Math.cos(pitch))];
+ });
+ for(const [a,b] of clathrinPatch.edges){g.beginPath();g.moveTo(...pts[a]);g.lineTo(...pts[b]);g.strokeStyle='#839594';g.lineWidth=1;g.stroke()}
+ clathrinPatch.highlighted.forEach((face,i)=>{g.beginPath();face.forEach((id,j)=>j?g.lineTo(...pts[id]):g.moveTo(...pts[id]));g.closePath();g.fillStyle=patchColors[i]+'77';g.fill();g.strokeStyle=patchColors[i];g.lineWidth=2.4;g.stroke()});
+}
 function render(){
+ if(sel.selectedIndex===5 && tracedClathrin())drawPatch();
   drawModel(canvas,false);
   if(sel.selectedIndex===0)drawModel(document.querySelector('#grouped'),'grouped');
   drawModel(document.querySelector('#control'),true);
@@ -102,7 +136,7 @@ const controlText=[
  "Both models surround the same plaza. The control spreads the entrance walls farther apart; the experimental approach forms a tighter bottleneck."
 ];
 function originalClathrin(){return document.querySelector("#clathrin-study").value==="cage"}
-function iCaption(){if(sel.selectedIndex===5 && originalClathrin())return "Three linked polygonal courts translate the faces and junctions of a clathrin cage into paths and perimeter buildings. The hexagons are an idealized sketch.";if(sel.selectedIndex===5)return "A regular honeycomb and a finite Penrose rhombus patch place housing at tile centers. Clathrin supplies the three-way junction rule. The Penrose placement is an architectural experiment.";return sel.selectedIndex===0?"A ring of paired housing wings frames one open-air court. Its shared hollow and two families of openings translate the cage into a walkable plan.":cases[sel.selectedIndex][3]}
+function iCaption(){if(sel.selectedIndex===5 && tracedClathrin())return "Two pentagons and a hexagon meet at the selected cage hub. Each colored courtyard traces the matching face highlighted on the cage.";if(sel.selectedIndex===5 && originalClathrin())return "Three linked polygonal courts translate the faces and junctions of a clathrin cage into paths and perimeter buildings. The hexagons are an idealized sketch.";if(sel.selectedIndex===5)return "A regular honeycomb and a finite Penrose rhombus patch place housing at tile centers. Clathrin supplies the three-way junction rule. The Penrose placement is an architectural experiment.";return sel.selectedIndex===0?"A ring of paired housing wings frames one open-air court. Its shared hollow and two families of openings translate the cage into a walkable plan.":cases[sel.selectedIndex][3]}
 function controlGeometry(i,boxes){
  return boxes.filter((b,j)=>{
    if(i===7||i===11||i===12)return j===0;
@@ -139,7 +173,7 @@ function updateExperiment(){
 document.querySelector('#gap-setting').oninput=e=>{experiment.gap=Number(e.target.value);updateExperiment();render()};
 document.querySelector('#wet-setting').onchange=e=>{experiment.wetControl=e.target.checked;render()};
 document.querySelector('#clathrin-study').onchange=choose;
-function choose(){updateExperiment();document.querySelector('#clathrin-options').hidden=sel.selectedIndex!==5;document.querySelector("#clathrin-sources").hidden=sel.selectedIndex!==5;let r=cases[sel.selectedIndex];document.querySelector('h2').textContent=r[2];document.querySelector('#idea').textContent=iCaption();document.querySelector('#comparison').textContent=(sel.selectedIndex===5&&originalClathrin()?'The original control separates the three courts. The cage-inspired version brings them together at junctions. Compare their placement in plan view.':controlText[sel.selectedIndex])+(passageFloors(sel.selectedIndex,false).length?" Teal paving traces the open passage at ground level. Select Plan / oblique view to see its full length.":"");document.querySelector('#test').textContent=r[4];let a=document.querySelector('#ref');a.href=r[1].startsWith('http')?r[1]:'https://www.rcsb.org/3d-view/'+r[1];a.textContent=r[1].startsWith('http')?'See the biological architecture':'Rotate the protein structure';render()}
+function choose(){updateExperiment();document.querySelector('#patch-panel').hidden=sel.selectedIndex!==5||!tracedClathrin();document.querySelector('#clathrin-options').hidden=sel.selectedIndex!==5;document.querySelector("#clathrin-sources").hidden=sel.selectedIndex!==5;let r=cases[sel.selectedIndex];document.querySelector('h2').textContent=r[2];document.querySelector('#idea').textContent=iCaption();document.querySelector('#comparison').textContent=(sel.selectedIndex===5&&tracedClathrin()?"Left: the earlier three-hexagon sketch. Right: the traced patch projected onto the tangent plane at the hub. Housing follows each face with a setback; gaps at the corners, heights and scale are design choices.":sel.selectedIndex===5&&originalClathrin()?'The original control separates the three courts. The cage-inspired version brings them together at junctions. Compare their placement in plan view.':controlText[sel.selectedIndex])+(passageFloors(sel.selectedIndex,false).length?" Teal paving traces the open passage at ground level. Select Plan / oblique view to see its full length.":"");document.querySelector('#test').textContent=r[4];let a=document.querySelector('#ref');a.href=r[1].startsWith('http')?r[1]:'https://www.rcsb.org/3d-view/'+r[1];a.textContent=r[1].startsWith('http')?'See the biological architecture':'Rotate the protein structure';render()}
 sel.onchange=choose;for(const canvas of document.querySelectorAll("#control,#building,#grouped")){canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.012;pitch=Math.max(.12,Math.min(1.5,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];render()}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;}
 document.querySelector('#turn').onclick=()=>{yaw+=Math.PI/6;render()};document.querySelector('#top').onclick=()=>{pitch=pitch>1.4?.63:1.49;render()};window.onresize=render;sel.selectedIndex=Math.max(0,cases.findIndex((r,i)=>'#case-'+(i+1)===location.hash));choose();
 
