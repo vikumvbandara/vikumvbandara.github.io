@@ -30,6 +30,7 @@ function scene(i,control=false){
  if(i===2)for(let j=0;j<4;j++){let a=j*Math.PI/2,x=4*Math.cos(a),y=4*Math.sin(a);box(x,y,5,2.7,3.3,a,0,j);box(x-2*Math.sin(a),y+2*Math.cos(a),2.7,4,4,a,0,j)}
  if(i===3)for(let j=0;j<9;j++)box(.8*Math.cos(j),.8*Math.sin(j),8,4,.75,.24*j,.75*j,j%3);
  if(i===4)for(let j=0;j<3;j++){let a=j*2*Math.PI/3;for(let q=0;q<3;q++){let b=a+q*2*Math.PI/3;box(5*Math.cos(a)+2*Math.cos(b),5*Math.sin(a)+2*Math.sin(b),2.8,1.4,2.8,b,0,q)}}
+ if(i===5 && originalClathrin()){for(let j=0;j<3;j++){const a=j*2*Math.PI/3;ring(6,3,.75,2.6,3.1*Math.cos(a),3.1*Math.sin(a),Math.PI/6)}return control?controlGeometry(i,boxes):boxes}
  if(i===5){
    const plan=clathrinPlans[control?0:1];
    function line(a,b,width,height,z,color){
@@ -100,7 +101,8 @@ const controlText=[
  "The same wings surround the recess in both designs. The control uses a uniform mean height, while the experimental wings step upward.",
  "Both models surround the same plaza. The control spreads the entrance walls farther apart; the experimental approach forms a tighter bottleneck."
 ];
-function iCaption(){if(sel.selectedIndex===5)return "A regular honeycomb and a finite Penrose rhombus patch place housing at tile centers. Clathrin supplies the three-way junction rule. The Penrose placement is an architectural experiment.";return sel.selectedIndex===0?"A ring of paired housing wings frames one open-air court. Its shared hollow and two families of openings translate the cage into a walkable plan.":cases[sel.selectedIndex][3]}
+function originalClathrin(){return document.querySelector("#clathrin-study").value==="cage"}
+function iCaption(){if(sel.selectedIndex===5 && originalClathrin())return "Three linked polygonal courts translate the faces and junctions of a clathrin cage into paths and perimeter buildings. The hexagons are an idealized sketch.";if(sel.selectedIndex===5)return "A regular honeycomb and a finite Penrose rhombus patch place housing at tile centers. Clathrin supplies the three-way junction rule. The Penrose placement is an architectural experiment.";return sel.selectedIndex===0?"A ring of paired housing wings frames one open-air court. Its shared hollow and two families of openings translate the cage into a walkable plan.":cases[sel.selectedIndex][3]}
 function controlGeometry(i,boxes){
  return boxes.filter((b,j)=>{
    if(i===7||i===11||i===12)return j===0;
@@ -136,7 +138,8 @@ function updateExperiment(){
 }
 document.querySelector('#gap-setting').oninput=e=>{experiment.gap=Number(e.target.value);updateExperiment();render()};
 document.querySelector('#wet-setting').onchange=e=>{experiment.wetControl=e.target.checked;render()};
-function choose(){updateExperiment();document.querySelector("#clathrin-sources").hidden=sel.selectedIndex!==5;let r=cases[sel.selectedIndex];document.querySelector('h2').textContent=r[2];document.querySelector('#idea').textContent=iCaption();document.querySelector('#comparison').textContent=controlText[sel.selectedIndex]+(passageFloors(sel.selectedIndex,false).length?" Teal paving traces the open passage at ground level. Select Plan / oblique view to see its full length.":"");document.querySelector('#test').textContent=r[4];let a=document.querySelector('#ref');a.href=r[1].startsWith('http')?r[1]:'https://www.rcsb.org/3d-view/'+r[1];a.textContent=r[1].startsWith('http')?'See the biological architecture':'Rotate the protein structure';render()}
+document.querySelector('#clathrin-study').onchange=choose;
+function choose(){updateExperiment();document.querySelector('#clathrin-options').hidden=sel.selectedIndex!==5;document.querySelector("#clathrin-sources").hidden=sel.selectedIndex!==5;let r=cases[sel.selectedIndex];document.querySelector('h2').textContent=r[2];document.querySelector('#idea').textContent=iCaption();document.querySelector('#comparison').textContent=(sel.selectedIndex===5&&originalClathrin()?'The original control separates the three courts. The cage-inspired version brings them together at junctions. Compare their placement in plan view.':controlText[sel.selectedIndex])+(passageFloors(sel.selectedIndex,false).length?" Teal paving traces the open passage at ground level. Select Plan / oblique view to see its full length.":"");document.querySelector('#test').textContent=r[4];let a=document.querySelector('#ref');a.href=r[1].startsWith('http')?r[1]:'https://www.rcsb.org/3d-view/'+r[1];a.textContent=r[1].startsWith('http')?'See the biological architecture':'Rotate the protein structure';render()}
 sel.onchange=choose;for(const canvas of document.querySelectorAll("#control,#building,#grouped")){canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.012;pitch=Math.max(.12,Math.min(1.5,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];render()}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;}
 document.querySelector('#turn').onclick=()=>{yaw+=Math.PI/6;render()};document.querySelector('#top').onclick=()=>{pitch=pitch>1.4?.63:1.49;render()};window.onresize=render;sel.selectedIndex=Math.max(0,cases.findIndex((r,i)=>'#case-'+(i+1)===location.hash));choose();
 
