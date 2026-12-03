@@ -6,7 +6,9 @@ manuscript: true
 
 ## Research project
 
-Can spatial relationships in proteins generate useful urban forms? This collection pairs 16 biological examples with rotatable architectural proposals. Collagen has two entries because fish scales and human bone supply different arrangements. The molecular and material-scale evidence, the proposed designs and their performance tests are presented together.
+How can cities add housing while making the spaces between homes comfortable places to walk and meet? This independent study takes its starting point from the Go-Pro proposal and its idea of co-designing **full and void**. In a protein, amino acids occupy space, and the way they fit together shapes the pockets and passages between them. In a neighborhood, the placement of homes likewise shapes the courtyards and routes that residents share.
+
+Across 16 biological examples, the atlas explores how local arrangements give rise to larger forms. Residue contact networks describe how amino acids meet, while geometric models show where openings remain. Rotatable architectural proposals translate selected features into questions for urban design. Can a passage channel a breeze, shade a daily walking route, and widen into a place where neighbors can stop and talk?
 
 ## Architectural concepts for all examples
 
