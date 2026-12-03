@@ -1,12 +1,36 @@
 ---
 title: "Protein geometry and urban thermal comfort"
-description: "Explore protein contact networks, periodic Delone sets, Voronoi tilings and four interactive architectural design studies."
+description: "Explore architectural concepts for every protein example alongside structural evidence, contact networks and Voronoi tilings."
 manuscript: true
 ---
 
 ## Research project
 
-Can spatial relationships measured in proteins generate useful three-dimensional residential layouts? This project builds four early-stage architectural massings from experimentally resolved biological coordinates, then asks how those geometries could be tested as urban forms.
+Can spatial relationships in proteins generate useful urban forms? This collection pairs 16 biological examples with rotatable architectural proposals. Collagen has two entries because fish scales and human bone supply different arrangements. The molecular and material-scale evidence, the proposed designs and their performance tests are presented together.
+
+## Architectural concepts for all examples
+
+[Open the interactive design atlas](/research/urban-design-atlas/). Select a project, rotate the massing and switch to its plan view. Each entry includes the biological reference and a question for testing the urban concept.
+
+| Biological example | Interactive design | Architectural interpretation |
+|---|---|---|
+| Hsp16.5 | [Cage district](/research/urban-design-atlas/#case-1) | Paired wings meet around open courts, echoing the interfaces between protein dimers. |
+| TRPV1 | [Four-wing atrium](/research/urban-design-atlas/#case-2) | Four residential wings enclose a central opening, echoing the channel’s four subunits. |
+| Beta-glycosidase | [Interlocking housing clusters](/research/urban-design-atlas/#case-3) | Four folded subunits suggest four offset clusters joined at shared entrances. |
+| Beetle antifreeze protein | [Helical terraces](/research/urban-design-atlas/#case-4) | Repeating turns of the beta-helix suggest a sequence of occupied terraces. |
+| Ferritin | [Three-way courtyard entrances](/research/urban-design-atlas/#case-5) | A pore framed by three subunits suggests groups of three housing wings around each entry plaza. |
+| Clathrin | [Three-way lane network](/research/urban-design-atlas/#case-6) | Cage edges and three-way junctions inspire linked polygonal courts. |
+| OmpF porin | [Constricted pedestrian lane](/research/urban-design-atlas/#case-7) | The pore’s changing width suggests a lane that narrows before opening into public space. |
+| Human aquaporin-5 | [Water-fed courtyard wall](/research/urban-design-atlas/#case-8) | Transmembrane water passages inspire vertical channels that supply an evaporating surface. |
+| Spinach aquaporin | [Gated courtyard](/research/urban-design-atlas/#case-9) | A movable protein loop suggests pivoting screens at the entrances to a court. |
+| Collagen · arapaima scale | [Rotated residential floors](/research/urban-design-atlas/#case-10) | Turning fiber layers inspire angled floor plates around a courtyard. |
+| Collagen · human bone | [Stepped and reversing court](/research/urban-design-atlas/#case-11) | Oscillating fibril orientations inspire a reversal in the turn of the inner courtyard edges. |
+| Comet moth silk fibroin | [Channelled facade](/research/urban-design-atlas/#case-12) | Air channels in silk inspire a porous cladding layer. The model enlarges the channel pattern so it is visible. |
+| Elephant hair keratin | [Fin-lined courtyard](/research/urban-design-atlas/#case-13) | Sparse hairs suggest separated projecting fins on a sun-exposed wall. |
+| Horse latherin | [Water-spreading court](/research/urban-design-atlas/#case-14) | Latherin’s wetting action inspires shallow branching runnels feeding broad evaporation beds. |
+| Crambin | [Linked neighborhood clusters](/research/urban-design-atlas/#case-15) | Residue contacts suggest short bridges between housing clusters that are close in space. |
+| Trp-cage | [Recessed garden](/research/urban-design-atlas/#case-16) | A compact fold with a recess suggests an intimate garden wrapped by stepped wings. |
+| Bovine trypsin | [Pocket plaza](/research/urban-design-atlas/#case-17) | A defined binding pocket and access route suggest a sheltered plaza reached through a narrow entrance. |
 
 The models are starting geometries, not finished buildings. They preserve a traceable relationship to the source structures while leaving the architectural decisions, thermal performance, feasibility, and originality open to independent testing.
 
