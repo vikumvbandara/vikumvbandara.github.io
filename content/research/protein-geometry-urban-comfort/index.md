@@ -36,7 +36,7 @@ The models are starting geometries, not finished buildings. They preserve a trac
 
 ## Protein structures, contacts and space
 
-The inventory spans 16 protein examples. Four have paired molecular and architectural models below. For 13 examples, experimental coordinates also support an atom-level analysis. The table includes two states of spinach aquaporin. Select a protein name to rotate its experimental structure.
+The inventory spans 16 protein examples. Every architectural example has a paired backbone and terrace model below. For 13 examples, experimental coordinates also support an atom-level analysis. The table includes two states of spinach aquaporin. Select a protein name to rotate its experimental structure.
 
 | Protein and 3D structure | Atom centers | Mean Neighborhood Watch | Packing radius (Å) | Covering radius (Å, approximate) |
 |---|---:|---:|---:|---:|
@@ -71,66 +71,16 @@ To construct a periodic Delone set, place the atom centers in a rectangular box 
 
 The repeated boxes provide a periodic comparison for studying quasicrystals. In a quasicrystal, local arrangements can recur in an ordered pattern without a unit cell repeating throughout space. One mathematical question common to both settings is how much of the larger network can be recovered from the local neighborhoods.
 
-## Rotate the four designs
+## Rotate every design
 
-Use the viewer below to compare each experimental protein backbone with its architectural translation. Drag either panel to rotate both views, choose a structure, and use **Reset view** to return to the starting orientation.
+Choose a protein to see its **experimental backbone** beside its **terraced building volumes**. Drag either view to rotate both together. The selector includes all 17 architectural entries and both measured states of spinach aquaporin. The two collagen entries share a molecular reference and have distinct tissue-inspired architectural concepts.
 
 {{< protein-viewer >}}
 
-## Four 3D design studies
+## How to read and test the models
 
-<div class="research-model-grid">
-  <article class="research-model-card">
-    <p class="research-model-code">1SHS</p>
-    <h3>Hsp16.5 cage district</h3>
-    <p>A hollow, octahedrally symmetric shell with triangular and square opening families. Its window directions offer a controlled starting point for comparing courtyard apertures under changing wind directions.</p>
-    <a href="https://www.rcsb.org/3d-view/1SHS/1" rel="noopener">Explore the experimental assembly</a>
-  </article>
-  <article class="research-model-card">
-    <p class="research-model-code">3J5P</p>
-    <h3>TRPV1 central-pore complex</h3>
-    <p>Four subunits frame a common pore. The design question is whether a temperature-responsive passage can inspire an adaptive vent or courtyard opening when compared with a fixed control.</p>
-    <a href="https://www.rcsb.org/3d-view/3J5P/1" rel="noopener">Explore the experimental assembly</a>
-  </article>
-  <article class="research-model-card">
-    <p class="research-model-code">1GOW</p>
-    <h3>Four-part glycosidase complex</h3>
-    <p>A compact four-subunit assembly motivates a study of interfaces, spacing, shade, and wind while keeping site area and housing capacity comparable across designs.</p>
-    <a href="https://www.rcsb.org/3d-view/1GOW/1" rel="noopener">Explore the experimental assembly</a>
-  </article>
-  <article class="research-model-card">
-    <p class="research-model-code">1EZG</p>
-    <h3>Antifreeze helical building</h3>
-    <p>Repeating beta-helix traces inspire terrace-like architectural repetition. The urban study focuses on shade distribution; any frost-control claim would require separate materials and icing experiments.</p>
-    <a href="https://www.rcsb.org/3d-view/1EZG/1" rel="noopener">Explore the experimental assembly</a>
-  </article>
-</div>
+Each colored trace follows resolved alpha-carbon positions within a chain. The adjacent view places a horizontal building module at each position. Both panels share the same orientation and normalization. Floor widths and thicknesses are design choices. Model size is normalized separately for each molecular structure.
 
-## Reproducible geometry
+The [full architectural atlas](/research/urban-design-atlas/) provides each entry’s biological reference, contact statistics, periodic radii, Voronoi geometry, architectural interpretation and printable concept. These printable concepts translate the biological feature into an urban arrangement; they are distinct from the coordinate-based terrace visualizations above.
 
-The Python workflow reads alpha-carbon coordinates from the four deposited structures, groups them by chain and assembly copy, centers and normalizes each assembly, and emits a compact data set for an interactive viewer. In the proposed building projection, each coordinate becomes a short horizontal architectural module. The modules are exploratory massings: they can overlap and are not habitable floor plans.
-
-```python
-center = [sum(p[i] for p in points) / len(points) for i in range(3)]
-radius = max(math.dist(p, center) for p in points)
-scaled = [[[round(70 * (x - c) / radius, 2)
-            for x, c in zip(p, center)] for p in chain]
-           for chain in chains.values()]
-```
-
-The normalization preserves relative distances up to display rounding and uses a common display scale within each candidate. The scale is normalized independently between candidates, so visual size should not be interpreted as molecular size.
-
-## Proposed urban experiment
-
-The next stage is a controlled comparison against a conventional residential layout. Hold site area, housing floor area, open-space area, height limits, materials, tree cover, weather hours, and observation points constant. Then compare pedestrian exposure, radiant temperature, shade hours, humidity, and wind speed at pedestrian height across the four candidates and a control.
-
-A district-wide average can hide an exposed route, so each courtyard and path should be reported separately. The central hypothesis is deliberately modest: a biological structure may provide a reproducible geometric rule for generating a layout. It does not, by itself, establish better cooling, engineering suitability, or a world-first result.
-
-## Reproduction notes
-
-The supplied project package is designed to run with standard Python 3 and no third-party Python packages. Run `py build_designs.py` on Windows or `python3 build_designs.py` elsewhere. Use `all` for the four-candidate build, or select `1SHS`, `3J5P`, `1GOW`, or `1EZG` for an individual viewer. The bundled package contains the PDB inputs and viewer template; this website page currently presents the research summary and source-structure links.
-
-## Research status
-
-These are geometric pilots and research questions. The protein functions provide the biological context for choosing the four structures; they are not evidence of equivalent building-scale thermal behavior. Any performance claim should follow from matched simulations and physical validation.
-
+Compare each proposal with a conventional layout at equal housing capacity and site area. Measure shade and airflow at the same seats and walking routes under matched weather. The models are hypotheses for computation and physical testing.

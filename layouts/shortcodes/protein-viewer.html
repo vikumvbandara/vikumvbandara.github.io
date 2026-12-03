@@ -24,7 +24,7 @@
         [[[0,1,5,4],45],[[1,2,6,5],52],[[2,3,7,6],46],[[3,0,4,7],54],[[4,5,6,7],74],[[0,1,2,3],39]].forEach(([face,light])=>{const q=face.map(i=>vs[i]);ops.push([q.reduce((s,v)=>s+v[2],0)/4,()=>{g.fillStyle=`hsl(${hue} 30% ${light}%)`;g.beginPath();q.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();g.fill();}]);});
       }); }); ops.sort((a,b)=>a[0]-b[0]).forEach(op=>op[1]());
     }
-    function render(){ pending=false; const key=pick.value, chains=models[key][1]; desc.textContent=notes[key]; source.href=`https://www.rcsb.org/structure/${key}`; draw(left,chains,key,false); draw(right,chains,key,true); }
+    function render(){ pending=false; const key=pick.value, chains=models[key][1]; desc.textContent=models[key][2]; source.href=`https://www.rcsb.org/structure/${models[key][3]}`; draw(left,chains,key,false); draw(right,chains,key,true); }
     function schedule(){ if(!pending){pending=true;requestAnimationFrame(render);} }
     function resetView(){yaw=.35;pitch=.32;schedule();}
     [left,right].forEach(canvas=>{let drag=null; canvas.addEventListener('pointerdown',e=>{e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);}); canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;e.preventDefault();yaw+=(e.clientX-drag.x)*.009;pitch=Math.max(-1.35,Math.min(1.35,pitch+(e.clientY-drag.y)*.009));drag.x=e.clientX;drag.y=e.clientY;schedule();}); ['pointerup','pointercancel','lostpointercapture'].forEach(t=>canvas.addEventListener(t,()=>drag=null));});
