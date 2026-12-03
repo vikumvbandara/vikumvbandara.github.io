@@ -32,7 +32,17 @@ function scene(i,control=false){
  if(i===4)for(let j=0;j<3;j++){let a=j*2*Math.PI/3;for(let q=0;q<3;q++){let b=a+q*2*Math.PI/3;box(5*Math.cos(a)+2*Math.cos(b),5*Math.sin(a)+2*Math.sin(b),2.8,1.4,2.8,b,0,q)}}
  if(i===5 && tracedClathrin()){
    if(control){
-     for(let j=0;j<3;j++){const a=j*2*Math.PI/3;ring(6,3,.75,2.6,3.1*Math.cos(a),3.1*Math.sin(a),Math.PI/6)}
+     const housing=scene(i,false).filter(part=>part.h===1.65);
+     const area=housing.reduce((sum,part)=>sum+part.w*part.d,0);
+     const width=12,depth=9,entry=1.5,height=1.65;
+     // Outer rectangle minus the inner court and the cut through the south wing.
+     const perimeter=2*(width+depth)-entry;
+     const t=2*area/(perimeter+Math.sqrt(perimeter**2-16*area));
+     box(0,(depth-t)/2,width,t,height);
+     for(const side of [-1,1]){
+       box(side*(width-t)/2,0,t,depth-2*t,height);
+       box(side*(width+entry)/4,-(depth-t)/2,(width-entry)/2,t,height);
+     }
    }else{
      clathrinPatch.faces.forEach((cycle,index)=>{
        const pts=cycle.map(id=>clathrinPatch.points[id]);
@@ -170,7 +180,7 @@ function updateExperiment(){
 document.querySelector('#gap-setting').oninput=e=>{experiment.gap=Number(e.target.value);updateExperiment();render()};
 document.querySelector('#wet-setting').onchange=e=>{experiment.wetControl=e.target.checked;render()};
 document.querySelector('#clathrin-study').onchange=choose;
-function choose(){updateExperiment();document.querySelector("#tiling-method").hidden=tracedClathrin();document.querySelector("#derivation").hidden=sel.selectedIndex===5;document.querySelector('#patch-panel').hidden=sel.selectedIndex!==5||!tracedClathrin();document.querySelector('#clathrin-options').hidden=sel.selectedIndex!==5;document.querySelector("#clathrin-sources").hidden=sel.selectedIndex!==5;let r=cases[sel.selectedIndex];document.querySelector('h2').textContent=r[2];document.querySelector('#idea').textContent=iCaption();document.querySelector('#comparison').textContent=(sel.selectedIndex===5&&tracedClathrin()?"Left: the earlier three-hexagon sketch. Right: the traced patch projected onto the tangent plane at the hub. Housing follows each face with a setback; gaps at the corners, heights and scale are design choices.":controlText[sel.selectedIndex])+(passageFloors(sel.selectedIndex,false).length?" Teal paving traces the open passage at ground level. Select Plan / oblique view to see its full length.":"");document.querySelector('#test').textContent=r[4];let a=document.querySelector('#ref');a.href=r[1].startsWith('http')?r[1]:'https://www.rcsb.org/3d-view/'+r[1];a.textContent=r[1].startsWith('http')?'See the biological architecture':'Rotate the protein structure';render()}
+function choose(){updateExperiment();document.querySelector("#tiling-method").hidden=tracedClathrin();document.querySelector("#derivation").hidden=sel.selectedIndex===5;document.querySelector('#patch-panel').hidden=sel.selectedIndex!==5||!tracedClathrin();document.querySelector('#clathrin-options').hidden=sel.selectedIndex!==5;document.querySelector("#clathrin-sources").hidden=sel.selectedIndex!==5;let r=cases[sel.selectedIndex];document.querySelector('h2').textContent=r[2];document.querySelector('#idea').textContent=iCaption();document.querySelector('#comparison').textContent=(sel.selectedIndex===5&&tracedClathrin()?"The conventional perimeter block encloses one rectangular courtyard, with a street entrance through the near wing. Both layouts use the same site, housing height and total housing-bar footprint. The cage design divides open space among three courts and adds gaps at their corners, so this comparison tests the full layout, including access and courtyard count.":controlText[sel.selectedIndex])+(passageFloors(sel.selectedIndex,false).length?" Teal paving traces the open passage at ground level. Select Plan / oblique view to see its full length.":"");document.querySelector('#test').textContent=r[4];let a=document.querySelector('#ref');a.href=r[1].startsWith('http')?r[1]:'https://www.rcsb.org/3d-view/'+r[1];a.textContent=r[1].startsWith('http')?'See the biological architecture':'Rotate the protein structure';render()}
 sel.onchange=choose;for(const canvas of document.querySelectorAll("#control,#building,#grouped")){canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.012;pitch=Math.max(.12,Math.min(1.5,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];render()}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;}
 document.querySelector('#turn').onclick=()=>{yaw+=Math.PI/6;render()};document.querySelector('#top').onclick=()=>{pitch=pitch>1.4?.63:1.49;render()};window.onresize=render;sel.selectedIndex=Math.max(0,cases.findIndex((r,i)=>'#case-'+(i+1)===location.hash));choose();
 
