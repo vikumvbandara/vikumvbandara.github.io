@@ -40,22 +40,22 @@ The models are starting geometries, not finished buildings. They preserve a trac
 
 The inventory spans 16 protein examples. Every architectural example has a paired backbone and terrace model below. For 13 examples, experimental coordinates also support an atom-level analysis. The table includes two states of spinach aquaporin. Select a protein name to rotate its experimental structure.
 
-| Protein and 3D structure | Atom centers | Mean Neighborhood Watch | Packing radius (Å) | Covering radius (Å, approximate) |
-|---|---:|---:|---:|---:|
-| [Hsp16.5](https://www.rcsb.org/3d-view/1SHS) | 21,432 | 12.13 | 0.603 | 47.37 |
-| [TRPV1](https://www.rcsb.org/3d-view/3J5P) | 18,636 | 12.50 | 0.578 | 62.13 |
-| [Beta-glycosidase](https://www.rcsb.org/3d-view/1GOW) | 16,080 | 12.90 | 0.599 | 49.02 |
-| [Beetle antifreeze protein](https://www.rcsb.org/3d-view/1EZG) | 1,106 | 11.55 | 0.601 | 22.69 |
-| [Crambin](https://www.rcsb.org/3d-view/1CRN) | 327 | 12.87 | 0.596 | 17.86 |
-| [Trp-cage](https://www.rcsb.org/3d-view/1L2Y) | 154 | 14.97 | 0.611 | 14.34 |
-| [Bovine trypsin](https://www.rcsb.org/3d-view/3PTB) | 1,629 | 12.02 | 0.614 | 23.46 |
-| [Ferritin](https://www.rcsb.org/3d-view/1FHA) | 32,112 | 11.91 | 0.600 | 48.61 |
-| [Clathrin (modeled portion)](https://www.rcsb.org/3d-view/6SCT) | 40,680 | 13.18 | 0.610 | 110.04 |
-| [OmpF porin](https://www.rcsb.org/3d-view/2OMF) | 7,881 | 12.30 | 0.605 | 29.60 |
-| [Human aquaporin-5](https://www.rcsb.org/3d-view/3D9S) | 7,241 | 12.00 | 0.609 | 25.39 |
-| [Spinach aquaporin (closed)](https://www.rcsb.org/3d-view/1Z98) | 7,512 | 11.66 | 0.601 | 20.42 |
-| [Spinach aquaporin (open)](https://www.rcsb.org/3d-view/2B5F) | 6,854 | 11.55 | 0.585 | 27.09 |
-| [Horse latherin](https://www.rcsb.org/3d-view/3ZPM) | 1,611 | 12.93 | 0.609 | 23.82 |
+<div class="protein-measurements" role="region" aria-label="Protein geometry measurements" tabindex="0"><table><thead><tr><th scope="col">Protein and 3D structure</th><th scope="col">Atom centers</th><th scope="col">Mean Neighborhood Watch</th><th scope="col">Packing radius (Å)</th><th scope="col">Covering radius (Å, approximate)</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/1SHS">Hsp16.5</a></th><td>21,432</td><td>12.13</td><td>0.603</td><td>47.37</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/3J5P">TRPV1</a></th><td>18,636</td><td>12.50</td><td>0.578</td><td>62.13</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/1GOW">Beta-glycosidase</a></th><td>16,080</td><td>12.90</td><td>0.599</td><td>49.02</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/1EZG">Beetle antifreeze protein</a></th><td>1,106</td><td>11.55</td><td>0.601</td><td>22.69</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/1CRN">Crambin</a></th><td>327</td><td>12.87</td><td>0.596</td><td>17.86</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/1L2Y">Trp-cage</a></th><td>154</td><td>14.97</td><td>0.611</td><td>14.34</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/3PTB">Bovine trypsin</a></th><td>1,629</td><td>12.02</td><td>0.614</td><td>23.46</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/1FHA">Ferritin</a></th><td>32,112</td><td>11.91</td><td>0.600</td><td>48.61</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/6SCT">Clathrin (modeled portion)</a></th><td>40,680</td><td>13.18</td><td>0.610</td><td>110.04</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/2OMF">OmpF porin</a></th><td>7,881</td><td>12.30</td><td>0.605</td><td>29.60</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/3D9S">Human aquaporin-5</a></th><td>7,241</td><td>12.00</td><td>0.609</td><td>25.39</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/1Z98">Spinach aquaporin (closed)</a></th><td>7,512</td><td>11.66</td><td>0.601</td><td>20.42</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/2B5F">Spinach aquaporin (open)</a></th><td>6,854</td><td>11.55</td><td>0.585</td><td>27.09</td></tr>
+<tr><th scope="row"><a href="https://www.rcsb.org/3d-view/3ZPM">Horse latherin</a></th><td>1,611</td><td>12.93</td><td>0.609</td><td>23.82</td></tr>
+</tbody></table></div>
 
 Three additional examples concern structure at a larger scale: collagen layers in fish scales and bone, air channels within comet moth silk, and the spacing of keratin hairs on elephant skin. The corresponding urban studies consider turned housing layers, reflective porous surfaces and spaced fins. Their entries include explicitly labeled molecular proxies: a collagen-like peptide (1CAG), a domestic silkworm fibroin domain (3UA0) and human epidermal keratin fragments (6EC0). Their atom-level values describe those fragments; the fiber-scale geometries require different data.
 

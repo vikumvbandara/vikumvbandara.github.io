@@ -86,3 +86,10 @@
   .research-inline-viewer section { grid-template-columns: 1fr; }
   .research-inline-viewer canvas { min-height: 300px; }
 }
+
+.protein-measurements { max-width: 100%; overflow-x: auto; }
+.protein-measurements table { width: 100%; min-width: 42rem; border-collapse: collapse; }
+.protein-measurements :is(th, td) { padding: .55rem .75rem; text-align: right; vertical-align: bottom; border: 1px solid currentColor; }
+.protein-measurements th:first-child { text-align: left; }
+.protein-measurements tbody th { font-weight: normal; }
+.protein-measurements td { font-variant-numeric: tabular-nums; }
