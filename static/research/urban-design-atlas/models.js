@@ -50,7 +50,6 @@ function scene(i,control=false){
    }
    return boxes;
  }
- if(i===5 && originalClathrin()){for(let j=0;j<3;j++){const a=j*2*Math.PI/3;ring(6,3,.75,2.6,3.1*Math.cos(a),3.1*Math.sin(a),Math.PI/6)}return control?controlGeometry(i,boxes):boxes}
  if(i===5){
    const plan=clathrinPlans[control?0:1];
    function line(a,b,width,height,z,color){
@@ -135,8 +134,7 @@ const controlText=[
  "The same wings surround the recess in both designs. The control uses a uniform mean height, while the experimental wings step upward.",
  "Both models surround the same plaza. The control spreads the entrance walls farther apart; the experimental approach forms a tighter bottleneck."
 ];
-function originalClathrin(){return document.querySelector("#clathrin-study").value==="cage"}
-function iCaption(){if(sel.selectedIndex===5 && tracedClathrin())return "Two pentagons and a hexagon meet at the selected cage hub. Each colored courtyard traces the matching face highlighted on the cage.";if(sel.selectedIndex===5 && originalClathrin())return "Three linked polygonal courts translate the faces and junctions of a clathrin cage into paths and perimeter buildings. The hexagons are an idealized sketch.";if(sel.selectedIndex===5)return "A regular honeycomb and a finite Penrose rhombus patch place housing at tile centers. Clathrin supplies the three-way junction rule. The Penrose placement is an architectural experiment.";return sel.selectedIndex===0?"A ring of paired housing wings frames one open-air court. Its shared hollow and two families of openings translate the cage into a walkable plan.":cases[sel.selectedIndex][3]}
+function iCaption(){if(sel.selectedIndex===5 && tracedClathrin())return "Two pentagons and a hexagon meet at the selected cage hub. Each colored courtyard traces the matching face highlighted on the cage.";if(sel.selectedIndex===5)return "A regular honeycomb and a finite Penrose rhombus patch place housing at tile centers. Clathrin supplies the three-way junction rule. The Penrose placement is an architectural experiment.";return sel.selectedIndex===0?"A ring of paired housing wings frames one open-air court. Its shared hollow and two families of openings translate the cage into a walkable plan.":cases[sel.selectedIndex][3]}
 function controlGeometry(i,boxes){
  return boxes.filter((b,j)=>{
    if(i===7||i===11||i===12)return j===0;
@@ -150,7 +148,6 @@ function controlGeometry(i,boxes){
     case 2:if(j%2)c.a-=Math.PI/2;break;
     case 3:c.x=0;c.y=0;c.a=0;break;
     case 4:c.a=Math.floor(j/3)*2*Math.PI/3;break;
-    case 5:{const a=Math.floor(j/6)*2*Math.PI/3;c.x+=1.3*Math.cos(a);c.y+=1.3*Math.sin(a);break}
     case 6:c.w=Math.hypot(7,3);c.a=0;c.y=Math.sign(c.y)*3.5;c.x=Math.sign(c.x)*c.w/2;break;
     case 8:if(j%2)c.a-=.65;break;
     case 9:case 10:{const f=Math.floor(j/4),a=(i===9?f*8:[0,5,10,5,-5][f])*Math.PI/180;
@@ -173,7 +170,7 @@ function updateExperiment(){
 document.querySelector('#gap-setting').oninput=e=>{experiment.gap=Number(e.target.value);updateExperiment();render()};
 document.querySelector('#wet-setting').onchange=e=>{experiment.wetControl=e.target.checked;render()};
 document.querySelector('#clathrin-study').onchange=choose;
-function choose(){updateExperiment();document.querySelector('#patch-panel').hidden=sel.selectedIndex!==5||!tracedClathrin();document.querySelector('#clathrin-options').hidden=sel.selectedIndex!==5;document.querySelector("#clathrin-sources").hidden=sel.selectedIndex!==5;let r=cases[sel.selectedIndex];document.querySelector('h2').textContent=r[2];document.querySelector('#idea').textContent=iCaption();document.querySelector('#comparison').textContent=(sel.selectedIndex===5&&tracedClathrin()?"Left: the earlier three-hexagon sketch. Right: the traced patch projected onto the tangent plane at the hub. Housing follows each face with a setback; gaps at the corners, heights and scale are design choices.":sel.selectedIndex===5&&originalClathrin()?'The original control separates the three courts. The cage-inspired version brings them together at junctions. Compare their placement in plan view.':controlText[sel.selectedIndex])+(passageFloors(sel.selectedIndex,false).length?" Teal paving traces the open passage at ground level. Select Plan / oblique view to see its full length.":"");document.querySelector('#test').textContent=r[4];let a=document.querySelector('#ref');a.href=r[1].startsWith('http')?r[1]:'https://www.rcsb.org/3d-view/'+r[1];a.textContent=r[1].startsWith('http')?'See the biological architecture':'Rotate the protein structure';render()}
+function choose(){updateExperiment();document.querySelector("#tiling-method").hidden=tracedClathrin();document.querySelector("#derivation").hidden=sel.selectedIndex===5;document.querySelector('#patch-panel').hidden=sel.selectedIndex!==5||!tracedClathrin();document.querySelector('#clathrin-options').hidden=sel.selectedIndex!==5;document.querySelector("#clathrin-sources").hidden=sel.selectedIndex!==5;let r=cases[sel.selectedIndex];document.querySelector('h2').textContent=r[2];document.querySelector('#idea').textContent=iCaption();document.querySelector('#comparison').textContent=(sel.selectedIndex===5&&tracedClathrin()?"Left: the earlier three-hexagon sketch. Right: the traced patch projected onto the tangent plane at the hub. Housing follows each face with a setback; gaps at the corners, heights and scale are design choices.":controlText[sel.selectedIndex])+(passageFloors(sel.selectedIndex,false).length?" Teal paving traces the open passage at ground level. Select Plan / oblique view to see its full length.":"");document.querySelector('#test').textContent=r[4];let a=document.querySelector('#ref');a.href=r[1].startsWith('http')?r[1]:'https://www.rcsb.org/3d-view/'+r[1];a.textContent=r[1].startsWith('http')?'See the biological architecture':'Rotate the protein structure';render()}
 sel.onchange=choose;for(const canvas of document.querySelectorAll("#control,#building,#grouped")){canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.012;pitch=Math.max(.12,Math.min(1.5,pitch+(e.clientY-drag[1])*.009));drag=[e.clientX,e.clientY];render()}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;}
 document.querySelector('#turn').onclick=()=>{yaw+=Math.PI/6;render()};document.querySelector('#top').onclick=()=>{pitch=pitch>1.4?.63:1.49;render()};window.onresize=render;sel.selectedIndex=Math.max(0,cases.findIndex((r,i)=>'#case-'+(i+1)===location.hash));choose();
 
