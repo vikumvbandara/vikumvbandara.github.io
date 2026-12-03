@@ -12,11 +12,11 @@ Across 16 biological examples, the atlas explores how local arrangements give ri
 
 ## Compare the control and protein-inspired design
 
-Choose a biological example to compare both buildings from the same angle. In the cage district, teal paving marks the entrances into the central courtyard.
+Choose a biological example to compare both buildings from the same angle. In the cage district, compare equal, alternating, and grouped entrances into the same courtyard. The last two use the same entrance widths in different orders. The widths use a ratio measured from the protein coordinates; Neighborhood Watch describes the contacts around residues. For OmpF, adjust the lane bottleneck. For aquaporin-5 and latherin, switch the control to uniform wetting to study the effect of distributing the same water differently.
 
 <iframe title="Control and protein-inspired building comparison" src="/research/urban-design-atlas/?compare=1" style="width:100%;height:49rem;border:0"></iframe>
 
-[Open the full-size control comparison](/research/urban-design-atlas/?compare=1).
+[Open the full-size comparison](/research/urban-design-atlas/?compare=1). The spacing experiment draws on measurements of flow between vegetation patches. The wet-surface comparisons draw on studies of water budgets and evapotranspiration. Both offer experiments for testing urban performance. [Vegetation flow study](https://doi.org/10.1029/2010JF001788) · [Tamarix water-use studies](https://academic.oup.com/book/26918).
 
 ## Architectural concepts for all examples
 
