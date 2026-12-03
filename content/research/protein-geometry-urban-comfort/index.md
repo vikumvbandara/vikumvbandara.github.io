@@ -10,6 +10,14 @@ How can cities add housing while making the spaces between homes comfortable pla
 
 Across 16 biological examples, the atlas explores how local arrangements give rise to larger forms. Residue contact networks describe how amino acids meet, while geometric models show where openings remain. Interactive 3D designs translate selected features into questions for urban design. Can a passage channel a breeze, shade a daily walking route, and widen into a place where neighbors can stop and talk?
 
+## Compare the control and protein-inspired design
+
+Choose a biological example to compare both buildings from the same angle. In the cage district, teal paving marks the entrances into the central courtyard.
+
+<iframe title="Control and protein-inspired building comparison" src="/research/urban-design-atlas/?compare=1" style="width:100%;height:49rem;border:0"></iframe>
+
+[Open the full-size control comparison](/research/urban-design-atlas/?compare=1).
+
 ## Architectural concepts for all examples
 
 [Open the interactive design atlas](/research/urban-design-atlas/). Each entry starts with a molecular reference, contact statistics and periodic radii. Rotate a computed Voronoi cell or explore sections through the entire tiling. Then rotate the architectural concept and download its STL for physical testing. Candidate tiling layouts and wind experiments are proposed research.
