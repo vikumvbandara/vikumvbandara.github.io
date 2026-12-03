@@ -10,16 +10,6 @@ How can cities add housing while making the spaces between homes comfortable pla
 
 Across 16 biological examples, the atlas explores how local arrangements give rise to larger forms. Residue contact networks describe how amino acids meet, while geometric models show where openings remain. Interactive 3D designs translate selected features into questions for urban design. Can a passage channel a breeze, shade a daily walking route, and widen into a place where neighbors can stop and talk?
 
-## How a protein becomes an architectural design
-
-Take the Hsp16.5 cage. Pairs of protein subunits meet around a hollow interior. In the [cage district model](/research/urban-design-atlas/#case-1), a pair becomes two joined housing wings, an interface becomes a junction between wings, and the space they enclose becomes a courtyard. The model preserves a relationship that can be traced across scales: which pieces meet and which space they surround. The number of homes, the widths of the passages, and the height of each wing are architectural choices.
-
-**Which pieces meet?** At the residue scale, I draw an edge between two residues when their atoms make a close contact. The edge weight counts those atom pairs. Neighborhood Watch averages the weights around one residue. This describes its local packing. To find a window in the cage, I also need the coordinates: three connected pieces can enclose a clear opening or fill almost all the space between them. That distinction matters when deciding where a passage could enter a court.
-
-**How is space divided?** Repeating a box of atom centers gives a periodic Delone set. Its packing and covering radii summarize the closest spacing and the largest empty reach in that model. A Voronoi tiling assigns every location to its nearest center; cells sharing a face identify spatial neighbors. One possible urban translation is to use selected building locations as centers, divide the site into nearest-building regions, and use shared boundaries as candidate walking links. This is a layout rule to test. The atlas's cage district was drawn from the subunit connections.
-
-**What determines the 3D form?** In the paired terrace viewer, each resolved backbone position places one building module in three dimensions. In the printable concepts, the mapping depends on the biological feature selected. For example, the cage suggests enclosure, while successive turns of the beetle antifreeze protein's helix suggest successive terrace levels. The resulting designs can be compared at equal housing capacity by measuring shade along a route, the narrowest clear walking width, and airflow where people sit.
-
 ## Architectural concepts for all examples
 
 [Open the interactive design atlas](/research/urban-design-atlas/). Each entry starts with a molecular reference, contact statistics and periodic radii. Rotate a computed Voronoi cell or explore sections through the entire tiling. Then rotate the architectural concept and download its STL for physical testing. Candidate tiling layouts and wind experiments are proposed research.
