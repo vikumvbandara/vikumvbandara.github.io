@@ -1,6 +1,6 @@
 ---
 title: "Protein geometry and urban thermal comfort"
-description: "Four coordinate-based 3D design studies exploring how molecular geometry can inspire courtyard layouts and measurable urban-comfort questions."
+description: "Explore protein contact networks, periodic Delone sets, Voronoi tilings and four interactive architectural design studies."
 manuscript: true
 ---
 
@@ -9,6 +9,43 @@ manuscript: true
 Can spatial relationships measured in proteins generate useful three-dimensional residential layouts? This project builds four early-stage architectural massings from experimentally resolved biological coordinates, then asks how those geometries could be tested as urban forms.
 
 The models are starting geometries, not finished buildings. They preserve a traceable relationship to the source structures while leaving the architectural decisions, thermal performance, feasibility, and originality open to independent testing.
+
+## Protein structures, contacts and space
+
+The inventory spans 16 protein examples. Four have paired molecular and architectural models below. For 13 examples, experimental coordinates also support an atom-level analysis. The table includes two states of spinach aquaporin. Select a protein name to rotate its experimental structure.
+
+| Protein and 3D structure | Atom centers | Mean Neighborhood Watch | Packing radius (Å) | Covering radius (Å, approximate) |
+|---|---:|---:|---:|---:|
+| [Hsp16.5](https://www.rcsb.org/3d-view/1SHS) | 21,432 | 12.13 | 0.603 | 47.37 |
+| [TRPV1](https://www.rcsb.org/3d-view/3J5P) | 18,636 | 12.50 | 0.578 | 62.13 |
+| [Beta-glycosidase](https://www.rcsb.org/3d-view/1GOW) | 16,080 | 12.90 | 0.599 | 49.02 |
+| [Beetle antifreeze protein](https://www.rcsb.org/3d-view/1EZG) | 1,106 | 11.55 | 0.601 | 22.69 |
+| [Crambin](https://www.rcsb.org/3d-view/1CRN) | 327 | 12.87 | 0.596 | 17.86 |
+| [Trp-cage](https://www.rcsb.org/3d-view/1L2Y) | 154 | 14.97 | 0.611 | 14.34 |
+| [Bovine trypsin](https://www.rcsb.org/3d-view/3PTB) | 1,629 | 12.02 | 0.614 | 23.46 |
+| [Ferritin](https://www.rcsb.org/3d-view/1FHA) | 32,112 | 11.91 | 0.600 | 48.61 |
+| [Clathrin (modeled portion)](https://www.rcsb.org/3d-view/6SCT) | 40,680 | 13.18 | 0.610 | 110.04 |
+| [OmpF porin](https://www.rcsb.org/3d-view/2OMF) | 7,881 | 12.30 | 0.605 | 29.60 |
+| [Human aquaporin-5](https://www.rcsb.org/3d-view/3D9S) | 7,241 | 12.00 | 0.609 | 25.39 |
+| [Spinach aquaporin (closed)](https://www.rcsb.org/3d-view/1Z98) | 7,512 | 11.66 | 0.601 | 20.42 |
+| [Spinach aquaporin (open)](https://www.rcsb.org/3d-view/2B5F) | 6,854 | 11.55 | 0.585 | 27.09 |
+| [Horse latherin](https://www.rcsb.org/3d-view/3ZPM) | 1,611 | 12.93 | 0.609 | 23.82 |
+
+Three additional examples concern structure at a larger scale: collagen layers in fish scales and bone, air channels within comet moth silk, and the spacing of keratin hairs on elephant skin. The corresponding urban studies consider turned housing layers, reflective porous surfaces and spaced fins. These examples have no matched atom-level results in this atlas.
+
+### Reading the measurements
+
+For each residue, Neighborhood Watch divides the number of non-hydrogen atom pairs closer than 5 Å across residue boundaries by the number of distinct neighboring residues. The table averages these values across modeled residues. Similar averages can coexist with differently shaped openings. For example, comparing the two aquaporin states requires matching pore-lining residues and measuring clearance along the water path. [Download the residue-level measurements (compressed CSV)](/research/protein-atlas/residue-contact-results.csv.gz).
+
+To construct a periodic Delone set, place the atom centers in a rectangular box with a 5 Å margin on each face and repeat the box in three dimensions. The packing radius is half the closest distance between distinct centers. The covering radius is the greatest distance anywhere in this repeated space to the nearest center. It depends on box dimensions and includes gaps between protein copies. Each reported estimate uses a calculated interval at most 0.05 Å wide. [Download box dimensions and radius bounds](/research/protein-atlas/radii.csv).
+
+### From atom positions to a tiling
+
+[Explore the visual atlas for every measured structure](/research/protein-atlas/visual-atlas.html). Choose a protein and compare the two panels. The dots on the left are centers within 1 Å of the middle plane. Each colored region on the right is a slice of a three-dimensional Voronoi cell: all its locations share the same nearest atom center. A center can lie outside the displayed slab.
+
+![Atlas of 14 structures showing atom slabs alongside sections through their Voronoi cells](/research/protein-atlas/overview.png)
+
+The repeated boxes provide a periodic comparison for studying quasicrystals. In a quasicrystal, local arrangements can recur in an ordered pattern without a unit cell repeating throughout space. One mathematical question common to both settings is how much of the larger network can be recovered from the local neighborhoods.
 
 ## Rotate the four designs
 
