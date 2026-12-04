@@ -10,6 +10,12 @@ How can cities add housing while making the spaces between homes comfortable pla
 
 Across 16 biological examples, the atlas explores how local arrangements give rise to larger forms. Residue contact networks describe how amino acids meet, while geometric models show where openings remain. Interactive 3D designs translate selected features into questions for urban design. Can a passage channel a breeze, shade a daily walking route, and widen into a place where neighbors can stop and talk?
 
+## Rotate every design
+
+Choose a protein to see its **experimental backbone** beside its **terraced building volumes**. Drag either view to rotate both together. The selector includes all 17 architectural entries and both measured states of spinach aquaporin. The two collagen entries share a molecular reference and have distinct tissue-inspired architectural concepts.
+
+{{< protein-viewer >}}
+
 ## Compare the control and protein-inspired design
 
 Choose a biological example to compare both buildings from the same angle. In the cage district, compare equal, alternating, and grouped entrances into the same courtyard. The last two use the same entrance widths in different orders. The widths use a ratio measured from the protein coordinates; Neighborhood Watch describes the contacts around residues. For OmpF, adjust the lane bottleneck. For aquaporin-5 and latherin, switch the control to uniform wetting to study the effect of distributing the same water differently.
@@ -80,12 +86,6 @@ To construct a periodic Delone set, place the atom centers in a rectangular box 
 ![Atlas of 14 structures showing atom slabs alongside sections through their Voronoi cells](/research/protein-atlas/overview.png)
 
 The repeated boxes provide a periodic comparison for studying quasicrystals. In a quasicrystal, local arrangements can recur in an ordered pattern without a unit cell repeating throughout space. One mathematical question common to both settings is how much of the larger network can be recovered from the local neighborhoods.
-
-## Rotate every design
-
-Choose a protein to see its **experimental backbone** beside its **terraced building volumes**. Drag either view to rotate both together. The selector includes all 17 architectural entries and both measured states of spinach aquaporin. The two collagen entries share a molecular reference and have distinct tissue-inspired architectural concepts.
-
-{{< protein-viewer >}}
 
 ## How to read and test the models
 
