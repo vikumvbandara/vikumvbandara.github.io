@@ -16,40 +16,6 @@ Choose a protein to see its **experimental backbone** beside its **terraced buil
 
 {{< protein-viewer >}}
 
-## Compare the control and protein-inspired design
-
-Choose a biological example to compare both buildings from the same angle. In the cage district, compare equal, alternating, and grouped entrances into the same courtyard. The last two use the same entrance widths in different orders. The widths use a ratio measured from the protein coordinates; Neighborhood Watch describes the contacts around residues. For OmpF, adjust the lane bottleneck. For aquaporin-5 and latherin, switch the control to uniform wetting to study the effect of distributing the same water differently.
-
-<iframe title="Control and protein-inspired building comparison" src="/research/urban-design-atlas/?compare=1" style="width:100%;height:49rem;border:0"></iframe>
-
-[Open the full-size comparison](/research/urban-design-atlas/?compare=1). The spacing experiment draws on measurements of flow between vegetation patches. The wet-surface comparisons draw on studies of water budgets and evapotranspiration. Both offer experiments for testing urban performance. [Vegetation flow study](https://doi.org/10.1029/2010JF001788) · [Tamarix water-use studies](https://academic.oup.com/book/26918).
-
-## Architectural concepts for all examples
-
-[Open the interactive design atlas](/research/urban-design-atlas/). Each entry starts with a molecular reference, contact statistics and periodic radii. Rotate a computed Voronoi cell or explore sections through the entire tiling. Then rotate the architectural concept and download its STL for physical testing. Candidate tiling layouts and wind experiments are proposed research.
-
-| Biological example | Interactive design | Architectural interpretation |
-|---|---|---|
-| Hsp16.5 | [Cage district](/research/urban-design-atlas/#case-1) | The hollow cage becomes one courtyard. Two window families supply the width ratio for eight entrances; equal, alternating, and grouped layouts share the same total opening width. |
-| TRPV1 | [Four-wing atrium](/research/urban-design-atlas/#case-2) | Four subunits surround the protein pore. Four housing wings surround an atrium; moving the same wings outward widens the control atrium. |
-| Beta-glycosidase | [Interlocking housing clusters](/research/urban-design-atlas/#case-3) | Four folded subunits inspire four pairs of housing blocks. Turning one block in each pair changes how the clusters meet. |
-| Beetle antifreeze protein | [Helical terraces](/research/urban-design-atlas/#case-4) | The beta-helix inspires nine terrace levels that turn and shift as they rise. The control stacks the same floor plates directly above one another. |
-| Ferritin | [Three-way courtyard entrances](/research/urban-design-atlas/#case-5) | Three subunits frame a ferritin pore. Three wings turn around each entry plaza; the control aligns each group in parallel. |
-| Clathrin | [Cage courtyards and walking networks](/research/urban-design-atlas/#case-6) | **Cage-derived courtyards:** Two pentagons and one hexagon traced around a clathrin junction become three courts. A rectangular perimeter block encloses one control court at the same housing footprint and height. **Walking networks:** Three paths meet at each junction on a honeycomb or a Penrose patch, with equal total path length. |
-| OmpF porin | [Constricted pedestrian lane](/research/urban-design-atlas/#case-7) | The narrowing pore becomes a pedestrian lane. A slider changes its throat width while its mouth stays fixed; the control has parallel walls. |
-| Human aquaporin-5 | [Water-fed courtyard wall](/research/urban-design-atlas/#case-8) | Water pores inspire channels that feed an exposed wall face. Compare channel delivery with a dry wall or a uniformly wetted wall. |
-| Spinach aquaporin | [Gated courtyard](/research/urban-design-atlas/#case-9) | A loop gates the water channel. Entrance screens translate that motion into two fixed poses: perpendicular to the adjacent wall or turned partway across the opening. |
-| Collagen · arapaima scale | [Rotated residential floors](/research/urban-design-atlas/#case-10) | Changes in fiber direction between scale layers inspire a courtyard block whose upper floors turn successively. The control stacks the same floors in alignment. |
-| Collagen · human bone | [Stepped and reversing court](/research/urban-design-atlas/#case-11) | Changing fibril directions inspire courtyard edges that shift with each floor and reverse their turn near the top. The control retains the shifts alone. |
-| Comet moth silk fibroin | [Channelled facade](/research/urban-design-atlas/#case-12) | Air channels inside the silk fiber inspire raised ridges and grooves on a facade. A plain wall provides the surface comparison. |
-| Elephant hair keratin | [Fin-lined courtyard](/research/urban-design-atlas/#case-13) | The spacing of hairs on elephant skin inspires six projecting fins. The control uses the same backing wall with a plain face. |
-| Horse latherin | [Water-spreading court](/research/urban-design-atlas/#case-14) | Latherin’s wetting action inspires branching channels feeding shallow beds. Compare branched delivery with a control lacking lateral channels or with uniform wetting. |
-| Crambin | [Linked neighborhood clusters](/research/urban-design-atlas/#case-15) | Contacts between nearby residues inspire four bridges linking five housing blocks. The control keeps the same blocks in place without bridges. |
-| Trp-cage | [Recessed garden](/research/urban-design-atlas/#case-16) | The compact fold inspires five wings around a recessed garden. Their heights step upward in the design; the control sets all five to the same mean height. |
-| Bovine trypsin | [Pocket plaza](/research/urban-design-atlas/#case-17) | The binding pocket becomes a plaza, and its access passage becomes an approach between two walls. Moving those walls farther apart widens the control entrance. |
-
-The models are starting geometries, not finished buildings. They preserve a traceable relationship to the source structures while leaving the architectural decisions, thermal performance, feasibility, and originality open to independent testing.
-
 ## Protein structures, contacts and space
 
 The inventory spans 16 protein examples. Every architectural example has a paired backbone and terrace model below. For 13 examples, experimental coordinates also support an atom-level analysis. The table includes two states of spinach aquaporin. Select a protein name to rotate its experimental structure.
@@ -87,6 +53,32 @@ To construct a periodic Delone set, place the atom centers in a rectangular box 
 
 The repeated boxes provide a periodic comparison for studying quasicrystals. In a quasicrystal, local arrangements can recur in an ordered pattern without a unit cell repeating throughout space. One mathematical question common to both settings is how much of the larger network can be recovered from the local neighborhoods.
 
+## Architectural concepts for all examples
+
+[Open the interactive design atlas](/research/urban-design-atlas/). Each entry starts with a molecular reference, contact statistics and periodic radii. Rotate a computed Voronoi cell or explore sections through the entire tiling. Then rotate the architectural concept and download its STL for physical testing. Candidate tiling layouts and wind experiments are proposed research.
+
+| Biological example | Interactive design | Architectural interpretation |
+|---|---|---|
+| Hsp16.5 | [Cage district](/research/urban-design-atlas/#case-1) | The hollow cage becomes one courtyard. Two window families supply the width ratio for eight entrances; equal, alternating, and grouped layouts share the same total opening width. |
+| TRPV1 | [Four-wing atrium](/research/urban-design-atlas/#case-2) | Four subunits surround the protein pore. Four housing wings surround an atrium; moving the same wings outward widens the control atrium. |
+| Beta-glycosidase | [Interlocking housing clusters](/research/urban-design-atlas/#case-3) | Four folded subunits inspire four pairs of housing blocks. Turning one block in each pair changes how the clusters meet. |
+| Beetle antifreeze protein | [Helical terraces](/research/urban-design-atlas/#case-4) | The beta-helix inspires nine terrace levels that turn and shift as they rise. The control stacks the same floor plates directly above one another. |
+| Ferritin | [Three-way courtyard entrances](/research/urban-design-atlas/#case-5) | Three subunits frame a ferritin pore. Three wings turn around each entry plaza; the control aligns each group in parallel. |
+| Clathrin | [Cage courtyards and walking networks](/research/urban-design-atlas/#case-6) | **Cage-derived courtyards:** Two pentagons and one hexagon traced around a clathrin junction become three courts. A rectangular perimeter block encloses one control court at the same housing footprint and height. **Walking networks:** Three paths meet at each junction on a honeycomb or a Penrose patch, with equal total path length. |
+| OmpF porin | [Constricted pedestrian lane](/research/urban-design-atlas/#case-7) | The narrowing pore becomes a pedestrian lane. A slider changes its throat width while its mouth stays fixed; the control has parallel walls. |
+| Human aquaporin-5 | [Water-fed courtyard wall](/research/urban-design-atlas/#case-8) | Water pores inspire channels that feed an exposed wall face. Compare channel delivery with a dry wall or a uniformly wetted wall. |
+| Spinach aquaporin | [Gated courtyard](/research/urban-design-atlas/#case-9) | A loop gates the water channel. Entrance screens translate that motion into two fixed poses: perpendicular to the adjacent wall or turned partway across the opening. |
+| Collagen · arapaima scale | [Rotated residential floors](/research/urban-design-atlas/#case-10) | Changes in fiber direction between scale layers inspire a courtyard block whose upper floors turn successively. The control stacks the same floors in alignment. |
+| Collagen · human bone | [Stepped and reversing court](/research/urban-design-atlas/#case-11) | Changing fibril directions inspire courtyard edges that shift with each floor and reverse their turn near the top. The control retains the shifts alone. |
+| Comet moth silk fibroin | [Channelled facade](/research/urban-design-atlas/#case-12) | Air channels inside the silk fiber inspire raised ridges and grooves on a facade. A plain wall provides the surface comparison. |
+| Elephant hair keratin | [Fin-lined courtyard](/research/urban-design-atlas/#case-13) | The spacing of hairs on elephant skin inspires six projecting fins. The control uses the same backing wall with a plain face. |
+| Horse latherin | [Water-spreading court](/research/urban-design-atlas/#case-14) | Latherin’s wetting action inspires branching channels feeding shallow beds. Compare branched delivery with a control lacking lateral channels or with uniform wetting. |
+| Crambin | [Linked neighborhood clusters](/research/urban-design-atlas/#case-15) | Contacts between nearby residues inspire four bridges linking five housing blocks. The control keeps the same blocks in place without bridges. |
+| Trp-cage | [Recessed garden](/research/urban-design-atlas/#case-16) | The compact fold inspires five wings around a recessed garden. Their heights step upward in the design; the control sets all five to the same mean height. |
+| Bovine trypsin | [Pocket plaza](/research/urban-design-atlas/#case-17) | The binding pocket becomes a plaza, and its access passage becomes an approach between two walls. Moving those walls farther apart widens the control entrance. |
+
+The models are starting geometries, not finished buildings. They preserve a traceable relationship to the source structures while leaving the architectural decisions, thermal performance, feasibility, and originality open to independent testing.
+
 ## How to read and test the models
 
 Each colored trace follows resolved alpha-carbon positions within a chain. The adjacent view places a horizontal building module at each position. Both panels share the same orientation and normalization. Floor widths and thicknesses are design choices. Model size is normalized separately for each molecular structure.
@@ -94,3 +86,11 @@ Each colored trace follows resolved alpha-carbon positions within a chain. The a
 The [full architectural atlas](/research/urban-design-atlas/) provides each entry’s biological reference, contact statistics, periodic radii, Voronoi geometry, architectural interpretation and printable concept. These printable concepts translate the biological feature into an urban arrangement; they are distinct from the coordinate-based terrace visualizations above.
 
 Compare each proposal with a conventional layout at equal housing capacity and site area. Measure shade and airflow at the same seats and walking routes under matched weather. The models are hypotheses for computation and physical testing.
+
+## Compare the control and protein-inspired design
+
+Choose a biological example to compare both buildings from the same angle. In the cage district, compare equal, alternating, and grouped entrances into the same courtyard. The last two use the same entrance widths in different orders. The widths use a ratio measured from the protein coordinates; Neighborhood Watch describes the contacts around residues. For OmpF, adjust the lane bottleneck. For aquaporin-5 and latherin, switch the control to uniform wetting to study the effect of distributing the same water differently.
+
+<iframe title="Control and protein-inspired building comparison" src="/research/urban-design-atlas/?compare=1" style="width:100%;height:49rem;border:0"></iframe>
+
+[Open the full-size comparison](/research/urban-design-atlas/?compare=1). The spacing experiment draws on measurements of flow between vegetation patches. The wet-surface comparisons draw on studies of water budgets and evapotranspiration. Both offer experiments for testing urban performance. [Vegetation flow study](https://doi.org/10.1029/2010JF001788) · [Tamarix water-use studies](https://academic.oup.com/book/26918).
