@@ -1,0 +1,5 @@
+{{ $image := (.Page.Resources.GetMatch (.Get "src")).Process "r270 q95" }}
+<figure>
+  <img src="{{ $image.RelPermalink }}" alt="{{ .Get "alt" }}" width="{{ $image.Width }}" height="{{ $image.Height }}" style="max-width:100%;height:auto">
+  <figcaption>{{ .Get "caption" }}</figcaption>
+</figure>

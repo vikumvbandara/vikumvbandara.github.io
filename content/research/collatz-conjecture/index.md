@@ -14,7 +14,7 @@ My undergraduate thesis, *A Novel Cryptographic Scheme Based on the Collatz Conj
 
 Start with 3. The odd-number rule gives 10, and halving gives 5. From 5 the path runs through 16, 8, 4, 2 and 1. Starting with 20 also leads to 10. Once the paths meet, every later step is shared. Chapter 3 uses this observation to organize integers into connected subsequences and study their predecessors.
 
-{{< figure src="connected-subsequences.jpg" alt="Branching diagram of connected Collatz subsequences, with successive doublings arranged along each branch." caption="Connected subsequences in the Collatz structure. Thesis figure 3.1, p. 18." >}}
+{{< landscape-figure src="connected-subsequences.jpg" alt="Branching diagram of connected Collatz subsequences, with successive doublings arranged along each branch." caption="Connected subsequences in the Collatz structure. Thesis figure 3.1, p. 18." >}}
 
 ### How long does a trajectory take?
 
