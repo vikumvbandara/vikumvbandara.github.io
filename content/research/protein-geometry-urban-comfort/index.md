@@ -1,5 +1,5 @@
 ---
-title: "Protein Geometry and Urban Comfort"
+title: "Protein Geometry and Urban Design"
 description: "Explore architectural concepts for every protein example alongside structural evidence, contact networks and Voronoi tilings."
 manuscript: true
 ---
