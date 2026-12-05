@@ -1,0 +1,28 @@
+<details>
+  <summary>Read the induction and cycle comparisons from §§3.5–3.6</summary>
+  <h4>Escaping an interval</h4>
+  <p>The proposed induction asks whether each odd starting value above 1 and at most 6<i>r</i> − 1 has a reverse iterate above that bound. For <i>r</i> = 1 the starts are 3 and 5. Their paths meet at 3 and pass through 13. The next three bounds are 11, 17, and 23. The thesis handles these as initial cases and considers the three new odd values at each larger bound. For <i>r</i> &gt; 4 the first two images exceed 6<i>r</i> − 1 immediately. The third image, 4<i>r</i> − 1, is smaller. An orbit confined to a finite interval must repeat a value. To finish the argument one would have to exclude such a cycle for an arbitrary starting point.</p>
+  <h4>Comparing successive odd values</h4>
+  <p>Write <i>S</i><sub>q</sub> = <i>n</i><sub>1</sub> + ⋯ + <i>n</i><sub>q</sub> for the total number of halvings. The thesis explores whether the sign of <i>S</i><sub>q</sub> − 2<i>q</i> determines whether the final odd value lies above or below the first. For a cycle one may take the largest odd term as the starting point. After one transition the exact comparison is with (3<i>k</i><sub>0</sub> + 1)/2<sup><i>n</i>₁</sup>. After two transitions the numerator is 9<i>k</i><sub>0</sub> + 3 + 2<sup><i>n</i>₁</sup> and the denominator is 2<sup><i>S</i>₂</sup>.</p>
+  <p>The table records the case distinctions in the thesis's attempted induction. Each entry describes its proposed comparison with the starting odd value. They are intermediate claims in an unsuccessful argument.</p>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>First exponent</th><th><i>S</i>₂ &gt; 4</th><th><i>S</i>₂ &lt; 4</th><th><i>S</i>₂ = 4</th></tr></thead>
+    <tbody>
+      <tr><td><i>n</i>₁ &gt; 2</td><td>Below for <i>n</i>₂ ≥ 1</td><td>Below for <i>n</i>₂ = 1 (empty case)</td><td>Unequal for <i>n</i>₂ = 1</td></tr>
+      <tr><td><i>n</i>₁ = 1</td><td>Below for <i>n</i>₂ &gt; 3</td><td>Above for <i>n</i>₂ &lt; 3</td><td>Unequal for <i>n</i>₂ = 3</td></tr>
+      <tr><td><i>n</i>₁ = 2</td><td>Below for <i>n</i>₂ &gt; 2</td><td>Above for <i>n</i>₂ = 1</td><td>Unequal for <i>n</i>₂ = 2, excluding the fixed odd value 1</td></tr>
+    </tbody>
+  </table></div>
+  <p>At the induction step let <i>e</i> be the next exponent and <i>S</i>′ = <i>S</i><sub>p</sub> + <i>e</i>. The comparison threshold becomes <i>B</i> = 2(<i>p</i> + 1).</p>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Previous exponent sum</th><th><i>S</i>′ &gt; <i>B</i></th><th><i>S</i>′ &lt; <i>B</i></th><th><i>S</i>′ = <i>B</i></th></tr></thead>
+    <tbody>
+      <tr><td><i>S</i><sub>p</sub> &gt; 2<i>p</i></td><td>Below for <i>e</i> &gt; 2</td><td>Below for <i>e</i> = 1</td><td>Unequal for <i>e</i> = 1</td></tr>
+      <tr><td><i>p</i> ≤ <i>S</i><sub>p</sub> &lt; 2<i>p</i></td><td>Below for <i>e</i> &gt; <i>p</i> + 2</td><td>Above for <i>e</i> &lt; <i>p</i> + 2</td><td>Unequal for <i>e</i> ≤ <i>p</i> + 2</td></tr>
+      <tr><td><i>S</i><sub>p</sub> = 2<i>p</i></td><td>Below for <i>e</i> &gt; 2</td><td>At or above for <i>e</i> = 1</td><td>Unequal for <i>e</i> = 2</td></tr>
+    </tbody>
+  </table></div>
+  <p>The possible equality in the last row leaves the induction incomplete. For a concrete test of the proposed sign rule, start at 7. The odd steps 7 → 11 → 17 → 13 use 1, 1, and 2 halvings. The next step 13 → 5 uses 3. The total is 7, below 2 × 4, yet the new odd value 5 is below 7.</p>
+  <h4>Reversing the factor runs</h4>
+  <p>During a plus run, one application of <i>g</i> transforms 2<sup>ℓ</sup>3<sup>m</sup><i>q</i> + 1 into 2<sup>ℓ+2</sup>3<sup>m−1</sup><i>q</i> + 1. During a minus run the next value is 2<sup>ℓ+1</sup>3<sup>m−1</sup><i>q</i> − 1. The plus run increases and the minus run decreases for exactly the indicated block of <i>m</i> steps. Applying the odd forward map <i>f</i> that many times to the endpoint gives the original value.</p>
+</details>

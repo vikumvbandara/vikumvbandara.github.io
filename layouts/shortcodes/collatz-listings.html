@@ -1,0 +1,211 @@
+<details><summary>A. Encryption</summary><pre style="overflow:auto"><code>collseed = 1111
+lenn = 5
+message_to_enc=&#x27;mathematics&#x27;
+
+def collatz(number,n):
+  count = 0
+  evencount = 0
+  lst=[]
+  oddll = []
+  lst.append(number)
+  while(number!=1):
+      if(number%2==0):
+          number=number//2
+          lst.append(number)
+          # if count &lt; n:
+      else:
+          oddll.append(number)
+          number=number*3+1
+          lst.append(number)
+      count = count+1
+      
+      if(len(oddll)==n+1):
+        return [lst,oddll]
+  print(lst)
+  return [lst,oddll]
+
+cooll = collatz(collseed,lenn)
+ncolatz = cooll[0]
+oddcolatz = cooll[1]
+nthoddcolatz = cooll[1][lenn]
+
+evencount = []
+evencountpass = 0
+for ev in ncolatz[1:]:
+  if ev%2 == 0:
+    evencountpass = evencountpass+1
+  else:
+    evencount.append(evencountpass)
+    evencountpass = 0
+    
+print(cooll)
+print(ncolatz)
+print(oddcolatz)
+print(nthoddcolatz)
+print(evencount)
+def strtoascii(srting):
+  strlist = [ord(c) for c in srting]
+  intll = []
+  for i in strlist:
+    n = str(i)
+    filll = n.zfill(3)
+    intll.append(filll)
+  
+  longstr = &quot;&quot;.join(intll)
+  print(longstr)
+  print(intll)
+  
+  return longstr
+longstr = strtoascii(message_to_enc)
+lenmod = len(longstr)%lenn
+
+print(lenmod)
+
+if(lenmod!=0):
+  paddedlstr = longstr.zfill(len(longstr)+(lenn-lenmod))
+else:
+  paddedlstr = longstr
+  
+print(paddedlstr)
+print(len(paddedlstr))
+partition_size = len(paddedlstr)//lenn
+print(partition_size)
+
+out = [(paddedlstr[i:i+partition_size]) for i in range(0, len(paddedlstr), partition_size)]
+
+print(out)
+encylst = []
+for idx , nthsss in enumerate(out):
+  encccc = str(evencount[idx]%10)+nthsss
+  # encccc = int(nthsss)+oddcolatz[idx]
+  encylst.append(encccc)
+
+print(encylst)
+longencystr = &quot;&quot;.join(encylst)
+encmulssint = int(longencystr)*nthoddcolatz
+
+print(encmulssint)</code></pre></details>
+<details><summary>B. Decryption</summary><pre style="overflow:auto"><code>decstr = &#x27;170185455909737749718811543550119737256684955123211&#x27;
+collseed = 1111
+lenn = 5
+
+def collatz(number,n):
+  count = 0
+  lst=[]
+  oddll = []
+  lst.append(number)
+  while(number!=1):
+      if(number%2==0):
+          number=number//2
+          lst.append(number)
+          # if count &lt; n:
+      else:
+          oddll.append(number)
+          number=number*3+1
+          lst.append(number)
+      count = count+1
+
+      if(len(oddll)==n+1):
+        return [lst,oddll]
+  print(lst)
+  return [lst,oddll]
+
+cooll = collatz(collseed,lenn)
+ncolatz = cooll[0]
+oddcolatz = cooll[1]
+nthoddcolatz = cooll[1][lenn]
+
+evencount = []
+
+evencountpass = 0
+for ev in ncolatz[1:]:
+  if ev%2 == 0:
+    evencountpass = evencountpass+1
+  else:
+    evencount.append(evencountpass)
+    evencountpass = 0
+    
+print(cooll)
+print(ncolatz)
+print(oddcolatz)
+print(nthoddcolatz)
+print(evencount)
+
+intmsg = int(decstr)//nthoddcolatz
+print(intmsg)
+strmsg = str(intmsg)
+partition_size = len(strmsg)//lenn
+
+split_list=list(map(&#x27;&#x27;.join, zip(*[iter(strmsg)]*partition_size)))
+
+print(split_list)
+
+encoded_list = []
+for item in split_list:
+  encoded_list.append(item[1:])
+
+print(encoded_list)
+
+combine_str  = &#x27;&#x27;.join(encoded_list).lstrip(&#x27;0&#x27;)
+# combine_str = 
+print(combine_str)
+
+decoded_ascii_list = []
+if len(combine_str)%3 == 0:
+  decoded_ascii_list = list(map(&#x27;&#x27;.join, zip(*[iter(combine_str)]*3)))
+else:
+  decoded_ascii_list = list(map(&#x27;&#x27;.join, zip(*[iter(&#x27;0&#x27;+combine_str)]*3)))
+
+print(decoded_ascii_list)
+
+decoded_char_list = []
+for item in decoded_ascii_list:
+  decoded_char_list.append(chr(int(item)))
+
+decoded_msg = &#x27;&#x27;.join(decoded_char_list)
+
+print(decoded_msg)</code></pre></details>
+<details><summary>C.1. Generating the primes</summary><pre style="overflow:auto"><code>def getprimes(n):
+  primelist = []
+  for num in range(2,n):
+      prime = True
+      for i in range(2,num):
+          if (num%i==0):
+              prime = False
+      if prime:
+        # print (num)
+        primelist.append(num)
+  return primelist</code></pre></details>
+<details><summary>C.2. Detecting repeated terms</summary><pre style="overflow:auto"><code>def collatzwprime(x,primes):
+    initial = x
+    a = [x]
+    repeats = []
+    while x != 1:
+      nner = False
+      # print(x)
+      for item in primes:
+        if x % item == 0:
+          x = x/item
+          nner = True
+          break
+      if nner is not True:
+        if x in repeats:
+          print(initial,x)
+          break    
+        repeats.append(x)        
+        x = P*x + 1
+      a.append(x)
+    return(a)</code></pre></details>
+<details><summary>C.3. Plotting sequence lengths</summary><pre style="overflow:auto"><code>import matplotlib.pyplot as plt
+x=[]
+y=[]
+for i in range(1,1000000):
+    a = collatzwprime(i,getprimes(P))
+    x.append(i)
+    y.append(len(a))
+plt.figure(figsize=(24,13.5))
+plt.xlabel(&quot;Numbers 1-1000,000&quot;,fontsize=20)
+plt.ylabel(&quot;Length of the sequence till 1&quot;,fontsize=20)
+plt.plot(x,y,&#x27;ko&#x27;, markersize=2)
+plt.show()
+ </code></pre></details>

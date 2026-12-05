@@ -1,0 +1,39 @@
+<style>
+  .about-content:has(#thesis-graph) { max-width: 52rem; margin-inline: auto; font: 1.075rem/1.72 Georgia, serif; overflow-wrap: anywhere; }
+  .about-content:has(#thesis-graph) :is(h1,h2,h3,h4,summary,figcaption,table) { font-family: system-ui,sans-serif; }
+  .about-content:has(#thesis-graph) h2 { margin-top: 2.6rem; font-size: 1.45rem; }
+  .about-content:has(#thesis-graph) h3 { font-size: 1.15rem; }
+  .about-content:has(#thesis-graph) details { border-bottom: 1px solid var(--rule); padding: .55rem 0; }
+  .about-content:has(#thesis-graph) summary { color: var(--link); cursor: pointer; }
+  .about-content:has(#thesis-graph) details[open] > summary { margin-bottom: .9rem; }
+  .about-content:has(#thesis-graph) figcaption { font-size: .94rem; line-height: 1.5; }
+  .about-content:has(#thesis-graph) table { border-collapse: collapse; font-size: .94rem; margin: 1rem 0; }
+  .about-content:has(#thesis-graph) :is(th,td) { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--rule); }
+  .about-content:has(#thesis-graph) pre { font-size: .86rem; line-height: 1.55; padding: .8rem; background: var(--surface); }
+  @media (max-width: 560px) {
+    .about-content:has(#thesis-graph) figure svg text { font-size: 21px; }
+    .about-content:has(#thesis-graph) :is(th,td) { padding: .32rem; }
+    #thesis-graph > div { overflow-x: auto; }
+    #thesis-graph img { min-width: 640px; }
+  }
+</style>
+<details><summary>Declaration · original thesis</summary>
+<p>I do hereby declare that the work reported in this research report was exactly carried out by me under the supervision of Dr.P.G.R.S. Ranasinghe. It describe the result of my own independent work due reference has been made in the text. No part of this research report has been submitted earlier or concurrently for the same any other degree.</p><p>R. M. V. V. Bandara. Supervisor: Dr. P. G. R. S. Ranasinghe. Head of department: Dr. T. H. K. R. De Silva.</p>
+</details>
+<details><summary>Abstract · original thesis</summary>
+<p>The Collatz conjecture is an unsolved problem in mathematics, which is named after the mathematician Lothar Collatz, who introduced the idea in 1937.</p>
+<p>First part of this research, we have approached the Collatz conjecture in a constructive way.</p>
+<p>In the constructed structure, the Collatz sequence converges upwards and we have defined a function g for any odd number, which diverges downward. For every term in the divergent sequence generated from the function g, we have a convergent sequence generated from the Collatz function. We have showed the function g is divergent for any positive odd integer.</p>
+<p>Thus, our present study provides a good justification for why the Collatz conjecture holds true for all positive integers.</p>
+<p>As the second part of this research, we used Python codes to generate P n+1 sequences starting from the numbers 1 to 1000,000 and we checked for the numbers which are repeating in a generated sequence and the length (number of terms it takes to reach a loop). Since all the sequences had a finite length, we can conclude that all P n+ 1 sequences are convergent to a loop for P &lt; 50, but the sequences which are similar to the Collatz sequence, have only one loop. For the first 4 Pell-prime numbers, we had only one loop and also, since there are infinitely many Pell-prime numbers, there can be infinitely many similar sequences to the Collatz sequence.</p>
+<p>As the third part of this research, we have proposed a new symmetric cryptosystem in which the sender and the receiver hold the secret key pair ( k, l) which has been chosen randomly. A plaintext is encrypted using a large, odd number k, and l number of iterations in the Collatz sequence starting with k. The Collatz sequence is a chaos-based sequence and for every positive integer there is a unique mapping, and a slight change of the number makes a huge difference in the generated sequence. Thus, the chaotic nature makes this cryptosystem more secure. This cryptosystem has uncomplicated transformations which are very simple to be analyzed and is efficient because the only operations involved are multiplication and addition. It can be used to build more secure cryptosystems by repeating the encryption process or implementing it with other cryptosystems.</p>
+<p>Key words: Chaotic nature, Collatz sequence, Cryptography</p>
+</details>
+<details><summary>Dedication · original thesis</summary>
+<p>To Dr. P.G.R.S. Ranasinghe I beg to dedicate it to your name. You have always judged me liberally; Your encouragement has enriched my soul and inspired me to pursue and complete this research.</p>
+</details>
+<details><summary>Acknowledgements · original thesis</summary>
+<p>This project would not have been possible without the kind support and help of many individuals.</p>
+<p>First and foremost, I would like to thank my research supervisor Dr. P.G.R.S. Ranasinghe, Senior Lecturer in the Department of Mathematics for his guidance, supervision, and persistent help throughout this research. Also, I would like to pay my gratitude to my friend, Mr. Rajitha Gunathilake from the Faculty of Information Technology, University of Moratuwa for helping me thorough the Python coding part of this research.</p>
+<p>Finally, I would like to thank all my colleagues for their valuable feedback and friendship.</p>
+</details>
