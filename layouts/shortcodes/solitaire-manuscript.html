@@ -7,7 +7,7 @@
 .solitaire-paper figcaption { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--rule); line-height: 1.55; }
 .solitaire-paper .diagram-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: .65rem; }
 .solitaire-paper .diagram-panel { min-width: 0; max-width: 100%; box-sizing: border-box; padding: .6rem; display: grid; align-content: end; justify-items: center; gap: .45rem; }
-.solitaire-paper .diagram-panel:has(span:not(:empty)) { background: var(--background); border: 1px solid var(--rule); border-radius: .45rem; }
+.solitaire-paper figure:not(#figure-1) .diagram-panel:has(span:not(:empty)) { background: var(--background); border: 1px solid var(--rule); border-radius: .45rem; }
 .solitaire-paper .diagram-panel span { color: var(--muted); font-size: .875rem; }
 .solitaire-paper .diagram-panel span:empty { display: none; }
 .solitaire-paper .ferrers { display: block; max-width: 100%; height: auto; }
