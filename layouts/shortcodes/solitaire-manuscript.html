@@ -1,0 +1,17 @@
+<style>
+.solitaire-paper { line-height: 1.65; min-width: 0; }
+.solitaire-paper h2, .solitaire-paper h3, .solitaire-paper h4 { margin-block: 2em .6em; }
+.solitaire-paper .statement { color: var(--link); }
+.solitaire-paper math[display="block"] { display: block math; max-width: 100%; overflow-x: auto; padding-block: .55em; }
+.solitaire-paper figure { margin: 1.5em 0; padding: 1em; background: var(--surface); }
+.solitaire-paper figcaption { margin-top: .75em; }
+.solitaire-paper .diagram-row { display:flex; flex-wrap:wrap; gap:.7em; align-items:center; max-width:100%; overflow-x:auto; }
+.solitaire-paper .ferrers { border-collapse:collapse; width:auto; margin:0; flex:none; }
+.solitaire-paper .ferrers td { box-sizing:border-box; width:1.45em; height:1.45em; text-align:center; line-height:1.2; padding:0; border:1px solid #555; color:#181818; background:white; }
+.solitaire-paper .ferrers .tile-gap { background:transparent; border:0; }
+.solitaire-paper .ferrers .tile-gray { background:#bbb; }
+.solitaire-paper .ferrers .tile-yellow { background:#f0e442; }
+.solitaire-paper .ferrers .tile-green { background:#56b4e9; }
+.solitaire-paper .ferrers .tile-orange { background:#d55e00; }
+</style>
+<div class="solitaire-paper">{{ (resources.Get "articles/bulgarian-solitaire.html").Content | safeHTML }}</div>
