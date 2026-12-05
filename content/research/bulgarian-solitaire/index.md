@@ -18,14 +18,8 @@ Start with three stacks of heights 3, 1 and 1. In the classical game their sizes
 
 {{< bulgarian-introduction >}}
 
+{{< solitaire-statements >}}
+
 ## References
 
 {{< bulgarian-references >}}
-
-## Full preprint
-
-The complete 23-page preprint below includes the definitions, proofs, coloring algorithm, worked examples, figures and bibliography. Jump to [classical periodic shapes](/papers/bulgarian-solitaire.pdf#page=3), [the four labeled actions](/papers/bulgarian-solitaire.pdf#page=5), [orbit sizes and coloring](/papers/bulgarian-solitaire.pdf#page=7), [the period formulas](/papers/bulgarian-solitaire.pdf#page=18), or [conjugation and orbit reversal](/papers/bulgarian-solitaire.pdf#page=20).
-
-<object type="application/pdf" data="/papers/bulgarian-solitaire.pdf" width="100%" height="760" aria-label="Complete preprint"><a href="/papers/bulgarian-solitaire.pdf">Read the complete PDF</a></object>
-
-[Download the full preprint (PDF)](/papers/bulgarian-solitaire.pdf)

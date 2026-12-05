@@ -1,0 +1,712 @@
+<h2>2. Background</h2>
+<details id="result-2-1"><summary>Definition 2.1</summary>
+<img loading="lazy" alt="Definition 2.1, preprint page 2" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/2.1-2.webp">
+<img loading="lazy" alt="Definition 2.1, preprint page 3" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/2.1-3.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{definition}
+A partition of a positive integer \(n\) is a finite sequence \(\pi = (\pi_1, \pi_2, \dots, \pi_k)\) of positive integers such that $\pi_1 \ge \pi_2 \ge \cdots \ge \pi_k  \quad \text{and} \quad \sum_{i=1}^k \pi_i = n.$ The integers \(\pi_i\) are called the parts of the partition, and \(k = \ell(\pi)\) is called the length of the partition.  The set of all partitions of \(n\) is denoted by \(\mathcal{P}_n\).
+\end{definition}</code></pre></details></details>
+<details id="result-2-2"><summary>Definition 2.2</summary>
+<img loading="lazy" alt="Definition 2.2, preprint page 3" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/2.2-3.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{definition}
+For a fixed positive integer $k$, the $k$-th upper diagonal, denoted by $\diag[k]$, is the set of positions
+\[
+\diag[k] = \{(1,k), (2,k-1), \ldots, (k,1)\}.
+\]
+\end{definition}</code></pre></details></details>
+<details id="result-2-3"><summary>Theorem 2.3</summary>
+<img loading="lazy" alt="Theorem 2.3, preprint page 3" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/2.3-3.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{theorem}[\cite{toom1981, hart2012}]
+\label{periodic points under T}
+
+Let \(n\ge 1\), let \(m\) be the unique integer such that $\Delta_m \le n &lt; \Delta_{m+1}$ and let $m&#x27; = n - \Delta_m$. Let \(\pi\) be a partition of \(n\), and let \(F\) denote its Ferrers diagram. Then \(\pi\) is a periodic point of \(T\) if and only if
+\[
+|F \cap \diag[k]| =
+\begin{cases}
+k, &amp; 1 \le k \le m, \\[4pt]
+m&#x27;, &amp; k = m+1, \\[4pt]
+0, &amp; k &gt; m+1.
+\end{cases}
+\]
+\end{theorem}</code></pre></details></details>
+<details id="result-2-4"><summary>Theorem 2.4</summary>
+<img loading="lazy" alt="Theorem 2.4, preprint page 3" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/2.4-3.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{theorem}[\cite{brandt1982cycles}]\label{theoremdistinctcycles}
+Given $n \geq 1$, write $n$ uniquely as $\Delta_m + m&#x27;$ for some integer $m&#x27;$ with $0 \le m&#x27; \le m$. The number of distinct periodic orbits in $\mathcal{P}_n$ under $T$ is
+\[
+\frac{1}{m + 1} \sum_{d \mid \gcd(m + 1, m&#x27;)} \phi(d) \binom{\frac{m + 1}{d}}{\frac{m&#x27;}{d}},
+\]
+where $\phi$ is Euler’s totient function.
+\end{theorem}</code></pre></details></details>
+<details id="result-2-5"><summary>Example 2.5</summary>
+<img loading="lazy" alt="Example 2.5, preprint page 3" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/2.5-3.webp">
+<img loading="lazy" alt="Example 2.5, preprint page 4" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/2.5-4.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{example}\label{ex:OT(pi311)}
+
+Figure~\ref{OT(pi311)} illustrates the orbit of $\pi = (3,1,1)$ under $T$. By Theorem~\ref{periodic points under T}, $\pi$ is a periodic point of $T$. The action of $T$ corresponds to cyclically shifting the cells in $\diag[m+1]$ down the diagonal.
+
+\begin{figure}[H]
+\[
+\xrightarrow{T}\,\,\, 
+\begin{ytableau} \star  \\ *(white) \\ *(white) &amp; *(white) &amp; \circ \end{ytableau} 
+\xrightarrow{T}\,\,\, 
+\begin{ytableau} \circ \\ *(white) &amp; \star \\ *(white) &amp; *(white)  \end{ytableau}
+\xrightarrow{T}\,\,\, 
+\begin{ytableau} \none &amp; \none &amp; \none \\*(white) &amp; \circ \\ *(white) &amp; *(white) &amp; \star \end{ytableau}
+\xrightarrow{T}\,\,\,   
+\]
+\caption{Orbit of $\pi = (3,1,1)$ under $T$.}
+\label{OT(pi311)}
+\end{figure}
+
+In this case, $n=5=\Delta_2+2$, so $m=2$ and $m&#x27;=2$. The period is $\ell=3$, which divides $m+1$. This orbit corresponds to the unique necklace with $m&#x27;=2$ black beads and
+$m+1-m&#x27;=1$ white bead, shown in Figure~\ref{necklace}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+    \draw[gray, thick] (0,0) circle (1.5cm);
+    \foreach \angle/\color in {90/white, -30/black, -150/black} {
+        \node[circle, fill=\color, draw=black, minimum size=6mm, line width=0.5pt] at (\angle:1.5cm) {};
+    }
+\end{tikzpicture}
+\caption{A necklace with $2$ black beads and $1$ white bead.}
+\label{necklace}
+\end{figure}
+
+\end{example}</code></pre></details></details>
+<h2>3. Four labeled actions</h2>
+<details id="result-3-1"><summary>Example 3.1</summary>
+<img loading="lazy" alt="Example 3.1, preprint page 4" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/3.1-4.webp">
+<img loading="lazy" alt="Example 3.1, preprint page 5" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/3.1-5.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{example}\label{pistar}
+Consider the partition with distinguishable cells $\pi^{\star} = ((a,b,c),(d),(e)) \in \mathcal{P}_5^\star.$
+It corresponds to the Ferrers diagram shown in Figure~\ref{pi_in_Pstar}.
+
+\begin{figure}[H]
+\centering
+\[
+\begin{ytableau}
+c \\
+b \\
+a &amp; d &amp; e
+\end{ytableau}
+\]
+\caption{Ferrers diagram of $\pi^{\star} = ((a,b,c),(d),(e))$.}
+\label{pi_in_Pstar}
+\end{figure}
+
+Moreover, we have $\mathcal{L}_{\pi^\star}=\{a,b,c,d,e\}$.
+
+\end{example}</code></pre></details></details>
+<details id="result-3-2"><summary>Definition 3.2</summary>
+<img loading="lazy" alt="Definition 3.2, preprint page 5" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/3.2-5.webp">
+<img loading="lazy" alt="Definition 3.2, preprint page 6" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/3.2-6.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{definition}\label{def:actions}
+Let $\pi \in \mathcal{P}_n^\star$ be
+\[ \pi = \bigl((\pi_{11}, \pi_{12},  \dots, \pi_{1n_1}), (\pi_{21}, \pi_{22}, \dots, \pi_{2n_2}),\dots, (\pi_{k1}, \pi_{k2}, \dots, \pi_{kn_k})\bigr). \]
+The actions $T_i:\mathcal{P}_n^\star \to \mathcal{P}_n^\star$, for $i=1,2,3,4$, are defined by
+\begin{align*}
+T_1(\pi) &amp;= \bigl((\pi_{12},\dots,\pi_{1n_1}),(\pi_{22},\dots,\pi_{2n_2}), \dots,(\pi_{k2},\dots,\pi_{kn_k})\bigr) \;\cup\; (\pi_{11},\pi_{21},\dots,\pi_{k1}), \\
+T_2(\pi) &amp;= \bigl((\pi_{12},\dots,\pi_{1n_1}), (\pi_{22},\dots,\pi_{2n_2}), \dots,(\pi_{k2},\dots,\pi_{kn_k})\bigr) \;\cup\; (\pi_{k1},\pi_{k-1,1},\dots,\pi_{11}), 
+\\
+T_3(\pi) &amp;= \bigl((\pi_{11},\dots,\pi_{1,n_1-1}), (\pi_{21},\dots,\pi_{2,n_{2}-1)}, \dots,(\pi_{k1},\dots,\pi_{k,n_k-1})\bigr) \;\cup\; (\pi_{1 n_1},\pi_{2 n_2},\dots,\pi_{k n_k}), \\
+T_4(\pi) &amp;= \bigl((\pi_{11},\dots,\pi_{1,n_1-1}), (\pi_{21},\dots,\pi_{2,n_2-1}), \dots,(\pi_{k1},\dots,\pi_{k,n_k-1})\bigr) \;\cup\; (\pi_{k n_k},\pi_{k-1,n_{k-1}},\dots,\pi_{1 n_1}).
+\end{align*}
+
+Empty columns are omitted. In these formulas, the tuple to the right
+of $\cup$ is regarded as a one-column partition.
+\end{definition}</code></pre></details></details>
+<details id="result-3-3"><summary>Proposition 3.3</summary>
+<img loading="lazy" alt="Proposition 3.3, preprint page 6" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/3.3-6.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{proposition}\label{prop:shape-intertwines-all}
+For every $\pi^\star\in\mathcal{P}_n^\star$ and every $i\in\{1,2,3,4\}$,
+\[
+S\bigl(T_i(\pi^\star)\bigr)=T\bigl(S(\pi^\star)\bigr),
+\]
+where $T:\mathcal{P}_n\to\mathcal{P}_n$ is the classical Bulgarian solitaire map.
+In other words, the following diagram commutes:
+\[
+\begin{tikzcd}
+\mathcal{P}_n^\star \ar[r,&quot;T_i&quot;] \ar[d,&quot;S&quot;&#x27;] &amp; \mathcal{P}_n^\star \ar[d,&quot;S&quot;] \\
+\mathcal{P}_n \ar[r,&quot;T&quot;] &amp; \mathcal{P}_n
+\end{tikzcd}
+\]
+\end{proposition}</code></pre></details></details>
+<details id="result-3-4"><summary>Proposition 3.4</summary>
+<img loading="lazy" alt="Proposition 3.4, preprint page 6" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/3.4-6.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{proposition}\label{prop:periodic shape} For each $i\in\{1,2,3,4\}$, a partition with distinguishable cells
+$\pi^\star$ is periodic under $T_i$ if and only if its shape
+$S(\pi^\star)$ is periodic under $T$.
+\end{proposition}</code></pre></details></details>
+<details id="result-3-5"><summary>Corollary 3.5</summary>
+<img loading="lazy" alt="Corollary 3.5, preprint page 6" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/3.5-6.webp">
+<img loading="lazy" alt="Corollary 3.5, preprint page 7" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/3.5-7.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{corollary}\label{prop:preperiod}
+For $\pi^\star\in\mathcal{P}_n^\star$ and
+$i\in\{1,2,3,4\}$, let $k_i$ and $k$ be the least nonnegative
+integers such that $T_i^{k_i}(\pi^\star)$ and
+$T^k(S(\pi^\star))$ are periodic, respectively. Then $k_i=k$.
+In particular, the maximum preperiod under each of the four
+actions is $D(n)$.
+\end{corollary}</code></pre></details></details>
+<details id="result-3-6"><summary>Definition 3.6</summary>
+<img loading="lazy" alt="Definition 3.6, preprint page 7" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/3.6-7.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{definition}\label{def:rev}
+For $\pi=(\pi_1,\dots,\pi_k)\in\mathcal{P}_n^\star$, where $\pi_i=(\pi_{i1},\dots,\pi_{in_i})$, define
+\[
+\rev:\mathcal{P}_n^\star\to\mathcal{P}_n^\star,\qquad
+\rev(\pi)=\bigl(\rev(\pi_1),\dots,\rev(\pi_k)\bigr),
+\]
+where $\rev(\pi_i)=(\pi_{in_i},\pi_{in_i-1},\dots,\pi_{i1})$ for $1\le i\le k$.
+\end{definition}</code></pre></details></details>
+<details id="result-3-7"><summary>Proposition 3.7</summary>
+<img loading="lazy" alt="Proposition 3.7, preprint page 7" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/3.7-7.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{proposition}\label{prop:rev-relation}
+Let $\pi \in \mathcal{P}^\star_n$. The following diagrams commute:
+\[
+\begin{tikzcd}
+\pi \ar[r,&quot;T_1&quot;] \ar[d,&quot;\rev&quot;&#x27;] &amp; T_1(\pi) \ar[d,&quot;\rev&quot;] \\
+\rev(\pi) \ar[r,&quot;T_4&quot;] &amp; T_4(\rev(\pi))
+\end{tikzcd}
+\qquad\qquad
+\begin{tikzcd}
+\pi \ar[r,&quot;T_2&quot;] \ar[d,&quot;\rev&quot;&#x27;] &amp; T_2(\pi) \ar[d,&quot;\rev&quot;] \\
+\rev(\pi) \ar[r,&quot;T_3&quot;] &amp; T_3(\rev(\pi))
+\end{tikzcd}
+\]
+    i.e.,  $\rev \circ T_1 = T_4 \circ \rev$  and  $\rev \circ T_2 = T_3 \circ \rev$.
+   
+\end{proposition}</code></pre></details></details>
+<details id="result-3-8"><summary>Corollary 3.8</summary>
+<img loading="lazy" alt="Corollary 3.8, preprint page 7" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/3.8-7.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{corollary}\label{same_orbit_sizes} For every periodic $\pi\in\mathcal{P}^\star_n$,
+    $|O_{T_1}(\pi)|= |O_{T_4}(\pi)|$  and   $|O_{T_2}(\pi)|= |O_{T_3}(\pi)|$.
+\end{corollary}</code></pre></details></details>
+<h2>4. Orbit sizes and coloring</h2>
+<details id="result-4-1"><summary>Theorem 4.1</summary>
+<img loading="lazy" alt="Theorem 4.1, preprint page 7" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.1-7.webp">
+<img loading="lazy" alt="Theorem 4.1, preprint page 8" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.1-8.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{theorem}\label{thm:orbit size T1}
+Let $n$ and $m$ be positive integers such that $\Delta_m &lt; n \leq \Delta_{m+1}$. Then every periodic orbit of $\mathcal{P}_n^\star$ under $T_1$ has size $\lcm(1,2,\ldots,m+1)$.
+\end{theorem}</code></pre></details></details>
+<details id="result-4-2"><summary>Proposition 4.2</summary>
+<img loading="lazy" alt="Proposition 4.2, preprint page 8" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.2-8.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{proposition}\label{actionT_2inverse}
+Let $n$ and $m$ be positive integers such that $\Delta_m \leq n &lt; \Delta_{m+1}$ and let $\pi \in \mathcal{P}_n^\star$ be a periodic point. Then
+\[
+\pi(i,j)=
+\begin{cases} 
+(T_2\pi)(i+1,j-1) &amp; \text{if } j&gt;1, \\[4pt]
+(T_2\pi)(1,m+1-i) &amp; \text{if } j=1 \text{ and } \pi \text{ has } m \text{ cells in its bottom row}, \\[4pt]
+(T_2\pi)(1,m+2-i) &amp; \text{if } j=1 \text{ and } \pi \text{ has } m+1 \text{ cells in its bottom row}.
+\end{cases}
+\]
+\end{proposition}</code></pre></details></details>
+<details id="result-4-3"><summary>Definition 4.3</summary>
+<img loading="lazy" alt="Definition 4.3, preprint page 8" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.3-8.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{definition}\label{actionT_2inverse=sigmapi}
+Let $\pi \in \mathcal{P}_n^\star$ be a periodic partition with distinguishable cells, and let $m \in \mathbb{N}$ be such that $\Delta_m \leq n &lt;  \Delta_{m+1}$. Define $\sigma_\pi: \mathcal{L}_\pi \to \mathcal{L}_\pi$ by
+\[
+\sigma_\pi(\pi(i,j)) = (T_2^{m+1}\pi)(i,j).
+\]
+\end{definition}</code></pre></details></details>
+<details id="result-4-4"><summary>Example 4.4</summary>
+<img loading="lazy" alt="Example 4.4, preprint page 8" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.4-8.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{example}\label{ex:five-cell-permutation}
+For $\pi=((a,b,c),(d),(e))$ in Figure~\ref{O_{T_2}}, we have $m=2$ and
+$T_2^3(\pi)=((c,d,b),(e),(a))$. Comparing the labels in
+corresponding positions gives $\sigma_\pi=(a\,c\,b\,d\,e)$.
+\end{example}</code></pre></details></details>
+<details id="result-4-5"><summary>Theorem 4.5</summary>
+<img loading="lazy" alt="Theorem 4.5, preprint page 8" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.5-8.webp">
+<img loading="lazy" alt="Theorem 4.5, preprint page 9" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.5-9.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{theorem}\label{thm:maximal orbit size}
+Let $\pi \in \mathcal{P}_n^\star$ be a periodic partition under $T_2$, and let $m \in \mathbb{N}$ be such that  $\Delta_m \leq n &lt; \Delta_{m+1}$. Then
+\[
+|O_{T_2}(\pi)| \bigm| (m+1)\operatorname{ord}(\sigma_\pi).
+\] Moreover, if the period of the underlying shape $S(\pi)$ under $T$ is $\ell = m+1$, then 
+\[
+|O_{T_2}(\pi)| =   (m+1)\operatorname{ord}(\sigma_\pi).
+\]
+\end{theorem}</code></pre></details></details>
+<details id="result-4-6"><summary>Definition 4.6</summary>
+<img loading="lazy" alt="Definition 4.6, preprint page 9" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.6-9.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{definition}
+Let $\pi \in \mathcal{P}_n^\star$ be a periodic partition, and let $m \in \mathbb{N}$ be such that $\Delta_m \leq n &lt; \Delta_{m+1}$. The cells lying on the $(m+1)$-th diagonal, denoted $\diag[m+1]$, are called \emph{extra cells}. Their number is
+\[
+m&#x27; = n - \frac{m(m+1)}{2},
+\]
+where $0 \leq m&#x27; \leq m$.
+
+
+
+ A row (respectively, column) containing an extra cell is called a \emph{long row} (respectively, \emph{long column}), while a row (respectively, column) containing no extra cell is called a \emph{short row} (respectively, \emph{short column}).
+\end{definition}</code></pre></details></details>
+<details id="result-4-7"><summary>Example 4.7</summary>
+<img loading="lazy" alt="Example 4.7, preprint page 9" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.7-9.webp">
+<img loading="lazy" alt="Example 4.7, preprint page 10" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.7-10.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{example}\label{ex:pi31}
+Consider the colored partition in Figure~\ref{fig:colored pi31} with $n=31$, $m=7$, and $m&#x27;=3$. The diagonal $\diag[8]$ contains the extra cells $(1,8)$, $(4,5)$, and $(7,2)$.
+
+We have
+\[
+E = \big((1,8),(4,5),(7,2)\big), \quad 
+X^1(E) = \big((1,5),(4,2)\big), \quad 
+X^2(E) = \big((1,2)\big).
+\]
+Since $m&#x27;=3$, we use $\lceil m&#x27;/2 \rceil = 2$ colors. The initial coloring is given by
+\[
+C_1 (yellow): X^0(E) \cup X^2(E) = \{(1,8),(4,5),(7,2),(1,2)\}, \quad
+C_2 (blue): X^1(E) = \{(1,5),(4,2)\}.
+\]
+The coloring is then extended downward in columns and leftward in rows, as shown in Figure~\ref{fig:colored pi31}.
+
+\begin{figure}[H]   
+
+\[
+\begin{ytableau}
+*(yellow) \text{X} \\  
+*(yellow) \\     
+*(yellow) &amp; *(white) \\ 
+*(green)\text{X} &amp; *(yellow) &amp;*(yellow) &amp;*(yellow)\text{X} \\
+*(green) &amp; *(white) &amp;*(white) &amp;*(yellow) \\
+*(green) &amp; *(white) &amp;*(white) &amp;*(yellow)&amp;*(white) \\
+ *(yellow)\text{X} &amp; *(green) &amp;*(green) &amp;*(green)\text{X} &amp; *(yellow) &amp;*(yellow) &amp;*(yellow)\text{X}\\
+*(yellow)&amp; *(white) &amp;*(white) &amp; *(green) &amp;*(white) &amp;*(white) &amp; *(yellow)  \\                      
+\end{ytableau}
+\]
+   \caption{The cell coloring procedure applied to a $\pi \in \mathcal{P}^\star_{31}$. The cells marked with `X&#x27; indicate the initially colored intersection points before color propagation.}
+   \label{fig:colored pi31}
+\end{figure}
+\end{example}</code></pre></details></details>
+<details id="result-4-8"><summary>Example 4.8</summary>
+<img loading="lazy" alt="Example 4.8, preprint page 10" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.8-10.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{example}\label{ex:pi86}
+For $n=84$, $m=12$, and $m&#x27;=6$, consider the periodic partition
+whose extra cells are
+\[
+E=((3,11),(4,10),(5,9),(6,8),(9,5),(12,2)).
+\]
+The initial coloring assigns $C_1$ (yellow) to
+$E\cup X^5(E)$, $C_2$ (blue) to $X^1(E)\cup X^4(E)$,
+and $C_3$ (orange) to $X^2(E)\cup X^3(E)$.
+The resulting coloring after propagation is shown in
+Figure~\ref{fig:colored pi86}.
+\end{example}</code></pre></details></details>
+<details id="result-4-9"><summary>Lemma 4.9</summary>
+<img loading="lazy" alt="Lemma 4.9, preprint page 10" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.9-10.webp">
+<img loading="lazy" alt="Lemma 4.9, preprint page 11" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.9-11.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{lemma}\label{lem:uncolored-count}
+Let \(\pi \in \mathcal{P}_n^\star\) be a periodic point with \(n = \Delta_m + m&#x27;\) where \(0 \leq m&#x27; \leq m\). Then the number of uncolored cells in \(\pi\) under the coloring algorithm is exactly the triangular number
+\[
+\Delta_{m-m&#x27;} = \frac{(m-m&#x27;)(m-m&#x27;+1)}{2}.
+\]
+\end{lemma}</code></pre></details></details>
+<details id="result-4-10"><summary>Definition 4.10</summary>
+<img loading="lazy" alt="Definition 4.10, preprint page 11" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.10-11.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{definition}\label{sigmapicol}
+Let $\pi\in\mathcal{P}_n^\star$ be a periodic partition with label
+set $\mathcal{L}_\pi$, and color its cells using the algorithm in
+Section~4.2.2. The colored permutation
+$\sigma_\pi^{\mathrm{col}}\colon\mathcal{L}_\pi\to\mathcal{L}_\pi$
+is defined by
+\[
+\sigma_\pi^{\mathrm{col}}
+=
+\sigma_\pi^{C_1}\sigma_\pi^{C_2}\cdots
+\sigma_\pi^{C_{\lceil m&#x27;/2\rceil}},
+\]
+where the cycles $\sigma_\pi^{C_i}$ are as constructed above.
+Every label of an uncolored cell is fixed.
+\end{definition}</code></pre></details></details>
+<details id="result-4-11"><summary>Remark 4.11</summary>
+<img loading="lazy" alt="Remark 4.11, preprint page 11" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.11-11.webp">
+<img loading="lazy" alt="Remark 4.11, preprint page 12" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.11-12.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{remark}\label{r1: moves of sigmapicol}
+For each cell $(p,q)$, the following rules identify the label
+mapped to $\pi(p,q)$ under $\sigma_\pi^{\mathrm{col}}$.
+
+\begin{enumerate}
+    \item \textbf{Fixed points}: If row $q$ and column $p$ are both short, then
+    \[
+    \sigma_\pi^{\mathrm{col}}(\pi(p,q)) = \pi(p,q).
+    \]
+
+    \item \textbf{Downward $\shortarrow{6}$ move}: If row $q$ is short and column $p$ is long, then
+    \[
+    \sigma_\pi^{\mathrm{col}}(\pi(p,q+1)) = \pi(p,q).
+    \]
+
+    \item \textbf{Diagonal $\shortarrow{7}$ move}: If row $q$ is long and column $p-1$ is long ($p \geq 2$), then
+    \[
+    \sigma_\pi^{\mathrm{col}}(\pi(p-1,q+1)) = \pi(p,q).
+    \]
+
+    \item \textbf{Rightward $\shortarrow{0}$ move}: If row $q$ is long and column $p-1$ is short ($p \geq 2$), then
+    \[
+    \sigma_\pi^{\mathrm{col}}(\pi(p-1,q)) = \pi(p,q).
+    \]
+
+    \item \textbf{Jump \(\circlearrowright\) move}: If \(p=1\) and row \(q\) is long, then \(q=l_i\) or \(q=h_i\), and
+    \[
+    \sigma_\pi^{\mathrm{col}}(\pi(m+2-l_i,1)) = \pi(1,l_i), \qquad
+    \sigma_\pi^{\mathrm{col}}(\pi(m+2-h_i,1)) = \pi(1,h_i).
+    \]
+\end{enumerate}
+\end{remark}</code></pre></details></details>
+<details id="result-4-12"><summary>Example 4.12</summary>
+<img loading="lazy" alt="Example 4.12, preprint page 12" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.12-12.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{example}
+Consider the labeling in Figure~\ref{fig:T2_iterations_9}(a)
+of the partition colored in Figure~\ref{fig:colored pi31},
+where $n=31$, $m=7$, and $m&#x27;=3$.
+The two yellow chains give a cycle of length $14$, while
+the single blue chain gives a cycle of length $7$:
+\[
+\sigma_\pi^{\mathrm{col}}
+=
+(1\;2\;3\;6\;7\;8\;12\;16\;22\;23\;24\;31\;18\;25)\;(5\;9\;13\;19\;20\;21\;28).
+\]
+All uncolored labels are fixed.
+Figure~\ref{fig:T2_iterations_9}(b) shows $T_2^8(\pi)$.
+Comparing the labels in corresponding positions in the two
+panels gives the same permutation, verifying that
+$\sigma_\pi=\sigma_\pi^{\mathrm{col}}$ in this example.
+\end{example}</code></pre></details></details>
+<details id="result-4-13"><summary>Lemma 4.13</summary>
+<img loading="lazy" alt="Lemma 4.13, preprint page 12" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.13-12.webp">
+<img loading="lazy" alt="Lemma 4.13, preprint page 13" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.13-13.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{lemma}\label{cell movement}
+Let $\pi \in \mathcal{P}_n^\star$ be a periodic partition, and let $a$ be a label in cell $(p,q)$ of $\pi$. Under repeated applications of $T_2$, the following hold:
+
+\begin{enumerate}[label=(\arabic*)]
+    \item If $(p,q)$ is in a short row and a short column, then the label $a$ remains in a short row and a short column.
+    
+    \item If $(p,q)$ is in a short row and a long column, then the label $a$ remains in a short row and a long column until it reaches the bottom row, after which it moves to a long row and a short column.
+    
+    \item If $(p,q)$ is in a long row and column $p-1$ is long ($p \geq 2$), then the label $a$ remains in a long row until it reaches the bottom row, after which it moves to a long row and a long column.
+    
+    \item If $(p,q)$ is in a long row and column $p-1$ is short ($p \geq 2$), then the label $a$ remains in a long row until it reaches the bottom row, after which it moves to a short row and a long column.
+\end{enumerate}
+\end{lemma}</code></pre></details></details>
+<details id="result-4-14"><summary>Theorem 4.14</summary>
+<img loading="lazy" alt="Theorem 4.14, preprint page 13" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.14-13.webp">
+<img loading="lazy" alt="Theorem 4.14, preprint page 14" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.14-14.webp">
+<img loading="lazy" alt="Theorem 4.14, preprint page 15" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.14-15.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{theorem}\label{sigma_pi^col=sigma_pi}
+Let $\pi \in \mathcal{P}_n^\star$ be a periodic partition. Then
+\[
+  \sigma_{\pi} = \sigma_{\pi}^{\mathrm{col}} .
+\]
+\end{theorem}</code></pre></details></details>
+<details id="result-4-15"><summary>Theorem 4.15</summary>
+<img loading="lazy" alt="Theorem 4.15, preprint page 15" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.15-15.webp">
+<img loading="lazy" alt="Theorem 4.15, preprint page 16" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.15-16.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{theorem}\label{order of sigma_pi}
+Let $n \ge 1$, and let $m$ be the unique positive integer such that
+\[
+\Delta_m \le n &lt; \Delta_{m+1}.
+\]
+Set $m&#x27; = n - \Delta_m$, and let $\pi \in \mathcal{P}_n^\star$ be periodic. Then
+\[
+\operatorname{ord}(\sigma_{\pi})
+=
+\operatorname{ord}(\sigma_{\pi}^{\mathrm{col}})
+=
+\begin{cases}
+1, &amp; \text{if } m&#x27; = 0, \\[4pt]
+m+1, &amp; \text{if } m&#x27; = 1, \\[4pt]
+2m - m&#x27; + 3, &amp; \text{if } 2 \le m&#x27; \le m .
+\end{cases}
+\]
+\end{theorem}</code></pre></details></details>
+<details id="result-4-16"><summary>Corollary 4.16</summary>
+<img loading="lazy" alt="Corollary 4.16, preprint page 16" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.16-16.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{corollary}\label{cor:orbit-size-T2}
+    Let $\pi \in \mathcal{P}_n^\star$ be a periodic point with $n = \Delta_m + m&#x27;$ and $0 \le m&#x27; \le m$. Then the orbit size of $\pi$ under $T_2$ divides
+    \[
+\begin{cases}
+m+1, &amp; \text{if } m&#x27; = 0, \\[2mm]
+(m+1)^2, &amp; \text{if } m&#x27; = 1, \\[2mm]
+(m+1)(2m - m&#x27; + 3), &amp; \text{if } 2 \le m&#x27; \le m.
+\end{cases}
+\]
+
+   Moreover, if the period of the underlying shape \(S(\pi)\) under \(T\) is \(\ell = m+1\), then ``divides&#x27;&#x27; may be replaced by ``equals&#x27;&#x27;.
+\end{corollary}</code></pre></details></details>
+<details id="result-4-17"><summary>Example 4.17</summary>
+<img loading="lazy" alt="Example 4.17, preprint page 16" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.17-16.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{example}[$n=18$, $m=5$, $m&#x27;=3$]
+\label{ex:all-four-orbits-18}
+There are four periodic orbits in $\mathcal{P}_{18}$ under $T$,
+corresponding to necklaces of length $6$ with $3$ black beads. Figure~\ref{fig:four-orbits-18} shows a labeled representative of each underlying orbit, together with its shape period $\ell$.
+
+
+\begin{figure}[H]
+\centering
+\renewcommand{\arraystretch}{0.8}
+\begin{tabular}{cccc}
+\scalebox{0.7}{\begin{ytableau}
+*(gray)f\empty &amp; \none &amp; \none &amp; \none &amp; \none \\
+e\empty &amp; *(gray)k\empty &amp; \none &amp; \none &amp; \none \\
+d\empty &amp; j\empty &amp; *(gray)o\empty &amp; \none &amp; \none \\
+c\empty &amp; i\empty &amp; n\empty &amp; \none &amp; \none \\
+b\empty &amp; h\empty &amp; m\empty &amp; q\empty &amp; \none \\
+a\empty &amp; g\empty &amp; l\empty &amp; p\empty &amp; r\empty
+\end{ytableau}}
+&amp;
+\scalebox{0.7}{\begin{ytableau}
+*(gray)f\empty &amp; \none &amp; \none &amp; \none &amp; \none \\
+e\empty &amp; *(gray)k\empty &amp; \none &amp; \none &amp; \none \\
+d\empty &amp; j\empty &amp; \none &amp; \none &amp; \none \\
+c\empty &amp; i\empty &amp; n\empty &amp; *(gray)q\empty &amp; \none \\
+b\empty &amp; h\empty &amp; m\empty &amp; p\empty &amp; \none \\
+a\empty &amp; g\empty &amp; l\empty &amp; o\empty &amp; r\empty
+\end{ytableau}}
+&amp;
+\scalebox{0.7}{\begin{ytableau}
+*(gray)f\empty &amp; \none &amp; \none &amp; \none &amp; \none \\
+e\empty &amp; \none &amp; \none &amp; \none &amp; \none \\
+d\empty &amp; j\empty &amp; *(gray)n\empty &amp; \none &amp; \none \\
+c\empty &amp; i\empty &amp; m\empty &amp; *(gray)q\empty &amp; \none \\
+b\empty &amp; h\empty &amp; l\empty &amp; p\empty &amp; \none \\
+a\empty &amp; g\empty &amp; k\empty &amp; o\empty &amp; r\empty
+\end{ytableau}}
+&amp;
+\scalebox{0.7}{\begin{ytableau}
+*(gray)f\empty &amp; \none &amp; \none &amp; \none &amp; \none \\
+e\empty &amp; \none &amp; \none &amp; \none &amp; \none \\
+d\empty &amp; j\empty &amp; *(gray)n\empty &amp; \none &amp; \none \\
+c\empty &amp; i\empty &amp; m\empty &amp; \none &amp; \none \\
+b\empty &amp; h\empty &amp; l\empty &amp; p\empty &amp; *(gray) r\empty \\
+a\empty &amp; g\empty &amp; k\empty &amp; o\empty &amp; q\empty
+\end{ytableau}}
+\\[4pt]
+(a) $\ell=6$ &amp; (b) $\ell=6$ &amp; (c) $\ell=6$  &amp; (d) $\ell=2$  
+\end{tabular}
+\caption{Labeled configurations whose underlying shapes represent the four distinct periodic orbits in $\mathcal{P}_{18}$ under $T$.
+Extra cells (the $m&#x27;=3$ cells on $\operatorname{diag}[6]$) are indicated in gray. The underlying shapes in (a)--(c) have period $\ell=6$ under $T$, while the shape in (d) has period $\ell=2$.}
+\label{fig:four-orbits-18}
+\end{figure}
+
+By Corollary~\ref{cor:orbit-size-T2}, since $\ell = m+1$, the first three orbits under the action of $T_2$ have size $(m+1)(2m-m&#x27;+3)=60$, while the fourth orbit has size dividing 60.
+However, direct computation shows that the fourth orbit also has size 60.
+\end{example}</code></pre></details></details>
+<details id="result-4-18"><summary>Example 4.18</summary>
+<img loading="lazy" alt="Example 4.18, preprint page 16" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.18-16.webp">
+<img loading="lazy" alt="Example 4.18, preprint page 17" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/4.18-17.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{example}[$n=8$, $m=3$, $m&#x27;=2$]
+\label{ex:m-mprime-1}
+There are two periodic orbits in $\mathcal{P}_{8}$ under $T$,
+corresponding to necklaces of length $4$ with $2$ black beads. Figure~\ref{fig:two-orbits-8} shows a labeled representative of each underlying orbit, together with its shape period $\ell$.
+
+\begin{figure}[H]
+\centering
+\renewcommand{\arraystretch}{0.8}
+\begin{tabular}{cc}
+\scalebox{0.7}{\begin{ytableau}
+*(gray) d &amp; \none &amp; \none &amp; \none \\
+c &amp; *(gray) g &amp; \none &amp; \none \\
+b &amp; f &amp; \none &amp; \none \\
+a &amp; e &amp; h &amp; \none
+\end{ytableau}}
+&amp;
+\scalebox{0.7}{\begin{ytableau}
+*(gray) d &amp; \none &amp; \none &amp; \none \\
+c &amp; \none &amp; \none &amp; \none \\
+b &amp; f &amp; *(gray) h &amp; \none \\
+a &amp; e &amp; g &amp; \none
+\end{ytableau}}
+\\[4pt]
+(a) $\ell=4$ &amp; (b) $\ell=2$  
+\end{tabular}
+\caption{Labeled configurations whose underlying shapes represent the two distinct periodic orbits in $\mathcal{P}_8$ under $T$.
+Extra cells on $\operatorname{diag}[4]$ are shaded gray and labeled $d,g$ in (a) and $d,h$ in (b). The underlying shapes in (a) and (b)
+have periods $\ell=4$ and $\ell=2$ under $T$, respectively.}
+\label{fig:two-orbits-8}
+\end{figure}
+
+Here $\operatorname{ord}(\sigma_\pi)=2m-m&#x27;+3=7$. By Corollary~\ref{cor:orbit-size-T2}, since $\ell = m+1$ for orbit (a), its size under $T_2$ equals $(m+1)\operatorname{ord}(\sigma_\pi)=28$; for orbit (b) with $\ell=2$, the orbit size divides $28$, and direct computation shows it is $14$.
+\end{example}</code></pre></details></details>
+<h2>5. Exact periods</h2>
+<details id="result-5-1"><summary>Definition 5.1</summary>
+<img loading="lazy" alt="Definition 5.1, preprint page 17" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/5.1-17.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{definition}\label{def:label-sets} Let $\pi\in\mathcal{P}_n^\star$ be a periodic partition whose cells are colored using the algorithm in Section~\ref{subsec:algo}. Define:
+
+\begin{itemize}
+    \item $\mathcal{L}_{\pi,C}$ as the set of labels of colored cells of $\pi$,
+    \item $\mathcal{L}_{\pi,U}$ as the set of labels of uncolored cells of $\pi$,
+    \item for each color $C_i$ ($i=1,\dots,\lceil m&#x27;/2 \rceil$), $\mathcal{L}_{\pi,C_i}$ as the set of labels of cells colored with $C_i$.
+\end{itemize}
+\end{definition}</code></pre></details></details>
+<details id="result-5-2"><summary>Definition 5.2</summary>
+<img loading="lazy" alt="Definition 5.2, preprint page 17" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/5.2-17.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{definition}\label{def:tau_pi}
+Let \(\pi \in \mathcal{P}_n^\star\) be a periodic partition. The permutation \(\tau_\pi: \mathcal{L}_\pi \rightarrow \mathcal{L}_\pi\) is defined by
+\[
+\tau_\pi(\pi(i,j)) = (T_2^{\,\ell}\pi)(i,j),
+\]
+where $\ell$ is the period of the underlying unlabeled partition under \(T\).
+\end{definition}</code></pre></details></details>
+<details id="result-5-3"><summary>Lemma 5.3</summary>
+<img loading="lazy" alt="Lemma 5.3, preprint page 17" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/5.3-17.webp">
+<img loading="lazy" alt="Lemma 5.3, preprint page 18" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/5.3-18.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{lemma}\label{lem:tau-cycle-structure-combined}
+Let \(\pi \in \mathcal{P}_n^\star\) be a periodic point with \(n = \Delta_m + m&#x27;\), \(0 \leq m&#x27; \leq m\).  
+Let \(\ell\) be the period of the underlying unlabeled partition under \(T\) and set \(r = (m+1)/\ell\).  
+For each color class \(C_i\) (\(i = 1,\dots, \lceil m&#x27;/2 \rceil\)) the following hold:
+
+\begin{enumerate}[label=(\alph*)]
+    \item The set \(\mathcal{L}_{\pi,C_i}\) is invariant under \(\tau_\pi\), i.e.,
+    \[
+    \tau_\pi(\mathcal{L}_{\pi,C_i}) = \mathcal{L}_{\pi,C_i}.
+    \]
+
+    \item The restriction \(\tau_{\pi,C_i} := \tau_\pi|_{\mathcal{L}_{\pi,C_i}}\) is a permutation of \(\mathcal{L}_{\pi,C_i}\) and satisfies
+    \[
+    \tau_{\pi,C_i}^{\,r} = \sigma_{\pi,C_i},
+    \]
+where $\sigma_{\pi,C_i}:=\left.\sigma_\pi\right|_{\mathcal{L}_{\pi,C_i}}$.
+    \item The permutation \(\tau_{\pi,C_i}\) is a single cycle on \(\mathcal{L}_{\pi,C_i}\).
+\end{enumerate}
+\end{lemma}</code></pre></details></details>
+<details id="result-5-4"><summary>Lemma 5.4</summary>
+<img loading="lazy" alt="Lemma 5.4, preprint page 18" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/5.4-18.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{lemma}\label{lem:gcd-n-r}
+Let $\pi \in \mathcal{P}_n^\star$ be a periodic partition with $n = \Delta_m + m&#x27;$ and $0 \leq m&#x27; \leq m$. Let $\ell$ denote the period of the underlying unlabeled partition under $T$, so that $\ell \mid (m+1)$, and set $r = (m+1)/\ell$. Then
+\[
+\gcd\bigl(\operatorname{ord}(\sigma_\pi),\, r\bigr) = 1.
+\]
+\end{lemma}</code></pre></details></details>
+<details id="result-5-5"><summary>Theorem 5.5</summary>
+<img loading="lazy" alt="Theorem 5.5, preprint page 18" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/5.5-18.webp">
+<img loading="lazy" alt="Theorem 5.5, preprint page 19" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/5.5-19.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{theorem}\label{thm:orbit-size}
+Let \(\pi \in \mathcal{P}_n^\star\) be a periodic point under the action \(T_2\), with \(n \ge 1\) and \(n = \Delta_m + m&#x27;\), \(0 \le m&#x27; \le m\). Let $\ell$ be the period of the underlying unlabeled partition under \(T\). Then, the orbit size of \(\pi\) under \(T_2\) is
+\[
+|O_{T_2}(\pi)| =  \begin{cases}
+(m+1)\cdot \operatorname{ord}(\sigma_\pi), &amp; \text{if } m-m&#x27; \ge 2, \\[2mm]
+\ell \cdot \operatorname{ord}(\sigma_\pi), &amp; \text{otherwise}.
+\end{cases}
+\]
+
+\end{theorem}</code></pre></details></details>
+<details id="result-5-6"><summary>Theorem 5.6</summary>
+<img loading="lazy" alt="Theorem 5.6, preprint page 19" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/5.6-19.webp">
+<img loading="lazy" alt="Theorem 5.6, preprint page 20" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/5.6-20.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{theorem}
+    
+
+Let \(\pi \in \mathcal{P}_n^\star\) be a periodic point under the action \(T_2\),
+where \(n=\Delta_m+m&#x27;\) with \(m\ge 3\) and \(0\le m&#x27;\le m\).
+Let \(\ell\) be the period of the underlying unlabeled partition under \(T\). Then, the orbit size of \(\pi\) under \(T_2\) is
+\[
+\bigl|O_{T_2}(\pi)\bigr|=
+\begin{cases}
+m+1, 
+&amp; \text{if } m&#x27;=0 \ (n=\Delta_m), \\[2mm]
+
+(m+1)^2, 
+&amp; \text{if } m&#x27;=1 \ (n=\Delta_m+1), \\[2mm]
+
+(m+1)(2m-m&#x27;+3), 
+&amp; \text{if } 2\le m&#x27;\le m-2, \\[2mm]
+
+(m+1)(m+4)\ \text{or}\ \dfrac{(m+1)(m+4)}{2}^{\ast},
+&amp; \text{if } m&#x27;=m-1 \ (n=\Delta_m+m-1), \\[3mm]
+
+(m+1)(m+3), 
+&amp; \text{if } m&#x27;=m \ (n=\Delta_m+m).
+\end{cases}
+\]
+\medskip
+
+\noindent
+$\ast$~The second value occurs exactly when $\ell=(m+1)/2$, equivalently when the two white beads in the associated necklace are opposite each other. This is possible only when $m$ is odd.
+\end{theorem}</code></pre></details></details>
+<h2>6. Conjugation symmetries</h2>
+<details id="result-6-1"><summary>Definition 6.1</summary>
+<img loading="lazy" alt="Definition 6.1, preprint page 20" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/6.1-20.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{definition}\label{def:conjugation}
+Let \(\pi \in \mathcal{P}_n^\star\). The \emph{conjugate} of \(\pi\), denoted \(\conj(\pi)\), is the partition obtained by reflecting the Ferrers diagram of \(\pi\) across its main diagonal. Equivalently,
+\[
+\operatorname{conj}(\pi)(i,j)=\pi(j,i)
+\]
+for every cell $(i,j)$ in the Ferrers diagram of
+$\operatorname{conj}(\pi)$. Thus, the label occupying row \(i\) and column \(j\) in \(\pi\) occupies row \(j\) and column \(i\) in \(\conj(\pi)\).
+Note that conjugation is an involution; that is, \(\conj(\conj(\pi)) = \pi\) for every \(\pi\in\mathcal{P}_n^\star\).
+\end{definition}</code></pre></details></details>
+<details id="result-6-2"><summary>Proposition 6.2</summary>
+<img loading="lazy" alt="Proposition 6.2, preprint page 20" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/6.2-20.webp">
+<img loading="lazy" alt="Proposition 6.2, preprint page 21" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/6.2-21.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{proposition}\label{prop:conj-relation}
+For every periodic \(\pi\in\mathcal{P}_n^\star\), the following diagrams commute:
+\[
+\begin{tikzcd}
+\pi \ar[r,&quot;T_1&quot;] \ar[d,&quot;\conj&quot;&#x27;] &amp; T_1(\pi) \ar[d,&quot;\conj&quot;] \\
+\conj(\pi) &amp; \conj(T_1(\pi)) \ar[l,&quot;T_1&quot;&#x27;]
+\end{tikzcd}
+\qquad\qquad
+\begin{tikzcd}
+\pi \ar[r,&quot;T_2&quot;] \ar[d,&quot;\conj&quot;&#x27;] &amp; T_2(\pi) \ar[d,&quot;\conj&quot;] \\
+\conj(\pi) &amp; \conj(T_2(\pi)) \ar[l,&quot;T_2&quot;&#x27;]
+\end{tikzcd}
+\]
+Equivalently,
+\[
+T_1\circ\conj\circ T_1=\conj,
+\qquad
+T_2\circ\conj\circ T_2=\conj.
+\]
+\end{proposition}</code></pre></details></details>
+<details id="result-6-3"><summary>Remark 6.3</summary>
+<img loading="lazy" alt="Remark 6.3, preprint page 21" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/6.3-21.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{remark}
+Combining Propositions~\ref{prop:rev-relation} and~\ref{prop:conj-relation} gives corresponding identities
+for $T_3$ and $T_4$. On the set of periodic partitions,
+\[
+T_i\circ
+(\operatorname{rev}\circ\operatorname{conj}\circ\operatorname{rev})
+\circ T_i
+=
+\operatorname{rev}\circ\operatorname{conj}\circ\operatorname{rev},
+\qquad i=3,4.
+\]
+Indeed, these identities follow by composing the identities in
+Proposition~\ref{prop:conj-relation} on both sides with $\operatorname{rev}$ and using
+Proposition~\ref{prop:rev-relation}. Thus, the involution
+$\operatorname{rev}\circ\operatorname{conj}\circ\operatorname{rev}$
+reverses the direction of the action on periodic orbits of
+$T_3$ and $T_4$, just as $\operatorname{conj}$ does for
+$T_1$ and $T_2$.
+\end{remark}</code></pre></details></details>
+<details id="result-6-4"><summary>Remark 6.4</summary>
+<img loading="lazy" alt="Remark 6.4, preprint page 21" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/6.4-21.webp">
+<img loading="lazy" alt="Remark 6.4, preprint page 22" style="display:block;width:100%;height:auto" src="/images/solitaire-statements/6.4-22.webp">
+<details><summary>Read the LaTeX source</summary><pre style="overflow:auto"><code>\begin{remark}
+Proposition~\ref{prop:conj-relation} does not hold for arbitrary
+(non‑periodic) partitions.  
+For example, let \(n=3\) and consider the one‑column partition  
+\(\pi = ((a,b,c)) \in \mathcal{P}_3^\star\) (where the cells are listed from
+bottom to top).  
+Then \(\conj(\pi) = ((a),(b),(c))\); in particular \(\conj(\pi)\) has three
+columns of size \(1\).  
+On the other hand,
+\[
+T_2(\pi) = ((b,c))\cup (a) = ((b,c),(a)),
+\qquad
+\conj\bigl(T_2(\pi)\bigr) = ((b,a),(c)),
+\]
+and finally
+\[
+T_2\bigl(\conj(T_2(\pi))\bigr) = ((c,b),(a)) \neq \conj(\pi).
+\]
+
+Thus the identity for $T_2$ fails for this nonperiodic partition.
+Similarly,
+\[
+T_1\bigl(\operatorname{conj}(T_1(\pi))\bigr)
+=((b,c),(a))\neq\operatorname{conj}(\pi).
+\]
+Consequently, the periodicity assumption in Proposition~\ref{prop:conj-relation} cannot be omitted.
+\end{remark}</code></pre></details></details>
