@@ -49,7 +49,7 @@ To construct a periodic Delone set, place the atom centers in a rectangular box 
 
 [Explore the visual atlas for every measured structure](/research/protein-atlas/visual-atlas.html). Choose a protein and compare the two panels. The dots on the left are centers within 1 Å of the middle plane. Each colored region on the right is a slice of a three-dimensional Voronoi cell: all its locations share the same nearest atom center. A center can lie outside the displayed slab.
 
-![Atlas of 14 structures showing atom slabs alongside sections through their Voronoi cells](/research/protein-atlas/overview.png)
+![Atlas of 14 structures showing atom slabs alongside sections through their Voronoi cells](/research/protein-atlas/overview.png?v=depth-key2)
 
 The repeated boxes provide a periodic comparison for studying quasicrystals. In a quasicrystal, local arrangements can recur in an ordered pattern without a unit cell repeating throughout space. One mathematical question common to both settings is how much of the larger network can be recovered from the local neighborhoods.
 
