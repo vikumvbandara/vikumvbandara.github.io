@@ -3,15 +3,21 @@
 .solitaire-paper h2, .solitaire-paper h3, .solitaire-paper h4 { margin-block: 2em .6em; }
 .solitaire-paper .statement { color: var(--link); }
 .solitaire-paper math[display="block"] { display: block math; max-width: 100%; overflow-x: auto; padding-block: .55em; }
-.solitaire-paper figure { margin: 1.5em 0; padding: 1em; background: var(--surface); }
-.solitaire-paper figcaption { margin-top: .75em; }
-.solitaire-paper .diagram-row { display:flex; flex-wrap:wrap; gap:.7em; align-items:center; max-width:100%; overflow-x:auto; }
-.solitaire-paper .ferrers { border-collapse:collapse; width:auto; margin:0; flex:none; }
-.solitaire-paper .ferrers td { box-sizing:border-box; width:1.45em; height:1.45em; text-align:center; line-height:1.2; padding:0; border:1px solid #555; color:#181818; background:white; }
-.solitaire-paper .ferrers .tile-gap { background:transparent; border:0; }
-.solitaire-paper .ferrers .tile-gray { background:#bbb; }
-.solitaire-paper .ferrers .tile-yellow { background:#f0e442; }
-.solitaire-paper .ferrers .tile-green { background:#56b4e9; }
-.solitaire-paper .ferrers .tile-orange { background:#d55e00; }
+.solitaire-paper figure { margin: 2rem 0; padding: clamp(.75rem, 3vw, 1.5rem); border: 1px solid var(--rule); border-radius: .75rem; background: var(--surface); }
+.solitaire-paper figcaption { margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--rule); line-height: 1.55; }
+.solitaire-paper .diagram-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: .65rem; }
+.solitaire-paper .diagram-panel { min-width: 0; max-width: 100%; box-sizing: border-box; padding: .6rem; display: grid; align-content: end; justify-items: center; gap: .45rem; }
+.solitaire-paper .diagram-panel:has(span:not(:empty)) { background: var(--background); border: 1px solid var(--rule); border-radius: .45rem; }
+.solitaire-paper .diagram-panel span { color: var(--muted); font-size: .875rem; }
+.solitaire-paper .diagram-panel span:empty { display: none; }
+.solitaire-paper .ferrers { display: block; max-width: 100%; height: auto; }
+.solitaire-paper .ferrers rect { fill: var(--background); stroke: var(--muted); stroke-width: 1px; }
+.solitaire-paper .ferrers text { fill: var(--foreground); font: 600 15px system-ui, sans-serif; text-anchor: middle; }
+.solitaire-paper rect.tile-gray { fill: #bbc3cb; }
+.solitaire-paper rect.tile-yellow { fill: #f0e442; }
+.solitaire-paper rect.tile-green { fill: #56b4e9; }
+.solitaire-paper rect.tile-orange { fill: #d55e00; }
+.solitaire-paper .ferrers rect:not(.tile-white) + text { fill: #14181b; }
+.solitaire-paper :is(#figure-3,#figure-6,#figure-7) .diagram-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(7.8rem,100%),1fr)); }
 </style>
 <div class="solitaire-paper">{{ (resources.Get "articles/bulgarian-solitaire.html").Content | safeHTML }}</div>
