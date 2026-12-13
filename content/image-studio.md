@@ -5,8 +5,6 @@ description: "Edit a photo with a prompt."
 
 Upload your photo and describe the edit you want. This editor sends your photo and prompt to Hugging Face for processing.
 
-Try this prompt: *Keep the person recognizable. Draw them in an anime RPG style, wearing a red scarf and playing guitar beside a campfire under the Milky Way.*
-
 <div>
   <label for="editor-model">Choose a model</label>
   <select id="editor-model">
