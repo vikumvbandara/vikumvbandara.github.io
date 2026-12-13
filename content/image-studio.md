@@ -11,7 +11,7 @@ Try this prompt: *Keep the person recognizable. Draw them in an anime RPG style,
   <label for="editor-model">Choose a model</label>
   <select id="editor-model">
     <option value="flux">FLUX Kontext</option>
-    <option value="qwen">Qwen Image Edit · Uncensored</option>
+    <option value="qwen">Qwen Image Edit</option>
   </select>
   <p id="quota-note" hidden>Qwen uses shared ZeroGPU capacity. If you reach the guest quota, open the editor on Hugging Face and sign in.</p>
   <iframe id="photo-editor" title="FLUX Kontext photo editor" src="https://black-forest-labs-flux-1-kontext-dev.hf.space" style="width:100%;height:850px;border:0" loading="lazy"></iframe>
@@ -24,7 +24,7 @@ Try this prompt: *Keep the person recognizable. Draw them in an anime RPG style,
   const link = document.getElementById("direct-editor");
   function selectEditor() {
     const qwen = selector.value === "qwen";
-    const name = qwen ? "Qwen Image Edit · Uncensored" : "FLUX Kontext";
+    const name = qwen ? "Qwen Image Edit" : "FLUX Kontext";
     const host = qwen ? "https://vbandar-vikumsspace.hf.space" : "https://black-forest-labs-flux-1-kontext-dev.hf.space";
     if (frame.getAttribute("src") !== host) frame.src = host;
     frame.title = name + " photo editor";
