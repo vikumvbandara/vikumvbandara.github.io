@@ -9,8 +9,8 @@ scene.add(city,network,protein)
 scene.add(new T.HemisphereLight(0xd6faff,0x4a7696,1.68))
 let sun=new T.DirectionalLight(0xffeed8,2.2);sun.position.set(-320,440,140);scene.add(sun)
 let rim=new T.DirectionalLight(0x85edff,1.55);rim.position.set(230,120,-300);scene.add(rim)
-let view='City',selected=-1,mode='balanced',z=DATA.opt[mode],stat=M.evaluate(z),motion=true,tour=false,clock=0
-const names={balanced:'Balanced',mean:'Short walks',local:'Local balance',custom:'Custom'}
+let view='City',selected=-1,mode='access',z=DATA.opt[mode],stat=M.evaluate(z),motion=true,tour=false,clock=0
+const names={access:'Fair access',minimum:'Minimum mean',balanced:'Original balanced',mean:'Original mean',local:'Original local',custom:'Custom'}
 const hex={Junction:0x618799,Apartments:0x7df4ff,Mall:0xffb357,Park:0xadff88,helix:0x70f5e1,sheet:0xffc36b,loop:0xa999ff}
 let order=[]
 function drawAssignments(){
@@ -24,6 +24,10 @@ function drawAssignments(){
 drawAssignments()
 const indexAt=i=>order[M.stops(z).indexOf(i)]
 const designAt=i=>DATA.atlas[indexAt(i)]
+const swatch=i=>{
+ const f=M.finishes[indexAt(i)]
+ return f?'<i class="pigment" style="--p:'+f.color+'" title="'+f.name+'"></i>':''
+}
 const label=i=>N[i].name+' '+(i+1)
 const positions=N.map(o=>new V(o.xy[0],1,o.xy[1])),ca=N.map(o=>new V(...o.ca).multiplyScalar(15))
 const cameraTarget=new V(),focus=new V()
@@ -126,7 +130,7 @@ const fmt=x=>x.toFixed(1),pct=x=>fmt(100*x)+'%'
 function updateStats(){
  $('planName').textContent=view==='Protein'?'Crambin · Chain A':names[mode]+' plan'
  $('subtitle').textContent=view==='Protein'?'X-ray structure':view==='Network'?'67 streets':'17 designs'
- let entries=view==='Protein'?[['Residues',46],['Contacts',207],['Mean NW','12.87']]:[['Mean walk',fmt(stat.avg)+' m'],['Longest',fmt(stat.worst)+' m'],['Local gap',pct(stat.gap)]]
+ let entries=view==='Protein'?[['Residues',46],['Contacts',207],['Mean NW','12.87']]:[['Mean walk',fmt(stat.avg)+' m'],['Longest',fmt(stat.worst)+' m'],['Both ≤170 m',stat.both170+' / 14']]
  $('stats').innerHTML=entries.map(([name,val])=>'<div class="stat"><small>'+name+'</small><b>'+val+'</b></div>').join('')
  $('legend').innerHTML=(view==='Protein'?['helix','sheet','loop']:['Apartments','Park','Mall']).map((s,i)=>'<span><i class="dot" style="--c:#'+hex[s].toString(16)+'"></i>'+(view==='Protein'?['α-helix','β-sheet','Loop'][i]:['14 complexes','4 parks','3 malls'][i])+'</span>').join('')
 }
@@ -135,7 +139,7 @@ function setView(v){
  view=v;for(let key in groups)groups[key].visible=key===v
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))
  reset();updateStats();mark();$('hover').style.display='none'
- $('note').hidden=v!=='Protein'
+ $('note').hidden=v==='City'
  $('note').textContent=v==='Network'?'Street graph · Select any residue number':'Crambin street map · 207 contacts · 3 disulfide bonds'
 }
 function options(ids){return ids.map(i=>'<option value="'+i+'">'+label(i)+' · '+M.type(i,z)+'</option>').join('')}
@@ -170,15 +174,15 @@ function plazaProof(){
  let best=M.plaza(z),i=best.site
  selected=i;mark()
  openReader('CITY STUDY &nbsp; / &nbsp; 18','<h2>Meeting plaza · '+label(i)+'</h2>',['Street closures','Proof','District shade'],(n,el)=>{
-  let preset=mode!=='custom',t=DATA.plaza[preset?mode:'balanced']
+  let preset=mode!=='custom',t=DATA.plaza[preset?mode:'access']
   const allowed=DATA.plaza.candidates.filter(c=>!z.p.includes(c.site)&&!z.m.includes(c.site))
   if(n===0){
    el.innerHTML='<div class="formula">Worst walk to plaza &nbsp; '+best.worst.toFixed(2)+' m</div>'+cityMap(DATA,i,preset)+
     '<p>The violet line marks the standby path 1–35. It opens only if 1–34 closes. The large violet dot marks the best available meeting plaza.</p>'+
-    (preset?'<p>For the critical closure 30–32, shown in coral, the mint route is a shortest walk from home 19. The standby path remains closed in this scenario.</p>':'<p>For a custom plan, filter the precomputed distance bounds to its available junctions. The proof tab explains the method on the balanced reference plan.</p>')+
+    (preset?'<p>For the critical closure 30–32, shown in coral, the mint route is a shortest walk from home 19. The standby path remains closed in this scenario.</p>':'<p>For a custom plan, filter the precomputed distance bounds to its available junctions. The proof tab explains the method on the Fair access reference plan.</p>')+
     '<h4>All 25 available meeting points</h4>'+comparison(allowed.map(c=>[label(c.site),fmt(c.normal)+' m',c.worst===null?'Isolated':fmt(c.worst)+' m']),'Ordinary','Worst','Junction')
   }else if(n===1){
-    el.innerHTML=(preset?'':'<div class="formula">Proof for the balanced reference plan</div>')+theorem(t)+'<a href="research.html#meeting" target="_blank" rel="noopener">City research notes ↗</a>'
+    el.innerHTML=(preset?'':'<div class="formula">Proof for the Fair access reference plan</div>')+theorem(t)+'<a href="research.html#meeting" target="_blank" rel="noopener">City research notes ↗</a>'
   }else{
     let trials=M.stops(z).map(j=>M.lab.solve(designAt(j),j,stat.floors[j]*3.65||31))
     const mean=f=>trials.reduce((a,r)=>a+f(r),0)/trials.length
@@ -199,18 +203,19 @@ function inspect(i){
  selected=i;mark()
  const a=N[i],t=M.type(i,z),home=t==='Apartments'
  const row=(k,v)=>'<div class="bar"><small>'+k+'</small><strong>'+v+'</strong></div>'
- const info=row('Street stop',label(i)+' · '+t)+row('Contact degree',a.k)+row('Neighborhood Watch',a.nw.toFixed(2))+row('Street links',E.filter(e=>e.includes(i)).length)+
+ const info=(design?row('Facade',swatch(i)+M.finishes[indexAt(i)].name):'')+row('Street stop',label(i)+' · '+t)+row('Contact degree',a.k)+row('Neighborhood Watch',a.nw.toFixed(2))+row('Street links',E.filter(e=>e.includes(i)).length)+
  (home?row('Height budget',stat.floors[i]+' levels')+row('Nearest park',fmt(Math.min(...z.p.map(j=>M.D[i][j])))+' m')+row('Nearest mall',fmt(Math.min(...z.m.map(j=>M.D[i][j])))+' m'):'')+
  '<p>Street locations refer to crambin residues. Building geometry comes from a separate atlas assignment.</p>'
  if(design){
    const links='<div class="sources"><a target="_blank" rel="noopener" href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-'+caseNo+'">Atlas case '+caseNo+' ↗</a><a target="_blank" rel="noopener" href="https://www.rcsb.org/3d-view/'+design.ref+'">'+([10,11,12,13].includes(caseNo)?'Molecular proxy':'Structure')+' · '+design.ref+' ↗</a></div>'
-   openReader('CASE '+String(caseNo).padStart(2,'0')+' / 17 &nbsp; · &nbsp; '+design.ref,chooser,['Proof','Sun & shade','Site'],(n,el)=>{
+   openReader(swatch(i)+'CASE '+String(caseNo).padStart(2,'0')+' / 17 &nbsp; · &nbsp; '+design.ref,chooser,['Proof','Sun & shade','Site'],(n,el)=>{
     if(n===0){
      el.innerHTML='<div class="kicker">'+esc(design.title)+'</div>'+theorem(design.study)+links+'<p><a href="proofs.html#case-'+caseNo+'" target="_blank" rel="noopener">Printable proofs and assumptions ↗</a></p>'
      el.querySelector('.results').insertAdjacentHTML('afterend',diagrams(M.lab,design))
     }else if(n===1)showSolar(el,M.lab,M.lab.solve(design,i,home?stat.floors[i]*3.65:31))
     else{
-     el.innerHTML='<h2>'+esc(design.title)+'</h2><p>'+esc(design.study.mapping)+'</p>'+info+links+'<hr><button id="backbone">'+(view==='Protein'?'View city':'View backbone')+'</button>'
+     el.innerHTML='<h2>'+esc(design.title)+'</h2><p>'+esc(design.study.mapping)+'</p>'+info+links+'<hr>'+(home?'<button id="homeRoute">Park and mall routes</button> ':'')+'<button id="backbone">'+(view==='Protein'?'View city':'View backbone')+'</button>'
+     if(home)$('homeRoute').onclick=()=>planner(1,i)
      $('backbone').onclick=()=>{let v=view==='Protein'?'City':'Protein';closePanel();setView(v);selected=i;mark()}
     }
    })
@@ -221,23 +226,87 @@ function inspect(i){
  $('site').value=i;$('site').onchange=e=>inspect(+e.target.value)
  $('zoomSite').onclick=()=>zoomToStop(i)
 }
-const optimum=M.evaluate(DATA.opt.balanced).score
-function planner(){
+const reference=M.evaluate(DATA.opt.balanced),recommended=M.evaluate(DATA.opt.access)
+function routeDiagram(h){
+ const routes=stat.paths.slice(2*DATA.homes.indexOf(h),2*DATA.homes.indexOf(h)+2)
+ const color=['#acf886','#ffbb5f']
+ const path=ids=>ids.map(i=>N[i].xy.join(',')).join(' ')
+ let svg='<svg class="drawing tripMap" viewBox="-222 -244 444 488" role="img" aria-label="Routes from '+label(h)+' to its nearest park and mall">'
+ for(let pair of E)svg+='<polyline points="'+path(pair)+'" stroke="#39596a" stroke-width="3.4"/>'
+ for(let k of [1,0])svg+='<polyline points="'+path(routes[k].path)+'" stroke="'+color[k]+'" stroke-width="'+(k?10:5)+'" fill="none"/>'
+ for(let i of M.ids){
+  const [x,y]=N[i].xy,kind=M.type(i,z),mall=kind==='Mall',park=kind==='Park',focus=h===i
+  if(!park&&!mall&&!focus){svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(DATA.homes.includes(i)?6:4)+'" fill="'+(DATA.homes.includes(i)?'#88bace':'#557687')+'"/>';continue}
+  let c=focus?M.finishes[indexAt(i)].color:color[+mall]
+  svg+='<g transform="translate('+x+' '+y+')">'+(mall?'<rect x="-15" y="-15" width="30" height="30" rx="4" fill="'+c+'"/>':'<circle r="'+(focus?21:16)+'" stroke="'+(focus?c:'#223b41')+'" stroke-width="3" fill="'+(focus?'#102334':c)+'"/>')+'<text x="0" y="6" stroke="none" text-anchor="middle" font-size="19" font-weight="bold" fill="'+(focus?'white':'#062535')+'">'+(i+1)+'</text></g>'
+ }
+ return svg+'</svg>'+routes.map((r,k)=>'<div class="routeLine"><b style="color:'+color[k]+'">'+(k?'Mall':'Park')+' · '+label(r.path.at(-1))+'</b> '+fmt(r.len)+' m<small>'+r.path.map(i=>i+1).join(' → ')+'</small></div>').join('')
+}
+function planner(tab=0,home=null){
+ const initialTab=tab
  if(view==='Protein')setView('City')
  selected=-1;mark()
- showPanel('Plan city','<p>Choose an exact optimum or move one amenity. Keep 4 parks and 3 malls.</p><label>Objective<select id="goal">'+
- Object.keys(DATA.opt).map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('')+(mode==='custom'?'<option value="custom">Custom plan</option>':'')+
- '</select></label><div class="bar"><small>Balanced score · lower is better</small><b>'+fmt(stat.score)+'</b></div><div id="status">'+(stat.score-optimum<.0001?'Best of 33,210 feasible plans':fmt(stat.score-optimum)+' above the balanced optimum')+'</div>'+
- '<hr><label>Move from<select id="from">'+options([...z.p,...z.m])+'</select></label><label>Eligible replacement<select id="to"></select></label><div class="bar"><button class="primary" id="move">Move amenity</button><button id="undo">Reset plan</button></div>')
- $('goal').value=mode
- function choose(k){mode=k;z=DATA.opt[k];rebuild();planner()}
- $('goal').onchange=e=>choose(e.target.value)
- function fill(){let i=+$('from').value;selected=i;mark();$('to').innerHTML=options((z.p.includes(i)?DATA.poolP:DATA.poolM).filter(j=>M.type(j,z)==='Junction'))}
- $('from').onchange=fill;fill()
- $('to').onchange=()=>{selected=+$('to').value;mark()}
- $('move').onclick=()=>{let i=+$('from').value,j=+$('to').value
- let replace=a=>a.map(h=>h===i?j:h);z={p:replace(z.p),m:replace(z.m)};mode='custom';rebuild();planner();$('from').value=j;fill()}
- $('undo').onclick=()=>choose('balanced')
+ const goal='<select id="goal" aria-label="Choose a city plan"><optgroup label="All 32 nonresidential stops">'+
+ ['access','minimum'].map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('')+'</optgroup><optgroup label="Earlier restricted plans">'+
+ ['balanced','mean','local'].map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('')+'</optgroup>'+(mode==='custom'?'<option value="custom">Custom plan</option>':'')+'</select>'
+ function choose(key){mode=key;z=DATA.opt[key];rebuild();planner(tab,home)}
+ const metric=(t,ref,now,fn=v=>fmt(v)+' m')=>[t,fn(ref),fn(now)]
+ const reason={
+   access:'First shorten the longest walk, then the next longest. Every home can reach both services within 170 m.',
+   minimum:'Minimize the mean of 28 walks. This saves 1.32 m per trip relative to Fair access but adds 4.01 m to the longest walk.',
+   balanced:'The original plan blends mean walk, longest walk and a measure of local service distribution.',
+   mean:'The shortest mean walk with the original restrictions on eligible sites.',
+   local:'The original plan that gives the greatest weight to local service distribution.',
+   custom:'A manual placement on the same street network. Reset to restore Fair access.'
+ }
+ openReader('CITY PLAN &nbsp; / &nbsp; 14 COMPLEXES',goal,['Access','Home routes','Proof'],(n,el)=>{
+  tab=n;selected=-1;mark()
+  if(n===0){
+   const ref=mode==='access'?reference:recommended
+   el.innerHTML='<div class="planScore"><b>'+stat.both170+' / 14</b><span>homes within 170 m of<br>both a park and a mall</span></div>'+
+    '<p>'+reason[mode]+'</p>'+
+    comparison([metric('Longest walk',ref.worst,stat.worst),metric('Mean walk',ref.avg,stat.avg),metric('Longest to park',ref.radii[0],stat.radii[0]),metric('Longest to mall',ref.radii[1],stat.radii[1]),metric('Closest parks',ref.sep[0],stat.sep[0]),metric('Closest malls',ref.sep[1],stat.sep[1]),metric('Local gap',ref.gap,stat.gap,pct)],mode==='access'?'Previous':'Fair access','Current')+
+    '<small>Walks follow streets. Spacing is measured directly between centers. The local gap compares pooled service and housing shares.</small>'+
+    '<h4>Locations by stop number</h4>'+['Parks','Malls'].map((t,k)=>'<div class="bar locs"><small>'+t+'</small><b class="'+(k?'gold':'green')+'">'+(k?z.m:z.p).map(i=>i+1).join(' &nbsp; · &nbsp; ')+'</b></div>').join('')+
+    '<hr><label>Move from<select id="from">'+options([...z.p,...z.m])+'</select></label><label>Move to<select id="to"></select></label><div class="bar"><button class="primary" id="move">Move amenity</button><button id="undo">Reset plan</button></div>'
+   function fill(){let i=+$('from').value;selected=i;mark();$('to').innerHTML=options(DATA.access.sites.filter(j=>M.type(j,z)==='Junction'))}
+   $('from').onchange=fill;fill();selected=-1;mark()
+   $('to').onchange=()=>{selected=+$('to').value;mark()}
+   $('move').onclick=()=>{
+    let i=+$('from').value,j=+$('to').value,replace=a=>a.map(h=>h===i?j:h)
+    z={p:replace(z.p),m:replace(z.m)};mode='custom';rebuild();planner()
+    $('from').value=j;$('from').dispatchEvent(new Event('change'));$('reader').scrollTop=$('reader').scrollHeight
+   }
+   $('undo').onclick=()=>choose('access')
+  }else if(n===1){
+   const homes=DATA.homes.slice().sort((a,b)=>Math.max(...stat.distances[DATA.homes.indexOf(b)])-Math.max(...stat.distances[DATA.homes.indexOf(a)]))
+   el.innerHTML='<label>Apartment complex<select id="routeHome">'+homes.map(i=>'<option value="'+i+'">'+label(i)+' · '+esc(designAt(i).protein)+'</option>').join('')+'</select></label><div id="routeDrawing"></div>'+
+    '<h4>All complexes · longest trip first</h4><table class="results homes"><thead><tr><th>Home</th><th>Park</th><th>Mall</th></tr></thead><tbody>'+homes.map(i=>'<tr data-home="'+i+'"><td><button class="homeSelect">'+swatch(i)+label(i)+'</button></td>'+stat.distances[DATA.homes.indexOf(i)].map(v=>'<td>'+fmt(v)+' m</td>').join('')+'</tr>').join('')+'</tbody></table>'
+   function plot(i){
+     selected=home=i;mark();$('routeHome').value=i
+     $('routeDrawing').innerHTML=routeDiagram(i)
+     for(let row of el.querySelectorAll('tr[data-home]'))row.classList.toggle('active',+row.dataset.home===i)
+     el.scrollTop=0
+   }
+   plot(home===null?stat.farthest:home)
+   $('routeHome').onchange=e=>plot(+e.target.value)
+   for(let row of el.querySelectorAll('tr[data-home]'))row.onclick=()=>plot(+row.dataset.home)
+  }else{
+   el.innerHTML='<div class="kicker">Fair access · optimality certificate</div><h3>How short can the longest walk be?</h3>'+
+   '<p>Keep the 14 homes and 67 streets fixed. Place four parks and three malls at seven distinct stops among the other 32. Each complex makes one shortest trip to each service.</p>'+
+   '<div class="formula">min lex sort↓ (d(h,P), d(h,M))ₕ\nC(32,3) × C(29,4) = 117,804,960</div>'+
+   '<ol class="proof"><li>Sort all 28 walks from longest to shortest. Minimize the first, then the second, proceeding only when a tie remains.</li>'+
+   '<li>Every plan needs three malls. Among 4,960 triples, only stops 5, 26 and 35 achieve 167.82 m. Every other triple needs at least 169.17 m. The trip from GLY 42 to PRO 5 sets this lower bound.</li>'+
+   '<li>Of the 23,751 remaining park sets, exactly five meet the mall bound. Therefore 167.82 m is attainable and globally optimal.</li>'+
+   '<li>For these five, the second longest mall walk is just 133.53 m. The worst park walk decides the tie. Only 10, 17, 34 and 41 reduce it to 153.66 m. These parks also attain the largest minimum spacing among the five finalists.</li></ol>'+
+   comparison(DATA.access.finalists.map(v=>[v.parks.map(i=>i+1).join(' · '),fmt(v.parkRadius)+' m',fmt(v.spacing)+' m']),'Longest','Spacing','Park stops')+
+   '<h4>Why the earlier parks were close</h4><p>Stops 34 and 38 are 56.73 m apart in the plane, but 112.88 m apart by street. The previous score pooled parks and malls and imposed no minimum spacing. Only one complex used park 38 as its nearest park. Fair access removes the old site restrictions and compares both trips from every home.</p>'+
+   '<p>The proof applies to Fair access on the fixed street graph. A custom placement or different objective can produce a longer walk.</p><a href="research.html#access" target="_blank" rel="noopener">Full proof and verification ↗</a>'
+  }
+ })
+ $('zoomSite').hidden=true
+ $('goal').value=mode;$('goal').onchange=e=>choose(e.target.value)
+ if(initialTab)side.querySelector('[data-n="'+initialTab+'"]').click()
 }
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v))
 $('shuffle').onclick=()=>{
@@ -247,7 +316,7 @@ $('shuffle').onclick=()=>{
  $('message').hidden=false
  clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>{$('message').hidden=true;$('shuffle').classList.remove('on')},2100)
 }
-$('pick').onclick=()=>inspect(selected>=0&&designAt(selected)?selected:M.stops(z)[order.indexOf(0)]);$('plan').onclick=planner;$('methods').onclick=()=>$('guide').showModal()
+$('pick').onclick=()=>inspect(selected>=0&&designAt(selected)?selected:M.stops(z)[order.indexOf(0)]);$('plan').onclick=()=>planner();$('methods').onclick=()=>$('guide').showModal()
 $('plus').onclick=()=>zoom(.77);$('minus').onclick=()=>zoom(1.3)
 $('reset').onclick=()=>{setOrbit(false);reset()};$('top').onclick=()=>{setOrbit(false);reset();tarPitch=1.5707;tarYaw=0}
 function zoom(f){tarDist=Math.min(3000,Math.max(54,tarDist*f))}
@@ -281,7 +350,7 @@ cv.onpointermove=e=>{
   hoverTime=performance.now()
   let i=hit(e.x,e.y),h=$('hover')
   cv.style.cursor=i===undefined?'grab':'pointer';h.style.display=i===undefined?'none':'block'
-  if(i!==undefined){h.textContent=(i===M.plaza(z).site?'Meeting plaza':designAt(i)?.protein||label(i))+' · '+M.type(i,z);h.style.left=Math.max(0,Math.min(innerWidth-h.offsetWidth-8,e.x+13))+'px';h.style.top=Math.max(4,e.y-38)+'px'}
+  if(i!==undefined){h.innerHTML=swatch(i)+esc(i===M.plaza(z).site?'Meeting plaza':designAt(i)?.protein||label(i))+' · '+M.type(i,z);h.style.left=Math.max(0,Math.min(innerWidth-h.offsetWidth-8,e.x+13))+'px';h.style.top=Math.max(4,e.y-38)+'px'}
   return
  }
  pointers.set(e.pointerId,e)
@@ -301,10 +370,12 @@ window.onkeydown=e=>{if($('guide').open||(['INPUT','SELECT'].includes(e.target.t
  if(e.key==='+'||e.key==='=')zoom(.8);if(e.key==='-')zoom(1.25)
 }
 rebuild();setView('City');$('boot').hidden=true
-let shift=0,then=performance.now()
+let shift=0,lift=0,then=performance.now()
 const startCase=location.hash.match(/^#case-(\d+)$/)
 if(startCase&&+startCase[1]>0&&+startCase[1]<=17)inspect(M.stops(z)[order.indexOf(+startCase[1]-1)])
 else if(location.hash==='#plaza')plazaProof()
+else if(location.hash==='#access')planner()
+else if(location.hash==='#routes')planner(1)
 function frame(now){
  let dt=Math.min(.08,(now-then)*.001);then=now
  if(motion)clock+=dt
@@ -319,8 +390,16 @@ function frame(now){
    let a=path[k],b=path[k+1],u=positions[a],v=positions[b]
    obj.position.lerpVectors(u,v,l/M.D[a][b]);obj.position.x+=(v.z-u.z)/M.D[a][b];obj.position.z-=(v.x-u.x)/M.D[a][b]
  })
- const offset=document.body.classList.contains('reading')&&innerWidth>800 ? side.offsetWidth*.5+12:0
- if(shift!==offset||(offset&&!cam.view?.enabled)){shift=offset;if(shift)cam.setViewOffset(innerWidth,innerHeight,-shift,0,innerWidth,innerHeight);else cam.clearViewOffset()}
+ const reading=document.body.classList.contains('reading'),mobile=reading&&innerWidth<=800&&innerHeight>570
+ const offset=reading&&innerWidth>800 ? side.offsetWidth*.5+12:0
+ const available=mobile?side.offsetTop-108:innerHeight
+ const scale=mobile?Math.max(.34,Math.min(1,available/(innerWidth*(view==='City'?.62:.85)))):1
+ const rise=mobile?(innerHeight-available)*.5-108-(cam.aspect<.8?innerWidth*.095*scale:0):0
+ if(shift!==offset||rise!==lift||cam.zoom!==scale||((offset||rise)&&!cam.view?.enabled)){
+   shift=offset;lift=rise;cam.zoom=scale
+   if(shift||lift)cam.setViewOffset(innerWidth,innerHeight,-shift,lift,innerWidth,innerHeight)
+   else cam.clearViewOffset()
+ }
  renderer.render(scene,cam);requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
