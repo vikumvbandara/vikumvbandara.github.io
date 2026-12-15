@@ -6,9 +6,10 @@ const T=THREE, V=T.Vector3,cv=$('world'),renderer=new T.WebGLRenderer({canvas:cv
 const M=foldModel(DATA),N=DATA.nodes,E=DATA.edges,scene=new T.Scene(),cam=new T.PerspectiveCamera(37,1,.4,4000)
 const city=new T.Group(),network=new T.Group(),groups={City:city,Network:network}
 scene.add(city,network)
-scene.add(new T.HemisphereLight(0xd6faff,0x4a7696,1.16))
+const ambient=new T.HemisphereLight(0xd6faff,0x4a7696,1.57);scene.add(ambient)
+let exhibit=-1,dusk=false
 let sun=new T.DirectionalLight(0xffeed8,2.8);scene.add(sun)
-let rim=new T.DirectionalLight(0x85edff,.68);rim.position.set(230,120,-300);scene.add(rim)
+let rim=new T.DirectionalLight(0x85edff,.91);rim.position.set(230,120,-300);scene.add(rim)
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
 sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
 Object.assign(sun.shadow.camera,{left:-198,right:198,bottom:-198,top:198,near:1,far:860})
@@ -38,6 +39,7 @@ const positions=N.map(o=>new V(o.xy[0],1,o.xy[1]))
 const cameraTarget=new V(),focus=new V()
 let yaw,pitch,dist,tarYaw,tarPitch,tarDist
 function reset(){
+ if(exhibit>=0){galleryCamera();return}
  tarYaw=view==='City'?-.6:0;tarPitch=view==='City'?.72:1.5707
  tarDist=(view==='Network'?573:492)*Math.max(1,(view==='Network'?1.12:1.21)/cam.aspect)
  focus.set(0,view==='City'?23:0,0)
@@ -93,8 +95,43 @@ function highlight(path=[]){
  for(let i=1;i<path.length;i++)line(pathOverlay,positions[path[i-1]],positions[path[i]],3.55,0xfff1a1)
 }
 const palette=M.palette.map(c=>new T.Color('#'+c.replace('*','')))
-const glass=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,flatShading:true})
+const cladding=new T.MeshPhongMaterial({side:T.DoubleSide,vertexColors:true,flatShading:true,specular:0x37454e,shininess:31})
+const windowMat=new T.MeshPhongMaterial({side:T.DoubleSide,vertexColors:true,flatShading:true,specular:0x8496a7,shininess:64})
+// Analytic horizon and reflected sky on glazing. Keep the scientific solar rays separate.
+const skyGain={value:1}
+windowMat.onBeforeCompile=shader=>{
+ shader.uniforms.skyGain=skyGain
+ shader.fragmentShader='uniform float skyGain;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 eye=normalize(vViewPosition);
+    vec3 ray=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
+    float fresnel=pow(1.0-clamp(dot(eye,normal),0.0,1.0),3.0);
+    float cloud=0.5+0.5*sin((ray.x+ray.z)*5.+ray.y*18.);
+    float glow=pow(max(0.,1.-abs(ray.y-.07)),6.);
+    float ridge=fract(atan(ray.z,ray.x)*14.0);
+    float skyline=0.5+0.5*cos(19.*ray.x)*cos(9.*ray.z);
+    float h=0.08*skyline+0.057*ridge-0.14;
+    float band=smoothstep(h-.006,h+.005,ray.y);
+    vec3 sunset=mix(vec3(.072,.19,.35),vec3(.60,.78,.87),glow);
+    vec3 env=mix(vec3(.022,.08,.144)+vec3(.041,.063,.085)*skyline,sunset*(.73+.21*cloud),band);
+    outgoingLight=outgoingLight*.82+env*(.15+fresnel*.55)*skyGain;
+    #include <opaque_fragment>`)
+}
+const glazing=new Set(M.finishes.flatMap(c=>[c.glass,c.ocean,c.pale,c.water]))
 const light=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
+const kind=M.palette.map((s,j)=>j===M.finishes[0].water?3:s[0]==='*'?2:glazing.has(j)?1:0)
+// Moving glints follow the narrow water channels and the catch basins.
+const flowClock={value:0}
+const waterGlass=new T.MeshPhongMaterial({side:T.DoubleSide,vertexColors:true,specular:0xc2f6fc,shininess:52,emissive:0x066679,emissiveIntensity:.38})
+waterGlass.onBeforeCompile=shader=>{
+ shader.uniforms.flowClock=flowClock
+ shader.vertexShader='varying vec3 wet;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwet=(modelMatrix*vec4(position,1.)).xyz;')
+ shader.fragmentShader='varying vec3 wet; uniform float flowClock;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    float glint=.5+.5*sin(dot(wet,vec3(1.73,3.5,1.5))+flowClock*3.2+sin(wet.x*.5+wet.z*.8));
+    outgoingLight+=vec3(.095,.41,.42)*(.27+.9*pow(glint,9.0))*skyGain;
+    #include <opaque_fragment>`)
+ shader.uniforms.skyGain=skyGain
+ shader.fragmentShader='uniform float skyGain;\n'+shader.fragmentShader
+}
 let objects=[],trips=[]
 const batched=new T.Group();city.add(batched)
 const marker=new T.Mesh(new T.RingGeometry(1,1.058,72),new T.MeshBasicMaterial({color:0xffffbf,side:T.DoubleSide,depthTest:true,transparent:true,opacity:.94}));marker.renderOrder=7;scene.add(marker)
@@ -118,16 +155,24 @@ function rebuild(keep=false){
  daylight(true)
  batched.children.forEach(m=>m.geometry.dispose());batched.clear();objects=[]
  for(let part of M.build(z,stat,order,study[scenario])){
-   let n=part.colors.length,ar=new Float32Array(9*n),colors=new Float32Array(9*n),low=0,high=n
-   part.colors.forEach((c,t)=>{
-     let start=(M.palette[c][0]==='*'?--high:low++)*9
-     for(let j=0;j<9;j++)ar[start+j]=part.vertices[t*9+j]
-     for(let j=0;j<3;j++)palette[c].toArray(colors,start+j*3)
-   })
-   let g=new T.BufferGeometry()
+   const n=part.colors.length,ar=new Float32Array(9*n),colors=new Float32Array(9*n),sizes=[0,0,0,0]
+   for(const c of part.colors)sizes[kind[c]]++
+   const start=[0,sizes[0],sizes[0]+sizes[1],n-sizes[3]]
+   for(let t=0;t<n;t++){
+     const c=part.colors[t],k=kind[c],s=start[k]++*9,ink=palette[c]
+     for(let u=0;u<9;u+=3){
+       const m=t*9+u,at=s+u
+       ar[at]=part.vertices[m];ar[at+1]=part.vertices[m+1];ar[at+2]=part.vertices[m+2]
+       const h=ar[at+1]
+       const ao=k===2?1:(h<.45?.86:.76+.24*Math.min(1,Math.max(0,h)/22))
+       colors[at]=ink.r*ao;colors[at+1]=ink.g*ao;colors[at+2]=ink.b*ao
+     }
+   }
+   const g=new T.BufferGeometry()
    g.setAttribute('position',new T.BufferAttribute(ar,3));g.setAttribute('color',new T.BufferAttribute(colors,3))
-   g.addGroup(0,low*3,0);g.addGroup(low*3,(n-low)*3,1);g.computeVertexNormals()
-   let mesh=new T.Mesh(g,[glass,light]);mesh.userData.site=part.id
+   sizes.forEach((n,k)=>{if(n)g.addGroup((start[k]-n)*3,n*3,k)})
+   g.computeVertexNormals()
+   const mesh=new T.Mesh(g,[cladding,windowMat,light,waterGlass]);mesh.userData.site=part.id
    mesh.receiveShadow=true;mesh.castShadow=part.id>=0;batched.add(mesh);if(part.id>=0)objects.push(mesh)
  }
  dots.forEach((dot,i)=>dot.material=paint(i===M.plaza(z).site?0xd99cff:hex[M.type(i,z)],true))
@@ -163,7 +208,7 @@ function showPanel(title,body){
  side.innerHTML='<div class="bar"><h2>'+title+'</h2><button class="close" id="close" aria-label="Close">×</button></div>'+body
  side.hidden=false;$('close').onclick=closePanel
 }
-function closePanel(){leaveSun();highlight();side.hidden=true;side.innerHTML='';document.body.classList.remove('reading','planning');selected=-1;mark()}
+function closePanel(){leaveGallery();leaveSun();highlight();side.hidden=true;side.innerHTML='';document.body.classList.remove('reading','planning');selected=-1;mark()}
 function openReader(head,chooser,tabs,callback){
  document.body.classList.remove('planning')
  document.body.classList.add('reading')
@@ -177,6 +222,111 @@ function openReader(head,chooser,tabs,callback){
  })
  tabButtons[0].click()
 }
+// Render a single copy of the selected scene mesh against a neutral background.
+// This is a display turntable. Its light rig is independent of the astronomical simulation.
+const stage=new T.Group()
+scene.add(stage)
+stage.visible=false
+const stageBase=new T.Group()
+stage.add(stageBase)
+const galleryNotes=[
+ 'Sixteen folded frames rise above eight canopy lights. Alternating roof lanterns mark the two widths of opening around the courtyard.',
+ 'Coral ribs draw together at mid-height and fan into four folded roofs. Brass fins frame the diagonal entrances to the atrium.',
+ 'Follow the cobalt ribbon across eight bridges. Planted corner balconies alternate below folded glass skylights.',
+ 'Silver and saffron fins sweep around planted terraces. Each new level turns a little over 30° around the one below.',
+ 'Three tiers of brass-edged Y braces climb each wing. The roof fans open toward the three courtyards.',
+ 'Jade and silver ribs form stacked hexagons. Brass caps punctuate the joints, and glass lanterns trace the three courts.',
+ 'Flared roof wells narrow toward the center of the lane. Chamfered sunshades step around each bend in the approach.',
+ 'Eleven silver channels fold over the roof and descend into turquoise pools. Paired ripples mark the outlets beside four open paths.',
+ 'Hourglass frames surround a cascade of turquoise drops. Brass collars mark the pivots between the lower and upper leaves of each gate.',
+ 'Staggered citron scales shade the glass. Planted corners trace each 18° turn, and twenty skylights frame the open courtyard.',
+ 'Folded ivory frames lean in opposite directions above and below the brass-lined central tier. The same shapes reappear as skylights beside the roof gardens.',
+ 'Twisted silver ribs frame a woven screen. Thirteen spindle-shaped skylights follow the pattern of recessed silk channels.',
+ 'Overlapping scales cover the seven brass-edged fins. Each fin sweeps upward into a tapered roof ridge.',
+ 'Six curved ribs follow the branching water channels. Look for the central gutter and pairs of ripples in the six beds.',
+ 'The folds in each tower’s crown count its connections. Gold marks on the six skybridges count the atomic contacts behind each link.',
+ 'Leaf-shaped ribs and glass roof lanterns follow the five stepped wings. A planted crescent curves around the garden opening.',
+ 'Seven brass-rimmed openings echo the binding pocket. The roofs slope into the plaza, with two gardens above the entrance.'
+]
+const azimuth=[.50,.72,-.58,.61,-.74,.48,1.1,-2.63,.53,-.62,.77,-2.64,-2.45,-2.55,.70,2.36,1.28]
+const altitude=[.6,.74,.59,.46,.57,.61,.64,.35,.70,.64,.61,.38,.41,.45,.63,.56,.58]
+let studioMesh=null
+function galleryCamera(immediate=false){
+ const h=stat.floors[exhibit]*3.65||31,k=indexAt(exhibit),narrow=innerWidth<=800&&innerHeight>=innerWidth
+ tarYaw=azimuth[k];tarPitch=altitude[k]
+ let aperture=Math.tan(cam.fov*Math.PI/360)
+ const width=narrow?innerWidth*.87:Math.min(innerWidth*.55,innerHeight*.94)
+ const usable=narrow?Math.max(100,$('galleryDetails').getBoundingClientRect().top-135):innerHeight-(innerHeight<570?115:165)
+ const length=(h+4.8)*Math.cos(tarPitch)+46*Math.sin(tarPitch)
+ tarDist=Math.max(length/(usable/innerHeight)*.5/aperture,52/(width/innerHeight)*.5/aperture)+12
+ focus.set(0,h*.43,0)
+ if(immediate){yaw=tarYaw;pitch=tarPitch;dist=tarDist;cameraTarget.copy(focus)}
+}
+function setLamp(night){
+ dusk=night
+ document.body.classList.toggle('dusk',night)
+ $('studioNight').setAttribute('aria-pressed',night)
+ $('studioDay').setAttribute('aria-pressed',!night)
+ const a=azimuth[indexAt(exhibit)]
+ sun.position.set(Math.sin(a-.88)*105,night?31:119,Math.cos(a-.88)*105)
+ sun.intensity=night?1.2:3.08;sun.color.setHex(night?0xffa571:0xffeee0)
+ ambient.intensity=night?.92:1.94;ambient.color.setHex(night?0x8ea5ff:0xd6efff)
+ rim.position.set(Math.sin(a+2.02)*120,57,Math.cos(a+2.02)*120)
+ rim.color.setHex(night?0x888aff:0xb5e9ff);rim.intensity=night?1.74:1.45
+ skyGain.value=night?.31:1.05
+ renderer.shadowMap.needsUpdate=true
+}
+function shadowRange(width){
+ Object.assign(sun.shadow.camera,{left:-width,right:width,bottom:-width,top:width,near:1,far:width===198?860:300})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.shadow.bias=width===198?-.00018:-.00012
+ sun.shadow.normalBias=width===198?.14:.044
+ renderer.shadowMap.needsUpdate=true
+}
+function leaveGallery(){
+ if(exhibit<0)return
+ stageBase.clear();studioMesh=null;exhibit=-1;stage.visible=false
+ $('folio').hidden=true;document.body.classList.remove('showcase','dusk')
+ $('gallery').classList.remove('on')
+ ambient.intensity=1.57;ambient.color.setHex(0xd6faff)
+ rim.position.set(230,120,-300);rim.intensity=.91;rim.color.setHex(0x85edff)
+ skyGain.value=1;shadowRange(198)
+ cam.fov=37;cam.updateProjectionMatrix()
+ setOrbit(false);setView('City');daylight(true)
+ yaw=tarYaw;pitch=tarPitch;dist=tarDist;cameraTarget.copy(focus)
+}
+function showGallery(k){
+ k=(k+17)%17
+ if(exhibit<0){
+   closePanel();setOrbit(false);setView('City')
+   $('gallery').classList.add('on');document.querySelector('[data-v="City"]').classList.remove('on')
+   city.visible=false;stage.visible=true;$('folio').hidden=false;document.body.classList.add('showcase')
+   cam.fov=27;cam.updateProjectionMatrix();shadowRange(67)
+ }
+ exhibit=M.stops(z)[order.indexOf(k)]
+ const f=M.finishes[k],b=DATA.atlas[k],h=stat.floors[exhibit]*3.65||31
+ stageBase.clear();studioMesh=objects.find(m=>m.userData.site===exhibit).clone()
+ studioMesh.position.set(-N[exhibit].xy[0],0,-N[exhibit].xy[1])
+ stageBase.rotation.y=study[scenario].angles[exhibit]
+ stageBase.add(studioMesh)
+ $('folio').style.setProperty('--pigment',f.color)
+ $('serial').textContent=String(k+1).padStart(2,'0')+' / 17'
+ $('caseType').textContent=b.ref+'  ·  '+M.type(exhibit,z)+'  ·  '+Number(h.toFixed(2))+' m'
+ $('specimen').textContent=b.protein
+ $('projectTitle').textContent=b.title
+ $('designNote').textContent=galleryNotes[k]
+ Array.from($('colorIndex').children).forEach((button,i)=>button.setAttribute('aria-pressed',i===k))
+ galleryCamera(true);setLamp(dusk)
+}
+$('colorIndex').innerHTML=M.finishes.map((f,j)=>'<button aria-label="'+esc(DATA.atlas[j].protein)+'" title="'+(j+1)+' · '+esc(DATA.atlas[j].protein)+'" style="--swatch:'+f.color+'"></button>').join('')
+Array.from($('colorIndex').children).forEach((b,k)=>b.onclick=()=>showGallery(k))
+$('prevCase').onclick=()=>showGallery(indexAt(exhibit)-1)
+$('nextCase').onclick=()=>showGallery(indexAt(exhibit)+1)
+$('studioDay').onclick=()=>setLamp(false)
+$('studioNight').onclick=()=>setLamp(true)
+$('galleryProof').onclick=()=>{const i=exhibit;leaveGallery();inspect(i)}
+$('gallery').onclick=()=>{if(exhibit<0)showGallery(selected>=0&&designAt(selected)?indexAt(selected):0)}
+
 function zoomToStop(i){
  focus.copy(positions[i])
  if(view==='City')focus.y=stat.floors[i]?stat.floors[i]*1.85:z.m.includes(i)?15:3
@@ -326,7 +476,8 @@ function inspect(i){
    $('meetingLink').onclick=plazaProof
  }
  $('site').value=i;$('site').onchange=e=>inspect(+e.target.value)
- $('zoomSite').onclick=()=>zoomToStop(i)
+ if(design)$('zoomSite').textContent='Gallery'
+ $('zoomSite').onclick=()=>design?showGallery(indexAt(i)):zoomToStop(i)
 }
 function newRoute(i,j){
  let len=M.D[i][j],path=[i]
@@ -458,15 +609,15 @@ function planner(tab=0,home=null,start=-1,end=-1,buildingMode=true){
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{closePanel();setView(b.dataset.v)})
 $('shuffle').onclick=()=>{
  if(view!=='City')setView('City')
- const reopen=skyOpen;closePanel();drawAssignments();rebuild();setOrbit(false);reset();if(reopen)openSky(playing)
+ const last=exhibit>=0?indexAt(exhibit):-1,reopen=skyOpen;closePanel();drawAssignments();rebuild();setOrbit(false);reset();if(reopen)openSky(playing);if(last>=0)showGallery(last)
  $('shuffle').classList.add('on')
  $('message').hidden=false
  clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>{$('message').hidden=true;$('shuffle').classList.remove('on')},2100)
 }
 $('pick').onclick=()=>inspect(selected>=0&&designAt(selected)?selected:M.stops(z)[order.indexOf(0)]);$('plan').onclick=()=>planner(view==='Network'?2:0);$('methods').onclick=()=>$('guide').showModal()
 $('plus').onclick=()=>zoom(.77);$('minus').onclick=()=>zoom(1.3)
-$('reset').onclick=()=>{setOrbit(false);reset()};$('top').onclick=()=>{setOrbit(false);reset();tarPitch=1.5707;tarYaw=0;if(view==='City')tarDist*=1.22}
-function zoom(f){tarDist=Math.min(3000,Math.max(54,tarDist*f))}
+$('reset').onclick=()=>{setOrbit(false);reset()};$('top').onclick=()=>{setOrbit(false);reset();tarPitch=1.5707;tarYaw=0;if(view==='City'&&exhibit<0)tarDist*=1.22}
+function zoom(f){tarDist=Math.min(3000,Math.max(exhibit>=0?28:54,tarDist*f))}
 function setOrbit(v){tour=v;$('tour').classList.toggle('on',tour)}
 $('tour').onclick=()=>setOrbit(!tour)
 $('pause').onclick=()=>{
@@ -477,6 +628,7 @@ $('pause').onclick=()=>{
 const ray=new T.Raycaster(),pointer=new T.Vector2(),pointers=new Map()
 function hit(x,y){
  pointer.set(2*x/innerWidth-1,1-2*y/innerHeight);ray.setFromCamera(pointer,cam)
+ if(exhibit>=0)return undefined
  return ray.intersectObjects(view==='City'?objects:dots,false)[0]?.object.userData.site
 }
 let drag=0,pinch=0,hoverTime=0
@@ -508,10 +660,13 @@ cv.onpointermove=e=>{
 }
 cv.onpointerleave=()=>$('hover').style.display='none'
 cv.onpointercancel=e=>pointers.delete(e.pointerId)
-cv.onpointerup=e=>{pointers.delete(e.pointerId);if(drag<5){let i=hit(e.x,e.y);if(i===undefined){if(!skyOpen)closePanel()}else inspect(i)}}
+cv.onpointerup=e=>{pointers.delete(e.pointerId);if(exhibit<0&&drag<5){let i=hit(e.x,e.y);if(i===undefined){if(!skyOpen)closePanel()}else inspect(i)}}
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(Math.min(.4,Math.max(-.4,e.deltaY*.001))))}
 cv.oncontextmenu=e=>e.preventDefault()
 window.onkeydown=e=>{if($('guide').open||(['INPUT','SELECT'].includes(e.target.tagName)&&e.key!=='Escape'))return
+ if(exhibit>=0&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();showGallery(indexAt(exhibit)+(e.key==='ArrowLeft'?-1:1));return
+ }
  const moves={ArrowLeft:[36,0],ArrowRight:[-36,0],ArrowUp:[0,36],ArrowDown:[0,-36]}
  if(moves[e.key])pan(...moves[e.key]);if(e.key==='Escape')closePanel()
  if(e.key==='+'||e.key==='=')zoom(.8);if(e.key==='-')zoom(1.25)
@@ -519,7 +674,9 @@ window.onkeydown=e=>{if($('guide').open||(['INPUT','SELECT'].includes(e.target.t
 leaveSun();rebuild();setView('City');$('boot').hidden=true
 let shift=0,lift=0,then=performance.now()
 const startCase=location.hash.match(/^#case-(\d+)$/)
-if(startCase&&+startCase[1]>0&&+startCase[1]<=17)inspect(M.stops(z)[order.indexOf(+startCase[1]-1)])
+const galleryCase=location.hash.match(/^#gallery(?:-(\d+))?$/)
+if(galleryCase)showGallery(Math.max(1,Math.min(17,+galleryCase[1]||1))-1)
+else if(startCase&&+startCase[1]>0&&+startCase[1]<=17)inspect(M.stops(z)[order.indexOf(+startCase[1]-1)])
 else if(location.hash==='#sun')openSky()
 else if(location.hash==='#plaza')plazaProof()
 else if(location.hash==='#access')planner()
@@ -530,11 +687,13 @@ function frame(now){
  let prevTime=then,dt=Math.min(.08,(now-then)*.001);then=now
  if(skyOpen&&playing){hour+=Math.min(.8,Math.max(0,(now-prevTime)*.001))*.26;if(hour>17)hour=7;daylight()}
  if(motion)clock+=dt
- if(tour)tarYaw+=dt*.095
+ if(tour)tarYaw+=dt*(exhibit>=0?.25:.095)
  let blend=1-Math.exp(-dt*12)
  yaw+=(tarYaw-yaw)*blend;pitch+=(tarPitch-pitch)*blend;dist+=(tarDist-dist)*blend;cameraTarget.lerp(focus,blend)
  cam.position.setFromSphericalCoords(dist,Math.PI/2-pitch,yaw).add(cameraTarget);cam.lookAt(cameraTarget);mark()
- sea.material.uniforms.t.value=clock
+ sea.material.uniforms.t.value=clock;flowClock.value=clock
+ const near=dist>300?5:dist>80?1.6:.36
+ if(near!==cam.near){cam.near=near;cam.updateProjectionMatrix()}
  trips.forEach(({path,len,obj},i)=>{
    let l=(clock*9+i*31)%len,k=0
    while(k<path.length-2&&l>M.D[path[k]][path[k+1]]){l-=M.D[path[k]][path[k+1]];k++}
@@ -542,10 +701,11 @@ function frame(now){
    obj.position.lerpVectors(u,v,l/M.D[a][b]);obj.position.x+=(v.z-u.z)/M.D[a][b];obj.position.z-=(v.x-u.x)/M.D[a][b]
  })
  const reading=document.body.classList.contains('reading'),mobile=reading&&innerWidth<=800&&innerHeight>570
- const offset=reading&&innerWidth>800 ? side.offsetWidth*.5+12:0
+ const narrow=exhibit>=0&&innerWidth<=800&&innerHeight>=innerWidth
+ const offset=exhibit>=0?(narrow?0:innerWidth*.16):reading&&innerWidth>800 ? side.offsetWidth*.5+12:0
  const available=mobile?side.offsetTop-108:innerHeight
  const scale=mobile?Math.max(.34,Math.min(1,available/(innerWidth*(view==='City'?.62:.85)))):1
- const rise=mobile?(innerHeight-available)*.5-108-(cam.aspect<.8?innerWidth*.095*scale:0):0
+ const rise=exhibit>=0?(narrow?(innerHeight-$('galleryDetails').getBoundingClientRect().top-120)/2:(innerHeight<580?-28:-5)):mobile?(innerHeight-available)*.5-108-(cam.aspect<.8?innerWidth*.095*scale:0):0
  if(shift!==offset||rise!==lift||cam.zoom!==scale||((offset||rise)&&!cam.view?.enabled)){
    shift=offset;lift=rise;cam.zoom=scale
    if(shift||lift)cam.setViewOffset(innerWidth,innerHeight,-shift,lift,innerWidth,innerHeight)
