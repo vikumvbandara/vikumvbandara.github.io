@@ -90,9 +90,9 @@ function solarLab(){
  }
  const cache=new Map()
  function solve(design,i,height){
-   let key=design.ref+'-'+i+'-'+height
+   let key=design.ref+'-'+height
    if(cache.has(key))return cache.get(key)
-   let base=-2.86+.17*cos(i),best,control,scores=[]
+   let base=0,best,control,scores=[]
    for(let k=0;k<24;k++){
      const a=trial(design.parts,height,base+15*k*rad)
      a.k=k;scores.push(a.peak)

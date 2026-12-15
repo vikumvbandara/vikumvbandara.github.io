@@ -107,7 +107,7 @@ function diagrams(lab,b){
 function showSolar(el,lab,result){
  const {best,control,scores,height,check,winter}=result
  let decimal=x=>x.toFixed(4)
- el.innerHTML='<h3>Shade along the promenade</h3><p>Fremantle · December solstice · '+height.toFixed(1)+' m envelope. The city uses the selected rotation of '+best.k*15+'° relative to the starting orientation.</p>'+
+ el.innerHTML='<h3>Shade along the promenade</h3><p>Fremantle · December solstice · '+height.toFixed(1)+' m envelope. The isolated study selects a rotation of '+best.k*15+'° relative to the starting orientation.</p>'+
  '<div class="diagramRow" id="shadowPair"></div><div class="bar"><small>● <span style="color:#8ce3ff">Shade</span> &nbsp; <span style="color:#ffc477">● Sun</span></small><strong id="timeOutput"></strong></div>'+
  '<input id="solarTime" type="range" aria-label="Local solar hour" min="8" max="16" step="1" value="14"><div class="bar"><small>08:00</small><small>Solar time</small><small>16:00</small></div>'+
  comparison([['Peak response',decimal(control.peak),decimal(best.peak)],['Summer shade',percent(control.shade),percent(best.shade)],['72-point check',decimal(check[0]),decimal(check[1])],['Winter shade',percent(winter[0]),percent(winter[1])]],'Start','Selected')+
@@ -125,18 +125,4 @@ function showSolar(el,lab,result){
  }
  slider.oninput=draw;draw()
 }
-function cityMap(data,meet,witness){
- let pt=i=>data.nodes[i].xy.join(',')
- let path=(ids,color,width,dashed=false)=>'<polyline points="'+ids.map(pt).join(' ')+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" '+(dashed?'stroke-dasharray="7 6"':'')+'/>'
- let src='<svg class="drawing map" viewBox="-228 -240 456 480" role="img" aria-label="Street graph and closure detour">'
- for(let e of data.edges)src+=path(e,'#577e90',2.6)
- for(let e of data.streets.added)if(e.every(i=>data.core.ids.includes(i)))src+=path(e,'#389d9c',2.7)
- if(witness)src+=path(data.plaza.access.failure,'#ff856b',7,true)+path(data.plaza.access.witness,'#7df4d5',6)
- for(let [i,b] of data.nodes.entries()){
-   if(!data.core.ids.includes(i))continue
-   let [x,y]=b.xy
-   src+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===meet?15:9)+'" fill="'+(i===meet?'#dfaafa':data.homes.includes(i)?'#a3fff1':'#bdd2dd')+'"/><text text-anchor="middle" x="'+x+'" y="'+(y+4.3)+'" fill="#072338" font-size="12" stroke="none">'+(i+1)+'</text>'
- }
- return src+'</svg>'
-}
-if(typeof module!=='undefined')module.exports={theorem,researchCard,external,paperShort,pdbLink,diagrams,cityMap,esc,hull2,outline,comparison}
+if(typeof module!=='undefined')module.exports={theorem,researchCard,external,paperShort,pdbLink,diagrams,esc,hull2,outline,comparison}

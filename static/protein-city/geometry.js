@@ -2,25 +2,21 @@
 function foldModel(data){
  const {nodes:N,edges:E}=data,n=N.length,ids=N.map((_,i)=>i),tau=Math.PI*2,{sin,cos}=Math
  const lab=(typeof module!=='undefined'?require('./solar.js'):solarLab)()
- const plaza=z=>data.plaza.candidates.find(r=>r.worst!==null&&!z.m.includes(r.site)&&!z.p.includes(r.site))
- const type=(i,z)=>z.p.includes(i)?'Park':z.m.includes(i)?'Mall':data.homes.includes(i)?'Apartments':'Junction'
+ const plaza=z=>({site:z.site})
+ const type=(i,z)=>z.p.includes(i)?'Park':z.m.includes(i)?'Mall':data.homes.includes(i)?'Apartments':'Plaza'
  const D=ids.map(i=>ids.map(j=>i===j?0:Infinity)),next=D.map(a=>a.map((_,j)=>j))
- for(const [i,j] of E)D[i][j]=D[j][i]=Math.hypot(...N[i].xy.map((v,h)=>v-N[j].xy[h]))
+ for(const [i,j] of E)D[i][j]=D[j][i]=55
  for(let k of ids)for(let i of ids)for(let j of ids)if(D[i][k]+D[k][j]<D[i][j]){D[i][j]=D[i][k]+D[k][j];next[i][j]=next[i][k]}
  const live=data.core.ids
  const balls=[115,180].flatMap(r=>live.map(i=>live.filter(j=>D[i][j]<=r)))
  function evaluate(z){
-   let homes=ids.filter(i=>type(i,z)==='Apartments'),avg=0,worst=0,paths=[],floors=ids.map(i=>homes.includes(i)?6:0)
+   let homes=ids.filter(i=>type(i,z)==='Apartments'),avg=0,worst=0,paths=[],floors=ids.map(i=>homes.includes(i)?15:0)
    for(let h of homes)for(let pool of [z.p,z.m]){
      let f=pool.reduce((a,b)=>D[h][a]<D[h][b]?a:b),path=[h],i=h
      while(i!==f){i=next[i][f];path.push(i)}
      avg+=D[h][f]/28;worst=Math.max(worst,D[h][f]);paths.push({path,len:D[h][f]})
    }
    let gap=Math.max(...balls.map(b=>Math.abs(b.reduce((s,i)=>s+(floors[i]?-1/14:z.m.includes(i)||z.p.includes(i)?1/7:0),0))))
-   for(let f=6*14;f<210;f++){
-     let i=homes.reduce((a,b)=>floors[a]-N[a].target<=floors[b]-N[b].target?a:b)
-     floors[i]++
-   }
    const distances=homes.map((h,i)=>[paths[2*i].len,paths[2*i+1].len])
    const far=distances.map(v=>Math.max(...v))
    const space=sites=>Math.min(...sites.flatMap((i,k)=>sites.slice(k+1).map(j=>Math.hypot(...N[i].xy.map((x,t)=>x-N[j].xy[t])))))
@@ -49,7 +45,7 @@ function foldModel(data){
  // A permutation always contains exactly one instance of each atlas entry.
  const stops=z=>[...data.homes,...z.m]
  const canonical=[3,5,8,1,12,10,0,2,7,14,11,4,9,15,13,6,16]
- function build(z,stat,order=canonical){
+ function build(z,stat,order=canonical,layout){
   if(order.length!==17||new Set(order).size!==17||order.some(j=>!data.atlas[j]))throw Error('Invalid building assignment')
   const occupied=stops(z),meet=plaza(z).site
 
@@ -72,17 +68,7 @@ function foldModel(data){
   }
   start(-1)
   for(let [i,j] of E){
-    let a=N[i].xy,b=N[j].xy,wide=1+Math.min(N[i].nw,N[j].nw)/20
-    if(data.streets.added.some(([u,v])=>u===i&&v===j)){
-      // A narrower pedestrian deck with luminous edges marks a shortcut.
-      span(a,b,5.4,0,0)
-      span(a,b,4.9,.10,5)
-      for(let side of [-1,1]){
-        span(a,b,.28,.18,7,side*2.15)
-        span(a,b,.72,.12,6,side*1.63)
-      }
-      continue
-    }
+    let a=N[i].xy,b=N[j].xy,wide=1.35
     span(a,b,wide*5.4,0,0)
     span(a,b,wide*4.7,.08,1)
     for(let v of [-1,1]){
@@ -97,11 +83,11 @@ function foldModel(data){
   }
   for(let i of live){
    start(i)
-   let node=N[i],[x,q]=node.xy,R=node.r,kind=type(i,z),F=stat.floors[i],hel=node.kind==='helix',sheet=node.kind==='sheet'
+   let node=N[i],[x,q]=node.xy,kind=type(i,z),F=stat.floors[i]
    const caseId=order[occupied.indexOf(i)],design=data.atlas[caseId]
    let seed=9876+i*219
    const rand=()=>((seed=(seed*16807)%2147483647)/2147483647)
-   const S=24,phase=node.ca[1]*.34,profile=node.profile
+   const S=24,phase=i*.34,profile=Array(48).fill(1)
    function point(j,y,r,turn=0,detail=.3){
       let a=j*tau/S+turn,d=r*(1-detail+detail*(design?design.outline[(j%S+S)%S]:profile[2*((j%S+S)%S)]))
       return [x+cos(a)*d,y,q+sin(a)*d]
@@ -117,43 +103,28 @@ function foldModel(data){
       strip(layer(.55,.45),mid,13);strip(mid,top,rand()>.55?14:17);lid(top,[cx,y+2.06*s,cz],rand()>.4?15:14)
    }
    const park=kind==='Park',mall=kind==='Mall',accent=park?16:mall?9:7
-   // Residue platform and promenade follow the atom support contour.
-   if(i===meet){
-     // A stepped open forum fitted to the packing contour of the selected stop.
-     band(-3.2,3.46,22,25,0,.2); disk(.28,22,1,0,.2)
-     for(let j=0;j<4;j++){
-       let r=20-j*2.35,y=.45+j*.46
-       band(.28,y-.28,r,25,0,.22)
-       disk(y,r,j===3?2:1,0,.22);ann(y+.035,r,.45,24,0,.22)
+   function shelter(){
+     if(!layout||layout.bare)return
+     const a=layout.angles[i]
+     function panel(u,v,w,d,y,h,c){
+       let face=level=>[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([j,k])=>{
+         let r=u+j*w/2,t=v+k*d/2
+         return [x+r*cos(a)-t*sin(a),level,q+r*sin(a)+t*cos(a)]
+       })
+       let b=face(y),t=face(y+h),mid=t[0].map((p,j)=>(p+t[2][j])/2)
+       strip(b,t,c);lid(t,mid,c);lid(b,[mid[0],y,mid[2]],c)
      }
-     ann(1.89,7,.5,24);disk(1.9,2.25,24)
-     for(let j=0;j<8;j++)tree(point(j*3,.43,20.45,phase,.14),1.9)
-     continue
+     for(let u of [-11,11])for(let v of [-5,5])panel(u,v,.44,.44,.3,6.7,3)
+     panel(0,0,26,14,7,.35,3)
+     for(let j=0;j<9;j++)panel((j-4)*2.83,0,2.64,13.4,7.35,.035,park?5:25)
+     for(let v of [-6.9,6.9])panel(0,v,26,.2,7.36,.04,park?16:24)
    }
-   if(kind==='Junction'){
-     if(data.core.degree[i]===2){
-       // Keep the molecular stop as a bend, with no freestanding planted island.
-       band(-3.2,3.43,5.3,0,0,.1);disk(.25,5.3,1,0,.1)
-       for(let [a,b] of E)if(i===a||i===b){
-         let [u,v]=N[i===a?b:a].xy,L=Math.hypot(u-x,v-q)
-         span(node.xy,[x+(u-x)*5.3/L,q+(v-q)*5.3/L],2.5,.29,6)
-       }
-       disk(.31,1.4,7);continue
-     }
-     // Small landscaped stepping stones stay free of buildings.
-     let rad=9+node.r*.32
-     band(-3.3,3.6,rad,0,0,.42);disk(.32,rad,1,0,.42)
-     ann(.36,rad-.3,.44,19,0,.42)
-     for(let [a,b] of E)if(i===a||i===b){
-       let other=N[i===a?b:a].xy,angle=Math.atan2(other[1]-q,other[0]-x)
-       span(node.xy,[x+rad*.87*cos(angle),q+rad*.87*sin(angle)],3.4,.4,2)
-     }
-     disk(.46,4,13);ann(.47,4,.36,7)
-     for(let j=0;j<node.k+3;j++){
-       let t=j*2.4+phase,radial=rand()*3
-       tree([x+radial*cos(t),.48,q+radial*sin(t)],1.2+rand()*2.1)
-     }
-     continue
+   if(i===meet){
+     band(-3.2,3.46,22,25);disk(.28,22,1)
+     for(let j=0;j<4;j++)ann(.34,21-j*2,.46,24)
+     ann(.36,7,.5,24);disk(.38,2.25,24)
+     for(let j=0;j<8;j++)tree(point(j*3,.43,20.45,phase,.14),1.9)
+     shelter();continue
    }
    let base=park?23.5:24.6
    band(-3.3,3.6,base,0,0,.13);band(-1.4,.48,base+.12,accent,0,.13)
@@ -165,10 +136,10 @@ function foldModel(data){
    }
    if(park){
      disk(.41,17,13);ann(.45,16,2,21)
-     disk(.48,11.8,17);disk(.51,10.6,18);ann(.54,10.6,.35,16)
-     for(let j=0;j<32;j++)tree(point(j*7,.5,12+rand()*9,phase,.12),1.3+rand()*2.8)
+     disk(.48,11.8,14);disk(.51,10.6,15);ann(.54,10.6,.35,16)
+     for(let j=0;j<32;j++)tree(point(j*7,.5,16+rand()*5,phase,.12),1.3+rand()*2.8)
      for(let j=0;j<5;j++)ann(.55+j*.016,1.4+j*1.58,.13,19,.12*j)
-     continue
+     shelter();continue
    }
    // Realize the proved local design, keeping its own relative lengths and turns.
    let extent=0,peak=0
@@ -178,7 +149,7 @@ function foldModel(data){
        extent=Math.max(extent,Math.hypot(cx+u*cos(a)-v*sin(a),cz+u*sin(a)+v*cos(a)))
    }
    const scale=21/extent,high=mall?31:F*3.65
-   const facing=lab.solve(design,i,high).best.angle
+   const facing=layout?layout.angles[i]:lab.solve(design,i,high).best.angle
    const finish=finishes[caseId],lit=finish.lit
    const outlineColor=finish.roof
    for(let [index,part] of design.parts.entries()){
@@ -229,6 +200,6 @@ function foldModel(data){
   }
   return parts
  }
- return {lab,finishes,plaza,build,evaluate,D,type,ids,live,palette,stops,canonical}
+ return {next,lab,finishes,plaza,build,evaluate,D,type,ids,live,palette,stops,canonical}
 }
 if(typeof module!=='undefined')module.exports=foldModel
