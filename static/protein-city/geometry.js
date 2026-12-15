@@ -7,7 +7,8 @@ function foldModel(data){
  const D=ids.map(i=>ids.map(j=>i===j?0:Infinity)),next=D.map(a=>a.map((_,j)=>j))
  for(const [i,j] of E)D[i][j]=D[j][i]=Math.hypot(...N[i].xy.map((v,h)=>v-N[j].xy[h]))
  for(let k of ids)for(let i of ids)for(let j of ids)if(D[i][k]+D[k][j]<D[i][j]){D[i][j]=D[i][k]+D[k][j];next[i][j]=next[i][k]}
- const balls=[115,180].flatMap(r=>D.map(row=>ids.filter(j=>row[j]<=r)))
+ const live=data.core.ids
+ const balls=[115,180].flatMap(r=>live.map(i=>live.filter(j=>D[i][j]<=r)))
  function evaluate(z){
    let homes=ids.filter(i=>type(i,z)==='Apartments'),avg=0,worst=0,paths=[],floors=ids.map(i=>homes.includes(i)?6:0)
    for(let h of homes)for(let pool of [z.p,z.m]){
@@ -94,7 +95,7 @@ function foldModel(data){
       span(mix(t),mix(t+.04),.23,.20,8)
     }
   }
-  for(let i of ids){
+  for(let i of live){
    start(i)
    let node=N[i],[x,q]=node.xy,R=node.r,kind=type(i,z),F=stat.floors[i],hel=node.kind==='helix',sheet=node.kind==='sheet'
    const caseId=order[occupied.indexOf(i)],design=data.atlas[caseId]
@@ -130,7 +131,7 @@ function foldModel(data){
      continue
    }
    if(kind==='Junction'){
-     if(data.streets.after.degree[i]===2){
+     if(data.core.degree[i]===2){
        // Keep the molecular stop as a bend, with no freestanding planted island.
        band(-3.2,3.43,5.3,0,0,.1);disk(.25,5.3,1,0,.1)
        for(let [a,b] of E)if(i===a||i===b){
@@ -228,6 +229,6 @@ function foldModel(data){
   }
   return parts
  }
- return {lab,finishes,plaza,build,evaluate,D,type,ids,palette,stops,canonical}
+ return {lab,finishes,plaza,build,evaluate,D,type,ids,live,palette,stops,canonical}
 }
 if(typeof module!=='undefined')module.exports=foldModel

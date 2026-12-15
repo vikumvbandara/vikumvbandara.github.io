@@ -41,7 +41,7 @@ function reset(){
 function resize(){if(cam.view?.enabled)cam.clearViewOffset();cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight,false);reset()}
 resize();yaw=tarYaw;pitch=tarPitch;dist=tarDist;cameraTarget.copy(focus);window.addEventListener('resize',resize)
 const sea=new T.Mesh(new T.PlaneGeometry(5000,5000),new T.ShaderMaterial({
- uniforms:{t:{value:0},sites:{value:positions}},
+ uniforms:{t:{value:0},sites:{value:positions.map((p,i)=>M.live.includes(i)?p:new V(1e4,0,1e4))}},
  vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
  fragmentShader:`uniform float t;uniform vec3 sites[46];varying vec3 p;
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*438.5453);}
@@ -81,8 +81,8 @@ for(let i of M.ids){
  if(i)line(protein,ca[i-1],ca[i],3.45,hex[N[i].kind])
 }
 DATA.ss.forEach(([i,j])=>line(protein,ca[i],ca[j],1.8,0xff9277))
-for(let [i,j] of DATA.streets.base)line(network,positions[i],positions[j],1.35,0x588ca0)
-for(let [i,j] of DATA.streets.added)line(network,positions[i],positions[j],1.02,0x58ebcb)
+for(let [i,j] of DATA.streets.base)if(M.live.includes(i)&&M.live.includes(j))line(network,positions[i],positions[j],1.35,0x588ca0)
+for(let [i,j] of DATA.streets.added)if(M.live.includes(i)&&M.live.includes(j))line(network,positions[i],positions[j],1.02,0x58ebcb)
 const dots=positions.map((p,i)=>sphere(network,p,9,hex.Apartments,i))
 const pins=positions.map((p,i)=>{
  const el=document.createElement('canvas');el.width=128;el.height=64
@@ -90,6 +90,12 @@ const pins=positions.map((p,i)=>{
  let sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(el),depthTest:false}))
  sp.position.copy(p).add(new V(0,13,0));sp.scale.set(22,11,1);sp.renderOrder=4;network.add(sp);return sp
 })
+for(let i of DATA.core.removed)dots[i].visible=pins[i].visible=false
+const pathOverlay=new T.Group();network.add(pathOverlay)
+function highlight(path=[]){
+ pathOverlay.children.forEach(c=>c.geometry.dispose());pathOverlay.clear()
+ for(let i=1;i<path.length;i++)line(pathOverlay,positions[path[i-1]],positions[path[i]],3.55,0xfff1a1)
+}
 const palette=M.palette.map(c=>new T.Color('#'+c.replace('*','')))
 const glass=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,flatShading:true})
 const light=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
@@ -128,8 +134,9 @@ function rebuild(){
 }
 const fmt=x=>x.toFixed(1),pct=x=>fmt(100*x)+'%'
 function updateStats(){
+ $('planText').textContent=view==='Network'?'Find paths':'Plan city'
  $('planName').textContent=view==='Protein'?'Crambin · Chain A':names[mode]+' plan'
- $('subtitle').textContent=view==='Protein'?'X-ray structure':view==='Network'?E.length+' links':'17 designs'
+ $('subtitle').textContent=view==='Protein'?'X-ray structure':view==='Network'?M.live.length+' stops · '+E.length+' links':'17 designs'
  let entries=view==='Protein'?[['Residues',46],['Contacts',207],['Mean NW','12.87']]:[['Mean walk',fmt(stat.avg)+' m'],['Longest',fmt(stat.worst)+' m'],['Both ≤151 m',stat.distances.filter(a=>Math.max(...a)<=151).length+' / 14']]
  $('stats').innerHTML=entries.map(([name,val])=>'<div class="stat"><small>'+name+'</small><b>'+val+'</b></div>').join('')
  $('legend').innerHTML=(view==='Protein'?['helix','sheet','loop']:['Apartments','Park','Mall']).map((s,i)=>'<span><i class="dot" style="--c:#'+hex[s].toString(16)+'"></i>'+(view==='Protein'?['α-helix','β-sheet','Loop'][i]:['14 complexes','4 parks','3 malls'][i])+'</span>').join('')
@@ -140,17 +147,18 @@ function setView(v){
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))
  reset();updateStats();mark();$('hover').style.display='none'
  $('note').hidden=v==='City'
- $('note').textContent=v==='Network'?'31 teal shortcuts · Select a stop to compare routes':'Crambin street map · 207 contacts · 3 disulfide bonds'
+ $('note').textContent=v==='Network'?'25 teal shortcuts · Select a stop to find routes':'Crambin street map · 207 contacts · 3 disulfide bonds'
 }
 function options(ids){return ids.map(i=>'<option value="'+i+'">'+label(i)+' · '+M.type(i,z)+'</option>').join('')}
 const side=$('side')
 function showPanel(title,body){
+ highlight()
  document.body.classList.remove('reading');document.body.classList.add('planning')
  side.className='box';side.scrollTop=0
  side.innerHTML='<div class="bar"><h2>'+title+'</h2><button class="close" id="close" aria-label="Close">×</button></div>'+body
  side.hidden=false;$('close').onclick=closePanel
 }
-function closePanel(){side.hidden=true;side.innerHTML='';document.body.classList.remove('reading','planning');selected=-1;mark()}
+function closePanel(){highlight();side.hidden=true;side.innerHTML='';document.body.classList.remove('reading','planning');selected=-1;mark()}
 function openReader(head,chooser,tabs,callback){
  document.body.classList.remove('planning')
  document.body.classList.add('reading')
@@ -160,7 +168,7 @@ function openReader(head,chooser,tabs,callback){
  const tabButtons=[...side.querySelectorAll('[data-n]')]
  tabButtons.forEach((b,k)=>b.onclick=()=>{
   tabButtons.forEach(c=>{c.classList.toggle('on',c===b);c.setAttribute('aria-pressed',String(c===b))})
-  callback(k,$('reader'));$('reader').scrollTop=0
+  highlight();callback(k,$('reader'));$('reader').scrollTop=0
  })
  tabButtons[0].click()
 }
@@ -178,9 +186,9 @@ function plazaProof(){
   const allowed=DATA.plaza.candidates.filter(c=>!z.p.includes(c.site)&&!z.m.includes(c.site))
   if(n===0){
    el.innerHTML='<div class="formula">Worst walk to plaza &nbsp; '+best.worst.toFixed(2)+' m</div>'+cityMap(DATA,i,preset)+
-    '<p>The violet dot marks the best available meeting plaza. All 98 links are open on a normal day.</p>'+
+    '<p>The violet dot marks the best available meeting plaza. All 85 links are open on a normal day.</p>'+
     (preset?'<p>When 26–29 closes (coral), a shortest detour from home 19 follows the mint route through 16, 14, 13 and 30.</p>':'<p>For a custom plan, filter the precomputed distance bounds to its available junctions. The proof tab explains the method on the Fair access reference plan.</p>')+
-    '<h4>All 25 available meeting points</h4>'+comparison(allowed.map(c=>[label(c.site),fmt(c.normal)+' m',c.worst===null?'Isolated':fmt(c.worst)+' m']),'Ordinary','Worst','Junction')
+    '<h4>All 20 available meeting points</h4>'+comparison(allowed.map(c=>[label(c.site),fmt(c.normal)+' m',c.worst===null?'Isolated':fmt(c.worst)+' m']),'Ordinary','Worst','Junction')
   }else if(n===1){
     el.innerHTML=(preset?'':'<div class="formula">Proof for the Fair access reference plan</div>')+theorem(t)+'<a href="research.html#meeting" target="_blank" rel="noopener">City research notes ↗</a><p>Shortest paths · <a href="https://doi.org/10.1007/BF01386390" target="_blank" rel="noopener">Dijkstra (1959)</a></p>'
   }else{
@@ -196,14 +204,19 @@ function plazaProof(){
 }
 $('openCityProof').onclick=plazaProof
 function compareFrom(i){
- const destination=M.ids.filter(j=>i!==j).sort((a,b)=>oldRoute(i,b).len-newRoute(i,b).len-(oldRoute(i,a).len-newRoute(i,a).len))[0]
- planner(2,null,i,destination)
+ const pool=designAt(i)?M.stops(z):M.live
+ const destination=pool.filter(j=>i!==j).sort((a,b)=>M.D[i][b]-M.D[i][a])[0]
+ planner(2,null,i,destination,!!designAt(i))
 }
 function inspect(i){
+ if(!M.live.includes(i)){
+   showPanel(label(i),'<p>This residue remains in crambin. Its former junction was removed because all shortest walks between buildings avoid it.</p><a href="research.html#pruning" target="_blank" rel="noopener">See the proof ↗</a>')
+   return
+ }
  if(i===M.plaza(z).site){plazaProof();return}
  const design=designAt(i),caseNo=indexAt(i)+1
  const list=[...M.stops(z)].sort((a,b)=>indexAt(a)-indexAt(b))
- const chooser='<select id="site" aria-label="Choose a building or stop"><optgroup label="Atlas buildings">'+list.map(j=>'<option value="'+j+'">'+String(indexAt(j)+1).padStart(2,'0')+' · '+esc(designAt(j).protein)+'</option>').join('')+'</optgroup><optgroup label="Parks and junctions">'+options(M.ids.filter(j=>!designAt(j)))+'</optgroup></select>'
+ const chooser='<select id="site" aria-label="Choose a building or stop"><optgroup label="Atlas buildings">'+list.map(j=>'<option value="'+j+'">'+String(indexAt(j)+1).padStart(2,'0')+' · '+esc(designAt(j).protein)+'</option>').join('')+'</optgroup><optgroup label="Parks and junctions">'+options(M.live.filter(j=>!designAt(j)))+'</optgroup></select>'
  selected=i;mark()
  const a=N[i],t=M.type(i,z),home=t==='Apartments'
  const row=(k,v)=>'<div class="bar"><small>'+k+'</small><strong>'+v+'</strong></div>'
@@ -220,7 +233,7 @@ function inspect(i){
     }else if(n===1)showSolar(el,M.lab,M.lab.solve(design,i,home?stat.floors[i]*3.65:31))
     else if(n===3)el.innerHTML=showSources(design,caseNo)
     else{
-     el.innerHTML='<h2>'+esc(design.title)+'</h2><p>'+esc(design.study.mapping)+' '+paperShort(src.concept)+'</p>'+info+links+'<hr>'+(home?'<button id="homeRoute">Park and mall routes</button> ':'')+'<button id="walkHere">Compare routes</button> <button id="backbone">'+(view==='Protein'?'View city':'View backbone')+'</button>'
+     el.innerHTML='<h2>'+esc(design.title)+'</h2><p>'+esc(design.study.mapping)+' '+paperShort(src.concept)+'</p>'+info+links+'<hr>'+(home?'<button id="homeRoute">Park and mall routes</button> ':'')+'<button id="walkHere">Building routes</button> <button id="backbone">'+(view==='Protein'?'View city':'View backbone')+'</button>'
      if(home)$('homeRoute').onclick=()=>planner(1,i)
      $('walkHere').onclick=()=>compareFrom(i)
      $('backbone').onclick=()=>{let v=view==='Protein'?'City':'Protein';closePanel();setView(v);selected=i;mark()}
@@ -244,45 +257,67 @@ function routesFor(edges){
     if(x<cost[i][j]){cost[i][j]=x;next[i][j]=next[i][k]}
  }
  return (i,j)=>{
-   let len=cost[i][j],path=[i]
+   let len=cost[i][j],path=[i];if(!Number.isFinite(len))throw Error('Inactive street stop')
    while(i!==j){i=next[i][j];path.push(i)}
    return {len,path}
  }
 }
 const oldRoute=routesFor(baseEdges),newRoute=routesFor(E)
-function streetPanel(el,origin,finish){
- const before=streets.before,after=streets.after
- const stopOptions=M.ids.map(i=>'<option value="'+i+'">'+(i+1)+' · '+N[i].name+'</option>').join('')
- el.innerHTML='<div class="streetInputs"><label>From<select id="streetFrom">'+stopOptions+'</select></label><button id="reverseTrip" aria-label="Reverse route">⇄</button><label>To<select id="streetTo">'+stopOptions+'</select></label></div>'+
+function streetPanel(el,origin,finish,buildings=true){
+ const stops=M.stops(z).slice().sort((a,b)=>a-b)
+ const pairs=stops.flatMap((i,k)=>stops.slice(k+1).map(j=>({a:i,b:j,...newRoute(i,j)}))).sort((a,b)=>a.len-b.len)
+ const mean=pairs.reduce((s,r)=>s+r.len,0)/pairs.length
+ const choices=buildings?stops:M.live
+ const name=i=>designAt(i)?.protein||(i===M.plaza(z).site?'Plaza':M.type(i,z))
+ const stopOptions=choices.map(i=>'<option value="'+i+'">'+(i+1)+' · '+esc(name(i))+'</option>').join('')
+ const row=(r,c)=>'<button class="dest" data-dest="'+r.b+'"><span>'+swatch(r.b)+(r.b+1)+' · '+esc(name(r.b))+'</span><b>'+r.len.toFixed(2)+' m</b></button>'
+ el.innerHTML='<div class="pathSwitch"><button id="onlyBuildings" aria-pressed="'+buildings+'">17 buildings</button><button id="allStops" aria-pressed="'+!buildings+'">All 41 stops</button></div>'+
+ '<div class="streetInputs"><label>From<select id="streetFrom">'+stopOptions+'</select></label><button id="reverseTrip" aria-label="Reverse route">⇄</button><label>To<select id="streetTo">'+stopOptions+'</select></label></div>'+
  '<div id="walkTest" aria-live="polite"></div>'+
- '<h4>Former dead ends</h4><div class="jumpLinks">'+[[0,34],[1,33],[19,18],[30,31]].map(([a,b])=>'<button data-jump="'+a+','+b+'">'+(a+1)+' → '+(b+1)+'</button>').join('')+'</div>'+
- '<p>The 31 teal footpaths keep all 46 stops connected after any one link or stop closes. Stops 2 and 31 now carry through traffic.</p>'+
- comparison([['Dead ends',before.dead.length,0],['Cut junctions',before.cuts.length,0],['Mean trip',fmt(before.mean)+' m',fmt(after.mean)+' m'],['Longest trip',fmt(before.diameter)+' m',fmt(after.diameter)+' m'],['Network length',fmt(before.length)+' m',fmt(after.length)+' m']],'Before','Now')+
- '<p>Of 1,035 stop pairs, 497 have a shorter walk. The other 538 keep their previous distance.</p><a href="research.html#streets" target="_blank" rel="noopener">How the footpaths were chosen ↗</a><p><a href="walks.csv" download>All 1,035 routes · CSV</a></p>'
+ (buildings?'<div class="pairStats"><span>136 pairs</span><span>Mean '+mean.toFixed(2)+' m</span></div><button id="exportPairs">Download all building routes ↓</button><h4>Destinations by distance</h4><div id="destinations"></div>':'<p>The dashed line shows the original 67-street route when the new walk is shorter. Select a stop to compare distances.</p>')+
+ '<h4>Why five junctions disappeared</h4><p>Stops 2, 15, 18, 20 and 31 were unnecessary for all 136 building pairs. Removing them also preserved all 820 distances between retained stops.</p>'+
+ comparison([['Stops',46,41],['Links',98,85],['Length','6,222.87 m','5,411.27 m']],'Before','Now')+
+ '<p><a href="research.html#pruning" target="_blank" rel="noopener">Proof of minimum junction count ↗</a></p>'
  function show(a,b){
+   if(!choices.includes(a))a=pairs.at(-1).a
+   if(!choices.includes(b)||a===b)b=choices.filter(t=>t!==a).sort((i,j)=>M.D[a][j]-M.D[a][i])[0]
    const old=oldRoute(a,b),now=newRoute(a,b),gain=old.len-now.len
    $('streetFrom').value=a;$('streetTo').value=b
    const line=(v,c,w,dash='')=>'<polyline points="'+v.map(i=>N[i].xy.join(',')).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+dash+'"/>'
-   let svg='<svg class="drawing tripMap routeCompare" viewBox="-225 -244 450 488" role="img" aria-label="Route comparison from stop '+(a+1)+' to '+(b+1)+'">'
-   for(let e of baseEdges)svg+=line(e,'#365267',3)
-   for(let e of streets.added)svg+=line(e,'#428d94',2.7)
-   if(gain>.0001)svg+=line(old.path,'#ffbd87',9,'9 9')
-   svg+=line(now.path,'#8bfbe2',6)
-   for(let i of M.ids){
+   let svg='<svg class="drawing tripMap routeCompare" viewBox="-225 -244 450 488" role="img" aria-label="Route from stop '+(a+1)+' to '+(b+1)+'">'
+   for(let e of E)svg+=line(e,'#375e73',3)
+   if(!buildings&&gain>.0001)svg+=line(old.path,'#ffbd87',9,'9 9')
+   svg+=line(now.path,'#8bfbe2',7)
+   for(let i of M.live){
     let [x,y]=N[i].xy,hot=i===a||i===b
-    svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(hot?17:4)+'" fill="'+(hot?'#98ffe8':now.path.includes(i)?'#e0ffff':'#839dad')+'"/>'
+    svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(hot?18:now.path.includes(i)?7:4)+'" fill="'+(hot?'#afffea':now.path.includes(i)?'#e0ffff':'#82a4b5')+'"/>'
     if(hot)svg+='<text x="'+x+'" y="'+(y+6)+'" fill="#102734" font-size="17" font-weight="700" text-anchor="middle">'+(i+1)+'</text>'
    }
-   const display=(name,v,color)=>'<div class="routeLine"><b style="color:'+color+'">'+name+'</b>'+v.len.toFixed(2)+' m<small>'+v.path.map(i=>i+1).join(' → ')+'</small></div>'
-   $('walkTest').innerHTML='<div class="bar tripDelta"><b>'+(gain>.0001?gain.toFixed(2)+' m shorter':'Same distance')+'</b><small>'+(gain>.0001?pct(gain/old.len)+' saved':'')+'</small></div>'+svg+'</svg>'+display('Current',now,'#8bfbe2')+display('Previous',old,'#ffbd87')
-   selected=a;mark()
+   $('walkTest').innerHTML='<div class="bar tripDelta"><b>'+now.len.toFixed(2)+' m</b><small>'+(now.path.length-1)+(now.path.length===2?' link':' links')+'</small></div>'+svg+'</svg><div class="chain">'+now.path.map(i=>i+1).join(' → ')+'</div>'+
+    (buildings?'':'<small>Original street plan · '+old.len.toFixed(2)+' m</small>')
+   if(buildings){
+    const list=choices.filter(v=>v!==a).map(v=>({b:v,len:M.D[a][v]})).sort((x,y)=>x.len-y.len)
+    $('destinations').innerHTML=list.map(row).join('')
+    for(let item of el.querySelectorAll('[data-dest]')){
+     item.setAttribute('aria-pressed',+item.dataset.dest===b)
+     item.onclick=()=>{show(a,+item.dataset.dest);el.scrollTop=0}
+    }
+   }
+   selected=a;mark();highlight(now.path)
  }
  show(origin,finish)
  $('streetFrom').onchange=$('streetTo').onchange=()=>show(+$('streetFrom').value,+$('streetTo').value)
  $('reverseTrip').onclick=()=>show(+$('streetTo').value,+$('streetFrom').value)
- el.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{show(...b.dataset.jump.split(',').map(Number));el.scrollTop=0})
+ $('onlyBuildings').onclick=()=>streetPanel(el,+$('streetFrom').value,+$('streetTo').value,true)
+ $('allStops').onclick=()=>streetPanel(el,+$('streetFrom').value,+$('streetTo').value,false)
+ if(buildings)$('exportPairs').onclick=()=>{
+   const lines=[['from_stop','from_building','from_use','to_stop','to_building','to_use','distance_m','shortest_route'],
+    ...pairs.map(({a,b,path,len})=>[a+1,name(a),M.type(a,z),b+1,name(b),M.type(b,z),len.toFixed(6),path.map(i=>i+1).join(' > ')])]
+   const csv=lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}))
+   a.download='ProteinCity-Building-Routes.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ }
 }
-
 const reference=streets.before,recommended=M.evaluate(DATA.opt.access)
 function routeDiagram(h){
  const routes=stat.paths.slice(2*DATA.homes.indexOf(h),2*DATA.homes.indexOf(h)+2)
@@ -291,7 +326,7 @@ function routeDiagram(h){
  let svg='<svg class="drawing tripMap" viewBox="-222 -244 444 488" role="img" aria-label="Routes from '+label(h)+' to its nearest park and mall">'
  for(let pair of E)svg+='<polyline points="'+path(pair)+'" stroke="#39596a" stroke-width="3.4"/>'
  for(let k of [1,0])svg+='<polyline points="'+path(routes[k].path)+'" stroke="'+color[k]+'" stroke-width="'+(k?10:5)+'" fill="none"/>'
- for(let i of M.ids){
+ for(let i of M.live){
   const [x,y]=N[i].xy,kind=M.type(i,z),mall=kind==='Mall',park=kind==='Park',focus=h===i
   if(!park&&!mall&&!focus){svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(DATA.homes.includes(i)?6:4)+'" fill="'+(DATA.homes.includes(i)?'#88bace':'#557687')+'"/>';continue}
   let c=focus?M.finishes[indexAt(i)].color:color[+mall]
@@ -299,11 +334,11 @@ function routeDiagram(h){
  }
  return svg+'</svg>'+routes.map((r,k)=>'<div class="routeLine"><b style="color:'+color[k]+'">'+(k?'Mall':'Park')+' · '+label(r.path.at(-1))+'</b> '+fmt(r.len)+' m<small>'+r.path.map(i=>i+1).join(' → ')+'</small></div>').join('')
 }
-function planner(tab=0,home=null,start=streets.maxSaving[0],end=streets.maxSaving[1]){
+function planner(tab=0,home=null,start=18,end=41,buildingMode=true){
  const initialTab=tab
  if(view==='Protein')setView('City')
  selected=-1;mark()
- const goal='<select id="goal" aria-label="Choose a city plan"><optgroup label="All 32 nonresidential stops">'+
+ const goal='<select id="goal" aria-label="Choose a city plan"><optgroup label="All 27 nonresidential stops">'+
  ['access','minimum'].map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('')+'</optgroup><optgroup label="Restricted comparisons">'+
  ['balanced','mean','local'].map(k=>'<option value="'+k+'">'+names[k]+'</option>').join('')+'</optgroup>'+(mode==='custom'?'<option value="custom">Custom plan</option>':'')+'</select>'
  function choose(key){mode=key;z=DATA.opt[key];rebuild();planner(tab,home)}
@@ -316,12 +351,12 @@ function planner(tab=0,home=null,start=streets.maxSaving[0],end=streets.maxSavin
    local:'The restricted plan that gives the greatest weight to local service distribution.',
    custom:'A manual placement on the same street network. Reset to restore Fair access.'
  }
- openReader('CITY PLAN &nbsp; / &nbsp; 14 COMPLEXES',goal,['Access','Home routes','Streets','Proof'],(n,el)=>{
+ openReader('CITY PLAN &nbsp; / &nbsp; 14 COMPLEXES',goal,['Access','Home routes','Paths','Proof'],(n,el)=>{
   tab=n;selected=-1;mark()
   if(n===0){
    const ref=mode==='access'?reference:recommended
    el.innerHTML='<div class="planScore"><b>'+stat.distances.filter(a=>Math.max(...a)<=151).length+' / 14</b><span>homes within 151 m of<br>both a park and a mall</span></div>'+
-    '<p>'+reason[mode]+'</p><button id="openWalks">Compare any two stops ↗</button>'+
+    '<p>'+reason[mode]+'</p><button id="openWalks">Building routes · 136 pairs ↗</button>'+
     comparison([metric('Longest walk',ref.worst,stat.worst),metric('Mean walk',ref.avg,stat.avg),metric('Longest to park',ref.radii[0],stat.radii[0]),metric('Longest to mall',ref.radii[1],stat.radii[1]),metric('Closest parks',ref.sep[0],stat.sep[0]),metric('Closest malls',ref.sep[1],stat.sep[1]),metric('Local gap',ref.gap,stat.gap,pct)],mode==='access'?'Previous':'Fair access','Current')+
     '<small>Walks follow streets. Spacing is measured directly between centers. The local gap compares pooled service and housing shares.</small>'+
     '<h4>Locations by stop number</h4>'+['Parks','Malls'].map((t,k)=>'<div class="bar locs"><small>'+t+'</small><b class="'+(k?'gold':'green')+'">'+(k?z.m:z.p).map(i=>i+1).join(' &nbsp; · &nbsp; ')+'</b></div>').join('')+
@@ -349,8 +384,8 @@ function planner(tab=0,home=null,start=streets.maxSaving[0],end=streets.maxSavin
    plot(home===null?stat.farthest:home)
    $('routeHome').onchange=e=>plot(+e.target.value)
    for(let row of el.querySelectorAll('tr[data-home]'))row.onclick=()=>plot(+row.dataset.home)
-  }else if(n===2){streetPanel(el,start,end)}else{
-   el.innerHTML='<div class="kicker">Fair access · optimality certificate</div><h3>How short can the longest walk be?</h3>'+
+  }else if(n===2){setView('Network');streetPanel(el,start,end,buildingMode)}else{
+   el.innerHTML='<div class="kicker">Shortest paths · proof</div><h3>Which junctions are necessary?</h3><p>On the 98-link reference graph compute shortest distances. Delete stops 2, 15, 18, 20 and 31 together. Recompute all paths. Every one of the 820 remaining pairs retains its distance, including all 136 building pairs.</p><p>Deleting any other nonresidential stop from the reference graph lengthens at least one apartment trip. Further deletions cannot shorten it. With 14 homes fixed this proves the minimum is 41 active stops, if only deletions are allowed.</p><a href="research.html#pruning" target="_blank" rel="noopener">Check the 27 individual tests ↗</a><h3>How the original streets were optimized</h3>'+
    '<p>Retain 14 homes and the original 67 streets. Choose noncrossing footpaths from 52 crambin contacts and place four parks and three malls on distinct free stops. No stop can have more than six links.</p>'+
    '<div class="formula">Minimize the 28 service walks in descending order. Then minimize total distance over 1,035 stop pairs.</div>'+
    '<ol class="proof"><li>Contacts 17–23 and 21–26 cross. Omit one at a time and optimistically allow every other link. Removing any more links cannot shorten a walk.</li>'+
@@ -373,7 +408,7 @@ $('shuffle').onclick=()=>{
  $('message').hidden=false
  clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>{$('message').hidden=true;$('shuffle').classList.remove('on')},2100)
 }
-$('pick').onclick=()=>inspect(selected>=0&&designAt(selected)?selected:M.stops(z)[order.indexOf(0)]);$('plan').onclick=()=>planner();$('methods').onclick=()=>$('guide').showModal()
+$('pick').onclick=()=>inspect(selected>=0&&designAt(selected)?selected:M.stops(z)[order.indexOf(0)]);$('plan').onclick=()=>planner(view==='Network'?2:0);$('methods').onclick=()=>$('guide').showModal()
 $('plus').onclick=()=>zoom(.77);$('minus').onclick=()=>zoom(1.3)
 $('reset').onclick=()=>{setOrbit(false);reset()};$('top').onclick=()=>{setOrbit(false);reset();tarPitch=1.5707;tarYaw=0;if(view==='City')tarDist*=1.22}
 function zoom(f){tarDist=Math.min(3000,Math.max(54,tarDist*f))}
@@ -387,7 +422,7 @@ $('pause').onclick=()=>{
 const ray=new T.Raycaster(),pointer=new T.Vector2(),pointers=new Map()
 function hit(x,y){
  pointer.set(2*x/innerWidth-1,1-2*y/innerHeight);ray.setFromCamera(pointer,cam)
- return ray.intersectObjects(view==='City'?objects:view==='Network'?dots:protein.children.filter(c=>c.userData.site!==undefined),false)[0]?.object.userData.site
+ return ray.intersectObjects(view==='City'?objects:view==='Network'?dots.filter(v=>v.visible):protein.children.filter(c=>c.userData.site!==undefined),false)[0]?.object.userData.site
 }
 let drag=0,pinch=0,hoverTime=0
 const separation=()=>{let [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -407,7 +442,7 @@ cv.onpointermove=e=>{
   hoverTime=performance.now()
   let i=hit(e.x,e.y),h=$('hover')
   cv.style.cursor=i===undefined?'grab':'pointer';h.style.display=i===undefined?'none':'block'
-  if(i!==undefined){h.innerHTML=swatch(i)+esc(i===M.plaza(z).site?'Meeting plaza':designAt(i)?.protein||label(i))+' · '+M.type(i,z);h.style.left=Math.max(0,Math.min(innerWidth-h.offsetWidth-8,e.x+13))+'px';h.style.top=Math.max(4,e.y-38)+'px'}
+  if(i!==undefined){h.innerHTML=swatch(i)+esc(i===M.plaza(z).site?'Meeting plaza':designAt(i)?.protein||label(i))+' · '+(M.live.includes(i)?M.type(i,z):'Residue');h.style.left=Math.max(0,Math.min(innerWidth-h.offsetWidth-8,e.x+13))+'px';h.style.top=Math.max(4,e.y-38)+'px'}
   return
  }
  pointers.set(e.pointerId,e)
@@ -433,7 +468,8 @@ if(startCase&&+startCase[1]>0&&+startCase[1]<=17)inspect(M.stops(z)[order.indexO
 else if(location.hash==='#plaza')plazaProof()
 else if(location.hash==='#access')planner()
 else if(location.hash==='#routes')planner(1)
-else if(location.hash==='#streets'){setView('Network');planner(2)}
+else if(location.hash==='#streets')planner(2,null,0,34,false)
+else if(location.hash==='#buildings')planner(2)
 function frame(now){
  let dt=Math.min(.08,(now-then)*.001);then=now
  if(motion)clock+=dt

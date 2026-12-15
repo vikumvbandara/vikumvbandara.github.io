@@ -130,9 +130,10 @@ function cityMap(data,meet,witness){
  let path=(ids,color,width,dashed=false)=>'<polyline points="'+ids.map(pt).join(' ')+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" '+(dashed?'stroke-dasharray="7 6"':'')+'/>'
  let src='<svg class="drawing map" viewBox="-228 -240 456 480" role="img" aria-label="Street graph and closure detour">'
  for(let e of data.edges)src+=path(e,'#577e90',2.6)
- for(let e of data.streets.added)src+=path(e,'#389d9c',2.7)
+ for(let e of data.streets.added)if(e.every(i=>data.core.ids.includes(i)))src+=path(e,'#389d9c',2.7)
  if(witness)src+=path(data.plaza.access.failure,'#ff856b',7,true)+path(data.plaza.access.witness,'#7df4d5',6)
  for(let [i,b] of data.nodes.entries()){
+   if(!data.core.ids.includes(i))continue
    let [x,y]=b.xy
    src+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===meet?15:9)+'" fill="'+(i===meet?'#dfaafa':data.homes.includes(i)?'#a3fff1':'#bdd2dd')+'"/><text text-anchor="middle" x="'+x+'" y="'+(y+4.3)+'" fill="#072338" font-size="12" stroke="none">'+(i+1)+'</text>'
  }

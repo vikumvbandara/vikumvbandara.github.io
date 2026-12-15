@@ -1,0 +1,137 @@
+from_stop,from_use,to_stop,to_use,distance_m,shortest_route
+1,Apartment,5,Mall,304.662728,1 > 34 > 33 > 3 > 4 > 5
+1,Apartment,7,Apartment,363.139664,1 > 34 > 33 > 3 > 4 > 46 > 7
+1,Apartment,12,Apartment,338.271552,1 > 34 > 33 > 32 > 30 > 13 > 12
+1,Apartment,14,Apartment,336.853592,1 > 34 > 33 > 32 > 30 > 13 > 14
+1,Apartment,19,Apartment,404.782803,1 > 34 > 24 > 23 > 22 > 21 > 19
+1,Apartment,21,Apartment,322.514559,1 > 34 > 24 > 23 > 22 > 21
+1,Apartment,23,Apartment,210.099736,1 > 34 > 24 > 23
+1,Apartment,26,Mall,320.142971,1 > 34 > 33 > 27 > 29 > 26
+1,Apartment,29,Apartment,264.846153,1 > 34 > 33 > 27 > 29
+1,Apartment,33,Apartment,112.606848,1 > 34 > 33
+1,Apartment,35,Mall,56.603389,1 > 35
+1,Apartment,36,Apartment,113.092152,1 > 35 > 36
+1,Apartment,39,Apartment,169.769708,1 > 35 > 38 > 39
+1,Apartment,42,Apartment,282.963770,1 > 35 > 38 > 40 > 41 > 42
+1,Apartment,45,Apartment,279.781124,1 > 34 > 33 > 3 > 44 > 45
+1,Apartment,46,Apartment,280.295543,1 > 34 > 33 > 3 > 4 > 46
+5,Mall,7,Apartment,112.587399,5 > 6 > 7
+5,Mall,12,Apartment,226.907977,5 > 46 > 10 > 12
+5,Mall,14,Apartment,263.075425,5 > 46 > 10 > 13 > 14
+5,Mall,19,Apartment,405.129702,5 > 46 > 10 > 13 > 14 > 16 > 19
+5,Mall,21,Apartment,395.015230,5 > 46 > 10 > 13 > 26 > 17 > 21
+5,Mall,23,Apartment,322.386816,5 > 4 > 32 > 28 > 27 > 23
+5,Mall,26,Mall,282.313824,5 > 46 > 10 > 13 > 26
+5,Mall,29,Apartment,247.640862,5 > 4 > 32 > 28 > 29
+5,Mall,33,Apartment,192.055880,5 > 4 > 3 > 33
+5,Mall,35,Mall,304.537092,5 > 4 > 3 > 33 > 34 > 35
+5,Mall,36,Apartment,361.025855,5 > 4 > 3 > 33 > 34 > 35 > 36
+5,Mall,39,Apartment,240.994987,5 > 45 > 44 > 41 > 39
+5,Mall,42,Apartment,150.474087,5 > 43 > 42
+5,Mall,45,Apartment,55.078868,5 > 45
+5,Mall,46,Apartment,55.677033,5 > 46
+7,Apartment,12,Apartment,166.992397,7 > 8 > 11 > 12
+7,Apartment,14,Apartment,223.024811,7 > 9 > 10 > 13 > 14
+7,Apartment,19,Apartment,365.079088,7 > 9 > 10 > 13 > 14 > 16 > 19
+7,Apartment,21,Apartment,354.964616,7 > 9 > 10 > 13 > 26 > 17 > 21
+7,Apartment,23,Apartment,352.976318,7 > 9 > 10 > 13 > 26 > 25 > 23
+7,Apartment,26,Mall,242.263209,7 > 9 > 10 > 13 > 26
+7,Apartment,29,Apartment,279.643960,7 > 9 > 10 > 13 > 30 > 29
+7,Apartment,33,Apartment,250.532816,7 > 46 > 4 > 3 > 33
+7,Apartment,35,Mall,363.014029,7 > 46 > 4 > 3 > 33 > 34 > 35
+7,Apartment,36,Apartment,419.502791,7 > 46 > 4 > 3 > 33 > 34 > 35 > 36
+7,Apartment,39,Apartment,322.627401,7 > 46 > 4 > 3 > 40 > 39
+7,Apartment,42,Apartment,263.061486,7 > 6 > 5 > 43 > 42
+7,Apartment,45,Apartment,167.666267,7 > 6 > 5 > 45
+7,Apartment,46,Apartment,82.844122,7 > 46
+12,Apartment,14,Apartment,56.419708,12 > 14
+12,Apartment,19,Apartment,198.473985,12 > 14 > 16 > 19
+12,Apartment,21,Apartment,190.993124,12 > 14 > 17 > 21
+12,Apartment,23,Apartment,241.369467,12 > 13 > 26 > 25 > 23
+12,Apartment,26,Mall,130.656358,12 > 13 > 26
+12,Apartment,29,Apartment,168.037109,12 > 13 > 30 > 29
+12,Apartment,33,Apartment,225.664704,12 > 13 > 30 > 32 > 33
+12,Apartment,35,Mall,338.145916,12 > 13 > 30 > 32 > 33 > 34 > 35
+12,Apartment,36,Apartment,394.634679,12 > 13 > 30 > 32 > 33 > 34 > 35 > 36
+12,Apartment,39,Apartment,353.605948,12 > 13 > 30 > 32 > 3 > 40 > 39
+12,Apartment,42,Apartment,358.928883,12 > 13 > 30 > 32 > 3 > 44 > 42
+12,Apartment,45,Apartment,281.848804,12 > 13 > 30 > 32 > 4 > 45
+12,Apartment,46,Apartment,171.230944,12 > 10 > 46
+14,Apartment,19,Apartment,142.054277,14 > 16 > 19
+14,Apartment,21,Apartment,134.573416,14 > 17 > 21
+14,Apartment,23,Apartment,203.643439,14 > 17 > 23
+14,Apartment,26,Mall,129.238399,14 > 13 > 26
+14,Apartment,29,Apartment,166.619149,14 > 13 > 30 > 29
+14,Apartment,33,Apartment,224.246744,14 > 13 > 30 > 32 > 33
+14,Apartment,35,Mall,336.727956,14 > 13 > 30 > 32 > 33 > 34 > 35
+14,Apartment,36,Apartment,393.216719,14 > 13 > 30 > 32 > 33 > 34 > 35 > 36
+14,Apartment,39,Apartment,352.187988,14 > 13 > 30 > 32 > 3 > 40 > 39
+14,Apartment,42,Apartment,357.510924,14 > 13 > 30 > 32 > 3 > 44 > 42
+14,Apartment,45,Apartment,280.430844,14 > 13 > 30 > 32 > 4 > 45
+14,Apartment,46,Apartment,207.398392,14 > 13 > 10 > 46
+19,Apartment,21,Apartment,82.268244,19 > 21
+19,Apartment,23,Apartment,194.683067,19 > 21 > 22 > 23
+19,Apartment,26,Mall,133.525875,19 > 17 > 26
+19,Apartment,29,Apartment,188.822692,19 > 17 > 26 > 29
+19,Apartment,33,Apartment,341.061997,19 > 17 > 26 > 29 > 27 > 33
+19,Apartment,35,Mall,404.657167,19 > 21 > 22 > 23 > 24 > 34 > 35
+19,Apartment,36,Apartment,461.145930,19 > 21 > 22 > 23 > 24 > 34 > 35 > 36
+19,Apartment,39,Apartment,484.617748,19 > 17 > 26 > 29 > 28 > 32 > 3 > 40 > 39
+19,Apartment,42,Apartment,489.940683,19 > 17 > 26 > 29 > 28 > 32 > 3 > 44 > 42
+19,Apartment,45,Apartment,412.860604,19 > 17 > 26 > 29 > 28 > 32 > 4 > 45
+19,Apartment,46,Apartment,349.452669,19 > 16 > 14 > 13 > 10 > 46
+21,Apartment,23,Apartment,112.414823,21 > 22 > 23
+21,Apartment,26,Mall,112.701406,21 > 17 > 26
+21,Apartment,29,Apartment,167.998224,21 > 17 > 26 > 29
+21,Apartment,33,Apartment,285.123334,21 > 22 > 23 > 27 > 33
+21,Apartment,35,Mall,322.388923,21 > 22 > 23 > 24 > 34 > 35
+21,Apartment,36,Apartment,378.877686,21 > 22 > 23 > 24 > 34 > 35 > 36
+21,Apartment,39,Apartment,435.555242,21 > 22 > 23 > 24 > 34 > 35 > 38 > 39
+21,Apartment,42,Apartment,469.116215,21 > 17 > 26 > 29 > 28 > 32 > 3 > 44 > 42
+21,Apartment,45,Apartment,392.036136,21 > 17 > 26 > 29 > 28 > 32 > 4 > 45
+21,Apartment,46,Apartment,339.338197,21 > 17 > 26 > 13 > 10 > 46
+23,Apartment,26,Mall,110.713109,23 > 25 > 26
+23,Apartment,29,Apartment,130.471585,23 > 25 > 29
+23,Apartment,33,Apartment,172.708511,23 > 27 > 33
+23,Apartment,35,Mall,209.974100,23 > 24 > 34 > 35
+23,Apartment,36,Apartment,266.462863,23 > 24 > 34 > 35 > 36
+23,Apartment,39,Apartment,323.140419,23 > 24 > 34 > 35 > 38 > 39
+23,Apartment,42,Apartment,361.090109,23 > 27 > 33 > 3 > 44 > 42
+23,Apartment,45,Apartment,298.783865,23 > 27 > 28 > 32 > 4 > 45
+23,Apartment,46,Apartment,298.019631,23 > 27 > 28 > 32 > 4 > 46
+26,Mall,29,Apartment,55.296818,26 > 29
+26,Mall,33,Apartment,207.536123,26 > 29 > 27 > 33
+26,Mall,35,Mall,320.017335,26 > 29 > 27 > 33 > 34 > 35
+26,Mall,36,Apartment,376.506098,26 > 29 > 27 > 33 > 34 > 35 > 36
+26,Mall,39,Apartment,351.091873,26 > 29 > 28 > 32 > 3 > 40 > 39
+26,Mall,42,Apartment,356.414809,26 > 29 > 28 > 32 > 3 > 44 > 42
+26,Mall,45,Apartment,279.334729,26 > 29 > 28 > 32 > 4 > 45
+26,Mall,46,Apartment,226.636791,26 > 13 > 10 > 46
+29,Apartment,33,Apartment,152.239305,29 > 27 > 33
+29,Apartment,35,Mall,264.720517,29 > 27 > 33 > 34 > 35
+29,Apartment,36,Apartment,321.209280,29 > 27 > 33 > 34 > 35 > 36
+29,Apartment,39,Apartment,295.795055,29 > 28 > 32 > 3 > 40 > 39
+29,Apartment,42,Apartment,301.117991,29 > 28 > 32 > 3 > 44 > 42
+29,Apartment,45,Apartment,224.037911,29 > 28 > 32 > 4 > 45
+29,Apartment,46,Apartment,223.273677,29 > 28 > 32 > 4 > 46
+33,Apartment,35,Mall,112.481212,33 > 34 > 35
+33,Apartment,36,Apartment,168.969975,33 > 34 > 35 > 36
+33,Apartment,39,Apartment,183.058663,33 > 3 > 40 > 39
+33,Apartment,42,Apartment,188.381598,33 > 3 > 44 > 42
+33,Apartment,45,Apartment,167.174276,33 > 3 > 44 > 45
+33,Apartment,46,Apartment,167.688695,33 > 3 > 4 > 46
+35,Mall,36,Apartment,56.488763,35 > 36
+35,Mall,39,Apartment,113.166319,35 > 38 > 39
+35,Mall,42,Apartment,226.360381,35 > 38 > 40 > 41 > 42
+35,Mall,45,Apartment,279.655488,35 > 34 > 33 > 3 > 44 > 45
+35,Mall,46,Apartment,280.169907,35 > 34 > 33 > 3 > 4 > 46
+36,Apartment,39,Apartment,136.115464,36 > 37 > 39
+36,Apartment,42,Apartment,266.307470,36 > 37 > 39 > 41 > 42
+36,Apartment,45,Apartment,322.031583,36 > 37 > 39 > 41 > 44 > 45
+36,Apartment,46,Apartment,336.658670,36 > 35 > 34 > 33 > 3 > 4 > 46
+39,Apartment,42,Apartment,130.192007,39 > 41 > 42
+39,Apartment,45,Apartment,185.916119,39 > 41 > 44 > 45
+39,Apartment,46,Apartment,239.783279,39 > 40 > 3 > 4 > 46
+42,Apartment,45,Apartment,112.741913,42 > 43 > 45
+42,Apartment,46,Apartment,206.151120,42 > 43 > 5 > 46
+45,Apartment,46,Apartment,110.755901,45 > 5 > 46
