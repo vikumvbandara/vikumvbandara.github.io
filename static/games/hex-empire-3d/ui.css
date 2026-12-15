@@ -272,3 +272,14 @@ hr{border:none;border-top:1px solid var(--border)}
   .context.upper{top:59px}
   .context:not(.upper) .inspector{margin-bottom:0}
 }
+.collection{display:flex;gap:6px;align-items:center;justify-content:center;margin:clamp(12px,3vh,34px) auto clamp(10px,2vh,20px);border-bottom:1px solid #d4b7884a}
+.collection button{color:#b6c7d3;letter-spacing:.11em;text-transform:uppercase;font-size:clamp(11px,2.85cqw,14px);font-weight:800;border-bottom:2px solid transparent;padding:9px 16px;gap:8px;min-height:38px;margin-bottom:-1px}
+.collection button[aria-pressed=true]{color:var(--gold);border-color:currentColor}
+.collection button:hover{color:#fff2d2}
+.collection .glyph{width:16px;height:16px}
+.map span{overflow-wrap:normal;max-width:none}
+[data-audio-space]{visibility:hidden}
+@media(max-height:740px){.collection{margin:1.5vh 0}.chooser .crest{width:min(38%,16vh)}}
+@media(max-height:560px){.collection{margin:.75vh 0}.collection button{font-size:10px;min-height:28px;padding:4px 8px}.chooser .crest{display:none}}
+@media(max-height:390px){.description{line-height:1.25;min-height:2.5em}.map img{max-height:9.5vh}.map{font-size:10px}.chooser .gold,.chooser .dark{height:34px}}
+@media(max-width:375px){.map{gap:5px;font-size:11px}.map img{width:32%}}
