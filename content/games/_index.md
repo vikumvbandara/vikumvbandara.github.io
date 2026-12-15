@@ -6,6 +6,12 @@ description: "Take a break and play a game — Vikum Bandara."
 
 Take a break. Play a little.
 
+## Hex Empire 3D
+
+Lead the blue armies across four miniature worlds. Hold cities to recruit new units, set sail from ports, and capture all three rival capitals to win.
+
+[Play Hex Empire 3D →](hex-empire-3d/)
+
 ## Pinball
 
 Keep the ball in play, bounce off the bumpers, and try to beat your best score. Three balls, two flippers, and one more try.
