@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Protein City · Vikum Bandara</title>
+<meta name="description" content="Explore 17 unique buildings from the protein design atlas along a crambin street network. Explore how contact geometry shapes housing, streets and access to parks and malls.">
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--fg:#f5fbff;--dim:#abc1d1;--mint:#8ef3dc;--edge:1px solid #bbebff26;--panel:rgba(7,22,35,.91);font:14px/1.48 'Segoe UI',Arial,sans-serif;color:var(--fg)}
+body{background:radial-gradient(ellipse at 56% 35%,#154960,#091d31 57%,#030b17);margin:0;overflow:hidden}
+button,a,select{color:inherit;font:inherit}button,select{cursor:pointer;border:none;background:transparent;border-radius:9px;padding:9px 14px;transition:background .18s;font-weight:500}
+button:hover,button:focus-visible,select:hover{background:#a6d7fc24}
+button.on{background:#294453;color:#c9fff1;box-shadow:inset 0 0 0 1px #82dcda30}
+button.primary{color:#09232b;background:var(--mint);font-weight:650}button.primary:hover{background:#c1fff1}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#world{width:100vw;height:100dvh;display:block;touch-action:none;outline:none}
+header,.bar,.vrow,.row,.brand,.modes,.tools{display:flex;align-items:center;gap:10px}
+header{position:fixed;left:26px;right:26px;top:20px;justify-content:space-between;pointer-events:none}
+header>*{pointer-events:auto}.brand{gap:13px;font-size:22px;font-weight:600;letter-spacing:-.7px;text-shadow:0 1px 3px #031423}
+.brand svg{width:39px;height:42px;color:var(--mint);stroke-width:2.7}
+.brand small{font:bold 10px ui-monospace,monospace;display:block;letter-spacing:2px;color:var(--dim)}
+.pane,.box,dialog{background:var(--panel);border:var(--edge);border-radius:15px;box-shadow:0 12px 40px #0003;backdrop-filter:blur(17px)}
+.modes{padding:5px;gap:3px}.modes button,.tools button,.row button{display:flex;align-items:center;justify-content:center;gap:8px}
+.modes{position:absolute;left:50%;transform:translateX(-50%)}
+.tools{gap:4px;padding:5px}.tools button{padding:9px 11px}
+#metrics{position:fixed;left:25px;bottom:24px;padding:18px 20px 16px;min-width:344px}
+.kicker{font:600 11px/1.5 ui-monospace,'Courier New',monospace;letter-spacing:1.5px;color:var(--mint);text-transform:uppercase}
+.bar{justify-content:space-between}.bar h2{margin:0}
+.stat{display:flex;flex-direction:column;gap:2px;flex:1;white-space:nowrap}
+.stat b{font-size:22px;font-weight:550;letter-spacing:-.6px}
+.stat small,#tip,small{font-size:12px;color:var(--dim)}
+#stats{gap:21px;margin:13px 0 16px}
+#stats .stat+.stat{padding-left:17px;border-left:var(--edge)}
+#legend{position:fixed;bottom:27px;right:26px;display:flex;gap:17px;align-items:center;font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;background:var(--c);box-shadow:0 0 9px var(--c);border-radius:50%;margin:0 8px 1px 0}
+#controls{position:fixed;right:26px;bottom:80px;display:grid;padding:4px;gap:2px}
+#controls button{padding:11px}
+#tip{position:fixed;bottom:26px;left:53%;transform:translateX(-50%);white-space:nowrap}
+#hover{position:fixed;display:none;pointer-events:none;padding:6px 11px;font-size:13px}
+#side{position:fixed;left:25px;top:95px;padding:19px;width:326px;max-height:calc(100dvh - 316px);overflow:auto}
+[hidden]{display:none!important}
+h1,h2,h3{letter-spacing:-.5px;line-height:1.2;font-weight:600}h2{font-size:22px}h3{font-size:17px;margin-top:23px;margin-bottom:7px}
+p{color:#c4d5e1;margin:10px 0 15px}small{font-weight:400}
+hr{border:0;border-top:var(--edge);margin:14px 0}
+#side select,dialog select{width:100%;background:#132f40;border:var(--edge);padding:10px 9px;margin:5px 0 10px}
+label{display:block;color:var(--dim);font-size:13px}
+#side button:not(.close){border:var(--edge);padding:8px 10px}
+.close{color:var(--dim);font-size:22px;line-height:1;padding:4px 8px}
+#side .bar:not(:first-child){margin:6px 0}
+#note{position:fixed;top:93px;left:50%;transform:translateX(-50%);padding:9px 16px;max-width:90vw;font-size:13px;text-align:center}
+dialog{color:inherit;width:min(680px,94vw);padding:27px 31px;max-height:85dvh}
+dialog::backdrop{background:#020b17a8;backdrop-filter:blur(6px)}
+a{color:var(--mint)}.math{font:14px/1.7 ui-monospace,monospace;border-left:2px solid var(--mint);padding:8px 13px;background:#7ed8e411;color:#d3fffb}
+#status{color:var(--mint);font-size:13px}#boot{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);text-align:center}
+@media(max-width:1140px){#tip{display:none}}
+@media(max-width:800px){
+ header{top:12px;left:12px;right:12px}.brand{font-size:19px;gap:7px}.brand small{font-size:9px}.brand svg{width:32px}
+ .modes{top:55px;padding:3px}.modes button,.tools button{font-size:13px;padding:7px 10px}.tools{padding:3px}
+ #metrics{bottom:12px;left:12px;right:12px;min-width:0;padding:12px 15px}
+ #stats{gap:12px;margin:9px 0 10px}#stats .stat+.stat{padding-left:11px}.stat b{font-size:19px}
+ #legend{right:50%;transform:translateX(50%);bottom:181px;white-space:nowrap;font-size:12px}
+ #controls{right:12px;bottom:219px}#controls button{padding:8px}
+ #side{top:auto;bottom:12px;left:12px;right:12px;max-height:calc(100dvh - 136px);width:auto;z-index:3}
+ #note{top:113px;width:max-content;max-width:94vw}.tools span{display:none}
+ dialog{padding:21px}.modes svg{display:none}
+}
+@media(max-height:570px){#legend,#tip{display:none}#controls{bottom:10px}#side{top:75px;bottom:auto;z-index:4;max-height:calc(100dvh - 90px)}#metrics{width:320px;right:auto} .modes{top:0}}
+#message{position:fixed;top:98px;left:50%;transform:translateX(-50%);font-size:13px;white-space:nowrap;padding:9px 15px;color:var(--mint)}
+.sources{display:flex;justify-content:space-between;font-size:13px}#side h3{margin:6px 0}#side p{font-size:13px}#side select#site{margin:16px 0}
+@media(max-width:1070px){.tools span{display:none}}
+@media(max-width:800px){#message{top:117px}#shuffle span{display:inline}#methods{font-size:0;gap:0}.brand small{letter-spacing:1px}}
+@media(max-width:355px){#shuffle span{display:none}.tools button{padding:7px 9px}#legend{gap:12px}}
+</style>
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="3D city. Drag to rotate, scroll to zoom, select a site to inspect. Arrow keys pan."></canvas>
+<div id="boot">Building the crambin contact network…</div>
+<header>
+<div class="brand"><svg viewBox="0 0 42 44" aria-hidden="true"><path d="M8 36C-6 18 44 23 33 6M11 7C-5 24 46 21 31 38M10 11l15 3M14 30l16 3M11 38l15-2M15 6l15 2"/><circle cx="9" cy="36" r="3" fill="#091923"/><circle cx="33" cy="6" r="3" fill="#091923"/></svg><div>Protein City<small>PROTEIN ATLAS &nbsp;/&nbsp; 17</small></div></div>
+<div class="modes pane"><button class="on" data-v="City"><svg viewBox="0 0 24 24"><path d="M3 21V10l6-3v14M9 21V4l7-2v19M16 10l5 3v8M2 21h20"/></svg>City</button><button data-v="Network"><svg viewBox="0 0 24 24"><path d="m7 6 9 4M6 8l3 9m3 0 5-5"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="11" r="3"/><circle cx="10" cy="19" r="3"/></svg>Network</button><button data-v="Protein"><svg viewBox="0 0 24 24"><path d="M4 2C5 12 19 12 20 22M19 2C19 11 4 13 4 22M6 5h12M6 19h12M9 8h6M9 16h6"/></svg>Protein</button></div>
+<div class="tools pane"><button id="shuffle" title="Shuffle the 17 designs between stops" aria-label="Shuffle buildings"><svg viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2.2 0 4-1.6 5.4-3.6M14 9c1.6-2 3.2-3 5-3h2m-3-3 3 3-3 3"/></svg><span>Shuffle</span></button><button hidden id="unreal">UE5</button><button id="tour" title="Toggle orbit" aria-label="Toggle orbit"><svg viewBox="0 0 24 24"><circle cx="12" cy="11" r="4"/><path d="M5 8C-3 13 7 18 17 16s6-7 3-8M9 14l4 3-4 3"/></svg><span>Orbit</span></button><button id="methods" title="Model and sources" aria-label="Model and sources"><svg viewBox="0 0 24 24"><path d="M12 6C8 3 4 4 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15"/></svg>Methods</button></div>
+</header>
+<div hidden class="pane" id="message" role="status">All 17 designs moved to new stops</div><div id="metrics" class="box">
+<div class="bar"><div class="kicker" id="planName">Balanced plan</div><small id="subtitle">46 sites</small></div>
+<div class="row" id="stats"></div>
+<div class="bar"><button class="primary" id="plan">Plan city &nbsp; <svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button><button id="pick">Buildings</button><button id="pause" aria-label="Pause movement" title="Pause movement"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button></div>
+</div>
+<div id="legend"></div><div id="tip">Drag to rotate &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Click a site</div>
+<div class="pane" id="controls">
+<button id="plus" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+<button id="minus" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+<button id="top" title="Plan view" aria-label="Plan view"><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></button>
+<button id="reset" title="Reset camera" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M3 9V3m0 6h6M4 8a9 9 0 1 1 0 9"/></svg></button>
+</div>
+<aside class="box" id="side" hidden></aside><div class="pane" id="hover"></div><div class="pane" id="note" role="status" hidden></div>
+<dialog id="guide">
+<div class="bar"><span class="kicker">Field notes &nbsp; / &nbsp; 01</span><button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
+<h2>17 designs, one street network</h2>
+<p>Each stop is a residue in <a href="https://www.rcsb.org/structure/1CRN" target="_blank" rel="noopener">crambin, PDB 1CRN</a>. Every street follows a measured atomic contact. Select a building for its original atlas design and molecular reference. The Protein view traces its street stop on crambin. The city is a design experiment by Vikum Bandara.</p>
+<h3>01 &nbsp; From contacts to streets</h3>
+<p>Following Pacini (2021, §§3.1.2 and 3.3.1), count atom pairs within 5 Å between distinct residues. This gives 207 weighted contacts. Neighborhood Watch is the mean contact weight at each residue.</p>
+<div class="math">NWᵢ = Σⱼ wᵢⱼ / kᵢ &nbsp; · &nbsp; mean 12.87</div>
+<p>The city relaxes 13 projections of the backbone, balancing contact lengths, separation and displacement. The lowest-stress feasible run supplies 46 sites. A minimum spanning tree connects them using clear contact links. Another 22 links are chosen greedily for shorter trips per metre of street without crossing existing streets. This stage is heuristic.</p>
+<h3>02 &nbsp; Full and void</h3>
+<p>Each of the 17 atlas designs appears once. Use Shuffle to assign every design to a different building stop. Fourteen apartment complexes and three malls share the street network with four parks and 25 open junctions. A new visit draws a fresh permutation.</p>
+<p>Each model uses the atlas design’s original wings, passages and terraces. Projected molecular coordinates shape its platform. The two collagen studies use distinct fish-scale and bone patterns. In this city, the second uses 1K6F as a separate triple-helix proxy. The silk and keratin cases also use molecular proxies.</p>
+<p>The model allocates 210 height units to residential complexes. Each unit represents 3.65 m of maximum building height. An increasing marginal-cost rule minimizes the squared difference from packing-based target heights. Airflow, heat, travel behavior and structural safety need separate tests.</p>
+<h3>03 &nbsp; Plan the city</h3>
+<p>The 12 lowest NW sites are park candidates. The 10 highest degree sites are mall candidates, breaking ties by residue number. Place four parks and three malls on different sites. An exact 14-median problem places housing on 14 of the 29 sites outside the candidate pools, minimizing total distance from all stops to their nearest housing complex. Each complex sends one trip to its closest park and one to its closest mall along shortest paths. The lights follow these trips.</p>
+<div class="math">J = mean walk + 0.30 × longest walk + 180 m × D</div>
+<p>For every site, consider all sites within 115 m and 180 m along streets. D is the largest absolute difference between the fraction of all amenities and the fraction of all residences inside any such neighborhood. Lower values indicate more even local provision. The mean gives each apartment complex equal weight.</p>
+<p>All 33,210 feasible assignments were scored. Balanced minimizes J. Short walks minimizes mean distance. Local balance minimizes mean distance plus 1,000 m × D. These are conditional optima for a fixed map, candidate sets and design preferences. Use Plan city to compare them or move an amenity yourself.</p>
+<h3>04 &nbsp; What competition changes</h3>
+<p>In a separate game, three malls choose distinct sites among the ten candidates. One shopper at each of the 46 sites goes to the nearest mall, splitting ties. In every one of the 120 location sets, a mall can move unilaterally and gain customers. There is no pure equilibrium under these rules. The best collective mean distance is 111.0 m. This game uses a different demand set from the planner.</p>
+<h3>Research trail</h3>
+<p>The Go-Pro building project motivates co-design of occupied and open space. <a href="https://theses.hal.science/tel-03640284" target="_blank" rel="noopener">Pacini (2021)</a> and <a href="https://doi.org/10.1039/C8CP04530E" target="_blank" rel="noopener">Dorantes-Gilardi et al. (2018)</a> inform packing. Dolbilin et al. (2021) motivate finite spacing and coverage checks. Nash (1950, 1951), Schelling (1971) and Dixit &amp; Denant-Boemont (2014) motivate comparisons of individual choices and collective outcomes.</p>
+<p><a href="research.html" target="_blank" rel="noopener">Full model, proofs and references ↗</a> &nbsp; · &nbsp; <a href="https://vikumvbandara.github.io/research/protein-geometry-urban-comfort/">Protein atlas ↗</a></p>
+</dialog>
+<script src="stream.js"></script><script src="three.min.js"></script><script src="data.js?v=atlas17"></script><script src="geometry.js?v=atlas17"></script><script src="app.js?v=atlas17"></script>
+</body></html>

@@ -41,7 +41,6 @@
         <a href="{{ "" | relURL }}">Home</a>
         <a href="{{ "about/" | relURL }}"{{ if eq .RelPermalink ("about/" | relURL) }} aria-current="page"{{ end }}>About</a>
         {{ partial "research-menu.html" . }}
-        <a href="{{ "fold-city/" | relURL }}">Fold City</a>
         <a href="{{ "about/#teaching" | relURL }}">Teaching</a>
         {{ partial "literature-menu.html" . }}
         {{ partial "games-menu.html" . }}
