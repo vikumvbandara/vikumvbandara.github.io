@@ -161,6 +161,21 @@ svg.tripMap{height:clamp(168px,29dvh,305px);display:block;background:#0a2232;bor
 #side .panelHead .heading:has(.pdbLink){letter-spacing:0;font-size:12px}
 #side .tabs button:nth-child(2){flex:1.32}
 @media(max-width:390px){#side .panelHead .heading:has(.pdbLink){font-size:10px}#side .tabs button:not(.close){padding:7px 1px;font-size:12px}#side .reader .sourceButtons a{padding:6px 7px}}
+
+#side .streetInputs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:9px}
+#side .streetInputs select{display:block;min-width:0;margin:3px 0 0;padding:8px 6px;color:#f6fdff;font-size:14px}
+#side .streetInputs label{color:#aec8d6;font-size:13px}
+#side #reverseTrip{font-size:18px;padding:5px 12px}
+#side .tripDelta{margin:14px auto 8px;color:var(--mint)}
+#side .tripDelta b{font-size:19px;font-weight:600}
+#side .tripDelta small{color:var(--mint)}
+#side .routeCompare{width:100%;background:radial-gradient(ellipse at center,#153648,#0a2131);border:var(--edge)}
+#side .jumpLinks{display:flex;gap:5px;flex-wrap:wrap}
+#side .jumpLinks button{flex:1;min-width:62px;padding:7px 1px;font-size:13px;white-space:nowrap}
+#side #openWalks{color:var(--mint);margin:0 0 12px;width:100%;background:#15333f}
+#side #openWalks:hover,#side #reverseTrip:hover{background:#205469}
+#side #walkHere{margin:6px auto}
+@media(max-width:350px){#side .tabs button:not(.close){font-size:11px}#side .jumpLinks button{font-size:11px;min-width:54px}}
 </style>
 </head>
 <body>
@@ -188,26 +203,26 @@ svg.tripMap{height:clamp(168px,29dvh,305px);display:block;background:#0a2232;bor
 <dialog id="guide">
 <div class="bar"><span class="kicker">Field notes &nbsp; / &nbsp; 01</span><button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
 <h2>17 local proofs and one city network</h2>
-<p><a href="proofs.html" target="_blank" rel="noopener">All 17 proofs and two city studies ↗</a> &nbsp; · &nbsp; <a href="research.html#sources" target="_blank" rel="noopener">Papers and PDB records ↗</a> &nbsp; · &nbsp; <a href="research.html#solar" target="_blank" rel="noopener">Solar model ↗</a></p>
+<p><a href="proofs.html" target="_blank" rel="noopener">All 17 proofs and three city studies ↗</a> &nbsp; · &nbsp; <a href="research.html#sources" target="_blank" rel="noopener">Papers and PDB records ↗</a> &nbsp; · &nbsp; <a href="research.html#solar" target="_blank" rel="noopener">Solar model ↗</a></p>
 <p>Click a building to read its mathematical argument. Open Sources for the research papers or select the RCSB PDB link in the heading to inspect the molecular record. Use Sun &amp; shade to change the hour and compare its starting and selected orientations. The plaza study tests access during a street closure. Each stop is a residue in <a href="https://www.rcsb.org/structure/1CRN" target="_blank" rel="noopener">crambin, PDB 1CRN</a>. Every street follows a measured atomic contact. Select a building for its original atlas design and molecular reference. The Protein view traces its street stop on crambin. The city is a design experiment by Vikum Bandara.</p>
 <h3>01 &nbsp; From contacts to streets</h3>
 <p>Following Pacini (2021, §§3.1.2 and 3.3.1), count atom pairs within 5 Å between distinct residues. This gives 207 weighted contacts. Neighborhood Watch is the mean contact weight at each residue.</p>
 <div class="math">NWᵢ = Σⱼ wᵢⱼ / kᵢ &nbsp; · &nbsp; mean 12.87</div>
-<p>The city relaxes 13 projections of the backbone, balancing contact lengths, separation and displacement. The lowest-stress feasible run supplies 46 sites. A minimum spanning tree connects them using clear contact links. Another 22 links are chosen greedily for shorter trips per metre of street without crossing existing streets. This stage is heuristic.</p>
+<p>The city relaxes 13 projections of the backbone, balancing contact lengths, separation and displacement. The lowest-stress feasible run supplies 46 sites. A minimum spanning tree and 22 greedy connections supply the 67 original streets. The district now includes 31 permanent teal footpaths. The augmented graph remains connected after any single street or stop closure. <a href="research.html#streets" target="_blank" rel="noopener">Street design and proof ↗</a></p>
 <h3>02 &nbsp; Full and void</h3>
-<p>Each of the 17 atlas designs appears once. Use Shuffle to assign every design to a different building stop. Fourteen apartment complexes and three malls share the street network with four parks and 25 open junctions, one of which hosts a shared plaza. A new visit draws a fresh permutation. Each building keeps a unique facade color when it moves. Platform rims identify use in City view. Cyan denotes housing, amber denotes malls and green denotes parks. The network uses these service colors for its nodes.</p>
+<p>Each of the 17 atlas designs appears once. Use Shuffle to assign every design to a different building stop. Fourteen apartment complexes and three malls share the street network with four parks and 25 open stops, one of which hosts a shared plaza. A new visit draws a fresh permutation. Each building keeps a unique facade color when it moves. Platform rims identify use in City view. Cyan denotes housing, amber denotes malls and green denotes parks. The network uses these service colors for its nodes.</p>
 <p>Each model reworks one atlas design under a specific geometric or network constraint. Projected molecular coordinates shape its platform. The two collagen studies use distinct fish-scale and bone patterns. In this city, the second uses 1K6F as a separate triple-helix proxy. The silk and keratin cases also use molecular proxies.</p>
 <p>The model allocates 210 height units to residential complexes. Each unit represents 3.65 m of maximum building height. An increasing marginal-cost rule minimizes the squared difference from packing-based target heights. Airflow, heat, travel behavior and structural safety need separate tests.</p>
 <h3>03 &nbsp; Plan the city</h3>
-<p>The 14 complexes remain at the original network median sites. Fair access tries every disjoint placement of four parks and three malls at the other 32 crambin stops. Measure each home’s shortest street walk to a park and to a mall separately. Each home has equal priority.</p>
+<p>The 14 complexes stay at their original sites. Fair access considers all disjoint placements of four parks and three malls on the other 32 stops, together with noncrossing walking links. Measure each home’s shortest street walk to a park and to a mall separately. Each home has equal priority.</p>
 <div class="math">4,960 mall triples × 23,751 park sets<br>117,804,960 feasible plans</div>
-<p>Sort the 28 trips from longest to shortest and minimize them in order. Five plans share the best worst walk of 167.82 m. The second longest walk identifies a unique winner. All 14 homes can reach both services within 170 m. The animation follows these paths.</p>
-<p>Open Plan city to compare the minimum mean and earlier plans, inspect each home’s routes or try a manual change. The local gap compares the share of services with the share of homes within street radii of 115 and 180 m. <a href="research.html#access" target="_blank" rel="noopener">Access proof and comparisons ↗</a></p>
+<p>Sort the 28 trips from longest to shortest and minimize them in order. Among plans tied on those distances, minimize total travel across all 1,035 pairs of stops. With the same homes, parks and malls, the longest service walk falls from 167.82 m to 150.47 m. The mean falls from 99.85 m to 92.29 m. The animation follows the current shortest paths.</p>
+<p>Open Plan city to compare any two stops on the Streets tab, inspect each home’s routes or try moving a service. The local gap compares the share of services with the share of homes within street radii of 115 and 180 m. <a href="research.html#access" target="_blank" rel="noopener">Access proof and comparisons ↗</a></p>
 <h3>04 &nbsp; What competition changes</h3>
-<p>In a separate game, three malls choose distinct sites among the ten original mall candidates. One shopper at each of the 46 sites goes to the nearest mall, splitting ties. In every one of the 120 location sets, a mall can move unilaterally and gain customers. There is no pure equilibrium under these rules. The best collective mean distance is 111.0 m. This game uses a different demand set from the planner.</p>
+<p>In a separate game, three malls choose distinct sites among the ten original mall candidates. One shopper at each of the 46 sites goes to the nearest mall, splitting ties. In every one of the 120 location sets, a mall can move unilaterally and gain customers. There is no pure equilibrium under these rules. The best collective mean distance is 104.4 m. This game uses a different demand set from the planner.</p>
 <h3>Research trail</h3>
 <p>The Go-Pro building project motivates co-design of occupied and open space. <a href="https://theses.hal.science/tel-03640284" target="_blank" rel="noopener">Pacini (2021)</a> and <a href="https://doi.org/10.1039/C8CP04530E" target="_blank" rel="noopener">Dorantes-Gilardi et al. (2018)</a> inform packing. Dolbilin et al. (2021) motivate finite spacing and coverage checks. Nash (1950, 1951), Schelling (1971) and Dixit &amp; Denant-Boemont (2014) motivate comparisons of individual choices and collective outcomes.</p>
 <p><a href="research.html" target="_blank" rel="noopener">Full model, proofs and references ↗</a> &nbsp; · &nbsp; <a href="https://vikumvbandara.github.io/research/protein-geometry-urban-comfort/">Protein atlas ↗</a></p>
 </dialog>
-<script src="stream.js"></script><script src="three.min.js"></script><script src="data.js?v=papers1"></script><script src="solar.js?v=papers1"></script><script src="studies.js?v=papers1"></script><script src="geometry.js?v=papers1"></script><script src="app.js?v=papers1"></script>
+<script src="stream.js"></script><script src="three.min.js"></script><script src="data.js?v=walks1"></script><script src="solar.js?v=walks1"></script><script src="studies.js?v=walks1"></script><script src="geometry.js?v=walks1"></script><script src="app.js?v=walks1"></script>
 </body></html>

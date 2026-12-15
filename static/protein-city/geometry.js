@@ -72,6 +72,16 @@ function foldModel(data){
   start(-1)
   for(let [i,j] of E){
     let a=N[i].xy,b=N[j].xy,wide=1+Math.min(N[i].nw,N[j].nw)/20
+    if(data.streets.added.some(([u,v])=>u===i&&v===j)){
+      // A narrower pedestrian deck with luminous edges marks a shortcut.
+      span(a,b,5.4,0,0)
+      span(a,b,4.9,.10,5)
+      for(let side of [-1,1]){
+        span(a,b,.28,.18,7,side*2.15)
+        span(a,b,.72,.12,6,side*1.63)
+      }
+      continue
+    }
     span(a,b,wide*5.4,0,0)
     span(a,b,wide*4.7,.08,1)
     for(let v of [-1,1]){
@@ -83,11 +93,6 @@ function foldModel(data){
       let mix=s=>a.map((v,k)=>v+(b[k]-v)*s)
       span(mix(t),mix(t+.04),.23,.20,8)
     }
-  }
-  // Dashed standby link, not part of intact-network distances.
-  for(let j=0;j<12;j++){
-    const mix=t=>N[0].xy.map((v,a)=>v+(N[34].xy[a]-v)*t/12)
-    span(mix(j),mix(j+.64),1.3,.15,24)
   }
   for(let i of ids){
    start(i)
@@ -125,6 +130,15 @@ function foldModel(data){
      continue
    }
    if(kind==='Junction'){
+     if(data.streets.after.degree[i]===2){
+       // Keep the molecular stop as a bend, with no freestanding planted island.
+       band(-3.2,3.43,5.3,0,0,.1);disk(.25,5.3,1,0,.1)
+       for(let [a,b] of E)if(i===a||i===b){
+         let [u,v]=N[i===a?b:a].xy,L=Math.hypot(u-x,v-q)
+         span(node.xy,[x+(u-x)*5.3/L,q+(v-q)*5.3/L],2.5,.29,6)
+       }
+       disk(.31,1.4,7);continue
+     }
      // Small landscaped stepping stones stay free of buildings.
      let rad=9+node.r*.32
      band(-3.3,3.6,rad,0,0,.42);disk(.32,rad,1,0,.42)
