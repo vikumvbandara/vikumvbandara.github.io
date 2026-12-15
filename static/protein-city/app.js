@@ -34,7 +34,7 @@ function reset(){
  focus.set(0,view==='City'?23:0,0)
  if(cam.aspect<.8)focus.y-=85
 }
-function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight,false);reset()}
+function resize(){if(cam.view?.enabled)cam.clearViewOffset();cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight,false);reset()}
 resize();yaw=tarYaw;pitch=tarPitch;dist=tarDist;cameraTarget.copy(focus);window.addEventListener('resize',resize)
 const sea=new T.Mesh(new T.PlaneGeometry(5000,5000),new T.ShaderMaterial({
  uniforms:{t:{value:0},sites:{value:positions}},
@@ -77,6 +77,7 @@ for(let i of M.ids){
  if(i)line(protein,ca[i-1],ca[i],3.45,hex[N[i].kind])
 }
 DATA.ss.forEach(([i,j])=>line(protein,ca[i],ca[j],1.8,0xff9277))
+for(let t=0;t<10;t++)line(network,positions[0].clone().lerp(positions[34],t/10),positions[0].clone().lerp(positions[34],(t+.55)/10),1.35,0xe7a1ff)
 for(let [i,j] of E)line(network,positions[i],positions[j],1.35,0x588ca0)
 const dots=positions.map((p,i)=>sphere(network,p,9,hex.Apartments,i))
 const pins=positions.map((p,i)=>{
@@ -114,7 +115,7 @@ function rebuild(){
    let mesh=new T.Mesh(g,[glass,light]);mesh.userData.site=part.id
    batched.add(mesh);if(part.id>=0)objects.push(mesh)
  }
- dots.forEach((dot,i)=>dot.material=paint(hex[M.type(i,z)],true))
+ dots.forEach((dot,i)=>dot.material=paint(i===M.plaza(z).site?0xd99cff:hex[M.type(i,z)],true))
  trips.forEach(t=>city.remove(t.obj));trips=stat.paths.map(({path,len},j)=>{
    let obj=new T.Mesh(geoSphere,paint(j%2?0xffbd60:0xafff91));obj.scale.set(1.12,1.12,1.12);city.add(obj)
    return {path,len,obj}
@@ -130,7 +131,7 @@ function updateStats(){
  $('legend').innerHTML=(view==='Protein'?['helix','sheet','loop']:['Apartments','Park','Mall']).map((s,i)=>'<span><i class="dot" style="--c:#'+hex[s].toString(16)+'"></i>'+(view==='Protein'?['α-helix','β-sheet','Loop'][i]:['14 complexes','4 parks','3 malls'][i])+'</span>').join('')
 }
 function setView(v){
- if(v==='Protein'&&$('goal'))closePanel();else if(!side.hidden&&$('site')&&selected>=0){view=v;inspect(selected)}
+ if(v==='Protein'&&$('goal'))closePanel()
  view=v;for(let key in groups)groups[key].visible=key===v
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))
  reset();updateStats();mark();$('hover').style.display='none'
@@ -140,26 +141,85 @@ function setView(v){
 function options(ids){return ids.map(i=>'<option value="'+i+'">'+label(i)+' · '+M.type(i,z)+'</option>').join('')}
 const side=$('side')
 function showPanel(title,body){
+ document.body.classList.remove('reading');document.body.classList.add('planning')
+ side.className='box';side.scrollTop=0
  side.innerHTML='<div class="bar"><h2>'+title+'</h2><button class="close" id="close" aria-label="Close">×</button></div>'+body
  side.hidden=false;$('close').onclick=closePanel
 }
-function closePanel(){side.hidden=true;selected=-1;mark()}
+function closePanel(){side.hidden=true;side.innerHTML='';document.body.classList.remove('reading','planning');selected=-1;mark()}
+function openReader(head,chooser,tabs,callback){
+ document.body.classList.remove('planning')
+ document.body.classList.add('reading')
+ side.className='box studyPanel'
+ side.innerHTML='<div class="panelHead"><div class="bar"><span class="heading">'+head+'</span><button id="zoomSite">Focus</button><button class="close" id="close" aria-label="Close">×</button></div>'+chooser+'<div class="tabs">'+tabs.map((tab,k)=>'<button data-n="'+k+'">'+tab+'</button>').join('')+'</div></div><div id="reader" class="reader" tabindex="0"></div>'
+ side.hidden=false;$('close').onclick=closePanel
+ const tabButtons=[...side.querySelectorAll('[data-n]')]
+ tabButtons.forEach((b,k)=>b.onclick=()=>{
+  tabButtons.forEach(c=>{c.classList.toggle('on',c===b);c.setAttribute('aria-pressed',String(c===b))})
+  callback(k,$('reader'));$('reader').scrollTop=0
+ })
+ tabButtons[0].click()
+}
+function zoomToStop(i){
+ focus.copy(view==='Protein'?ca[i]:positions[i])
+ if(view==='City')focus.y=stat.floors[i]?stat.floors[i]*1.85:z.m.includes(i)?15:3
+ tarDist=164*Math.max(1,1.1/cam.aspect);tarPitch=.68;setOrbit(false)
+ if(innerWidth<=800){side.hidden=true;document.body.classList.remove('reading','planning')}
+}
+function plazaProof(){
+ let best=M.plaza(z),i=best.site
+ selected=i;mark()
+ openReader('CITY STUDY &nbsp; / &nbsp; 18','<h2>Meeting plaza · '+label(i)+'</h2>',['Street closures','Proof','District shade'],(n,el)=>{
+  let preset=mode!=='custom',t=DATA.plaza[preset?mode:'balanced']
+  const allowed=DATA.plaza.candidates.filter(c=>!z.p.includes(c.site)&&!z.m.includes(c.site))
+  if(n===0){
+   el.innerHTML='<div class="formula">Worst walk to plaza &nbsp; '+best.worst.toFixed(2)+' m</div>'+cityMap(DATA,i,preset)+
+    '<p>The violet line marks the standby path 1–35. It opens only if 1–34 closes. The large violet dot marks the best available meeting plaza.</p>'+
+    (preset?'<p>For the critical closure 30–32, shown in coral, the mint route is a shortest walk from home 19. The standby path remains closed in this scenario.</p>':'<p>For a custom plan, filter the precomputed distance bounds to its available junctions. The proof tab explains the method on the balanced reference plan.</p>')+
+    '<h4>All 25 available meeting points</h4>'+comparison(allowed.map(c=>[label(c.site),fmt(c.normal)+' m',c.worst===null?'Isolated':fmt(c.worst)+' m']),'Ordinary','Worst','Junction')
+  }else if(n===1){
+    el.innerHTML=(preset?'':'<div class="formula">Proof for the balanced reference plan</div>')+theorem(t)+'<a href="research.html#meeting" target="_blank" rel="noopener">City research notes ↗</a>'
+  }else{
+    let trials=M.stops(z).map(j=>M.lab.solve(designAt(j),j,stat.floors[j]*3.65||31))
+    const mean=f=>trials.reduce((a,r)=>a+f(r),0)/trials.length
+    el.innerHTML='<h3>Shade in this layout</h3><p>Each of the 17 buildings is tested at its current height. Only orientation changes in this comparison.</p>'+
+     comparison([['Average peak',mean(r=>r.control.peak).toFixed(4),mean(r=>r.best.peak).toFixed(4)],['72-point check',mean(r=>r.check[0]).toFixed(4),mean(r=>r.check[1]).toFixed(4)],['Summer shade',pct(mean(r=>r.control.shade)),pct(mean(r=>r.best.shade))]],'Start','Selected')+
+     '<h4>Why independent optimization works here</h4><div class="formula">min Σᵢ Jᵢ(θᵢ) = Σᵢ min Jᵢ(θᵢ)</div><p>Each isolated building has 24 feasible rotations. Every sum is bounded below by the sum of individual minima. Selecting a minimizer for each building attains that bound because the 17 choices are independent. Thus 408 evaluations suffice for this separable problem with 24¹⁷ combinations.</p><p>Peak response is dimensionless. The primary calculation measures the full circle. A second check uses 72 equally spaced points offset by 2.5° per building. Shared shadows, wind, materials and street interactions would couple the sites and invalidate this separation.</p>'+
+     comparison(trials.map((r,k)=>[label(M.stops(z)[k]),r.control.peak.toFixed(3),r.best.peak.toFixed(3)]),'Start','Selected')+'<a href="research.html#solar" target="_blank" rel="noopener">Shade model and uncertainty ↗</a>'
+  }
+ })
+ $('zoomSite').onclick=()=>zoomToStop(i)
+}
+$('openCityProof').onclick=plazaProof
 function inspect(i){
+ if(i===M.plaza(z).site){plazaProof();return}
  const design=designAt(i),caseNo=indexAt(i)+1
  const list=[...M.stops(z)].sort((a,b)=>indexAt(a)-indexAt(b))
- let optionList='<optgroup label="Atlas buildings">'+list.map(j=>'<option value="'+j+'">'+String(indexAt(j)+1).padStart(2,'0')+' · '+designAt(j).protein+'</option>').join('')+'</optgroup><optgroup label="Parks and junctions">'+options(M.ids.filter(j=>!designAt(j)))+'</optgroup>'
- let details=design?'<div class="kicker">Atlas '+String(caseNo).padStart(2,'0')+' / 17 &nbsp; · &nbsp; '+design.ref+'</div><h3>'+design.title+'</h3><p>'+design.idea+'</p><div class="sources"><a target="_blank" rel="noopener" href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-'+caseNo+'">Atlas design ↗</a><a target="_blank" rel="noopener" href="https://www.rcsb.org/3d-view/'+design.ref+'">'+([10,11,12,13].includes(caseNo)?'Molecular proxy':'Structure')+' ↗</a></div><hr>':''
-
- selected=i;mark();let a=N[i],t=M.type(i,z),home=t==='Apartments'
+ const chooser='<select id="site" aria-label="Choose a building or stop"><optgroup label="Atlas buildings">'+list.map(j=>'<option value="'+j+'">'+String(indexAt(j)+1).padStart(2,'0')+' · '+esc(designAt(j).protein)+'</option>').join('')+'</optgroup><optgroup label="Parks and junctions">'+options(M.ids.filter(j=>!designAt(j)))+'</optgroup></select>'
+ selected=i;mark()
+ const a=N[i],t=M.type(i,z),home=t==='Apartments'
  const row=(k,v)=>'<div class="bar"><small>'+k+'</small><strong>'+v+'</strong></div>'
- showPanel(design?'Explore buildings':label(i),'<select id="site" aria-label="Choose a building or stop">'+optionList+'</select>'+details+
- row('Street stop',label(i)+' · '+t)+
- row('Contact degree',a.k)+row('Neighborhood Watch',a.nw.toFixed(2))+row('Street links',E.filter(e=>e.includes(i)).length)+
+ const info=row('Street stop',label(i)+' · '+t)+row('Contact degree',a.k)+row('Neighborhood Watch',a.nw.toFixed(2))+row('Street links',E.filter(e=>e.includes(i)).length)+
  (home?row('Height budget',stat.floors[i]+' levels')+row('Nearest park',fmt(Math.min(...z.p.map(j=>M.D[i][j])))+' m')+row('Nearest mall',fmt(Math.min(...z.m.map(j=>M.D[i][j])))+' m'):'')+
- '<hr><div class="row"><button class="primary" id="zoomSite">Focus site</button><button id="backbone">'+(view==='Protein'?'View city':'View backbone')+'</button></div>')
+ '<p>Street locations refer to crambin residues. Building geometry comes from a separate atlas assignment.</p>'
+ if(design){
+   const links='<div class="sources"><a target="_blank" rel="noopener" href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-'+caseNo+'">Atlas case '+caseNo+' ↗</a><a target="_blank" rel="noopener" href="https://www.rcsb.org/3d-view/'+design.ref+'">'+([10,11,12,13].includes(caseNo)?'Molecular proxy':'Structure')+' · '+design.ref+' ↗</a></div>'
+   openReader('CASE '+String(caseNo).padStart(2,'0')+' / 17 &nbsp; · &nbsp; '+design.ref,chooser,['Proof','Sun & shade','Site'],(n,el)=>{
+    if(n===0){
+     el.innerHTML='<div class="kicker">'+esc(design.title)+'</div>'+theorem(design.study)+links+'<p><a href="proofs.html#case-'+caseNo+'" target="_blank" rel="noopener">Printable proofs and assumptions ↗</a></p>'
+     el.querySelector('.results').insertAdjacentHTML('afterend',diagrams(M.lab,design))
+    }else if(n===1)showSolar(el,M.lab,M.lab.solve(design,i,home?stat.floors[i]*3.65:31))
+    else{
+     el.innerHTML='<h2>'+esc(design.title)+'</h2><p>'+esc(design.study.mapping)+'</p>'+info+links+'<hr><button id="backbone">'+(view==='Protein'?'View city':'View backbone')+'</button>'
+     $('backbone').onclick=()=>{let v=view==='Protein'?'City':'Protein';closePanel();setView(v);selected=i;mark()}
+    }
+   })
+ }else{
+   showPanel(label(i),chooser+info+'<div class="row"><button class="primary" id="zoomSite">Focus site</button><button id="meetingLink">Plaza proof</button></div>')
+   $('meetingLink').onclick=plazaProof
+ }
  $('site').value=i;$('site').onchange=e=>inspect(+e.target.value)
- $('zoomSite').onclick=()=>{focus.copy(view==='Protein'?ca[i]:positions[i]);if(view==='City')focus.y=home?stat.floors[i]*1.85:t==='Mall'?15:3;tarDist=156*Math.max(1,1.06/cam.aspect);tarPitch=.61;setOrbit(false);if(innerWidth<801)side.hidden=true}
- $('backbone').onclick=()=>{setView(view==='Protein'?'City':'Protein');if(innerWidth<801)side.hidden=true}
+ $('zoomSite').onclick=()=>zoomToStop(i)
 }
 const optimum=M.evaluate(DATA.opt.balanced).score
 function planner(){
@@ -221,7 +281,7 @@ cv.onpointermove=e=>{
   hoverTime=performance.now()
   let i=hit(e.x,e.y),h=$('hover')
   cv.style.cursor=i===undefined?'grab':'pointer';h.style.display=i===undefined?'none':'block'
-  if(i!==undefined){h.textContent=(designAt(i)?.protein||label(i))+' · '+M.type(i,z);h.style.left=Math.max(0,Math.min(innerWidth-h.offsetWidth-8,e.x+13))+'px';h.style.top=Math.max(4,e.y-38)+'px'}
+  if(i!==undefined){h.textContent=(i===M.plaza(z).site?'Meeting plaza':designAt(i)?.protein||label(i))+' · '+M.type(i,z);h.style.left=Math.max(0,Math.min(innerWidth-h.offsetWidth-8,e.x+13))+'px';h.style.top=Math.max(4,e.y-38)+'px'}
   return
  }
  pointers.set(e.pointerId,e)
@@ -235,13 +295,16 @@ cv.onpointercancel=e=>pointers.delete(e.pointerId)
 cv.onpointerup=e=>{pointers.delete(e.pointerId);if(drag<5){let i=hit(e.x,e.y);if(i===undefined)closePanel();else inspect(i)}}
 cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(Math.min(.4,Math.max(-.4,e.deltaY*.001))))}
 cv.oncontextmenu=e=>e.preventDefault()
-window.onkeydown=e=>{if($('guide').open||e.target.tagName==='SELECT')return
+window.onkeydown=e=>{if($('guide').open||(['INPUT','SELECT'].includes(e.target.tagName)&&e.key!=='Escape'))return
  const moves={ArrowLeft:[36,0],ArrowRight:[-36,0],ArrowUp:[0,36],ArrowDown:[0,-36]}
  if(moves[e.key])pan(...moves[e.key]);if(e.key==='Escape')closePanel()
  if(e.key==='+'||e.key==='=')zoom(.8);if(e.key==='-')zoom(1.25)
 }
 rebuild();setView('City');$('boot').hidden=true
-let then=performance.now()
+let shift=0,then=performance.now()
+const startCase=location.hash.match(/^#case-(\d+)$/)
+if(startCase&&+startCase[1]>0&&+startCase[1]<=17)inspect(M.stops(z)[order.indexOf(+startCase[1]-1)])
+else if(location.hash==='#plaza')plazaProof()
 function frame(now){
  let dt=Math.min(.08,(now-then)*.001);then=now
  if(motion)clock+=dt
@@ -256,6 +319,8 @@ function frame(now){
    let a=path[k],b=path[k+1],u=positions[a],v=positions[b]
    obj.position.lerpVectors(u,v,l/M.D[a][b]);obj.position.x+=(v.z-u.z)/M.D[a][b];obj.position.z-=(v.x-u.x)/M.D[a][b]
  })
+ const offset=document.body.classList.contains('reading')&&innerWidth>800 ? side.offsetWidth*.5+12:0
+ if(shift!==offset||(offset&&!cam.view?.enabled)){shift=offset;if(shift)cam.setViewOffset(innerWidth,innerHeight,-shift,0,innerWidth,innerHeight);else cam.clearViewOffset()}
  renderer.render(scene,cam);requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

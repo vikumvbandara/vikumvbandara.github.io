@@ -1,6 +1,8 @@
 // Geometry kernel shared by the WebGL viewer and the UE5 mesh exporter. Metres, Y up.
 function foldModel(data){
  const {nodes:N,edges:E}=data,n=N.length,ids=N.map((_,i)=>i),tau=Math.PI*2,{sin,cos}=Math
+ const lab=(typeof module!=='undefined'?require('./solar.js'):solarLab)()
+ const plaza=z=>data.plaza.candidates.find(r=>r.worst!==null&&!z.m.includes(r.site)&&!z.p.includes(r.site))
  const type=(i,z)=>z.p.includes(i)?'Park':z.m.includes(i)?'Mall':data.homes.includes(i)?'Apartments':'Junction'
  const D=ids.map(i=>ids.map(j=>i===j?0:Infinity)),next=D.map(a=>a.map((_,j)=>j))
  for(const [i,j] of E)D[i][j]=D[j][i]=Math.hypot(...N[i].xy.map((v,h)=>v-N[j].xy[h]))
@@ -21,13 +23,13 @@ function foldModel(data){
    return {avg,worst,gap,paths,floors,score:avg+.3*worst+180*gap}
  }
  // Hex material palette. A star marks a self-lit surface.
- const palette=['132c40','33536a','7eb3bd','d1eceb','0b3549','1d6376','338798','*73f9f5','*effff3','*ffd58a','*ffa453','9c552f','66382d','245446','36845c','83c86b','*aaff99','16695c','277e89','*48c6cf','*f99153','b8d7d4','*bde4ed','*fff1c8']
+ const palette=['132c40','33536a','7eb3bd','d1eceb','0b3549','1d6376','338798','*73f9f5','*effff3','*ffd58a','*ffa453','9c552f','66382d','245446','36845c','83c86b','*aaff99','16695c','277e89','*48c6cf','*f99153','b8d7d4','*bde4ed','*fff1c8','*db9cff','725097','*c5fbde','*ffcb79']
  // A permutation always contains exactly one instance of each atlas entry.
  const stops=z=>[...data.homes,...z.m]
  const canonical=[3,5,8,1,12,10,0,2,7,14,11,4,9,15,13,6,16]
  function build(z,stat,order=canonical){
   if(order.length!==17||new Set(order).size!==17||order.some(j=>!data.atlas[j]))throw Error('Invalid building assignment')
-  const occupied=stops(z)
+  const occupied=stops(z),meet=plaza(z).site
 
   const parts=[]
   let raw
@@ -61,6 +63,11 @@ function foldModel(data){
       span(mix(t),mix(t+.04),.23,.20,8)
     }
   }
+  // Dashed standby link, not part of intact-network distances.
+  for(let j=0;j<12;j++){
+    const mix=t=>N[0].xy.map((v,a)=>v+(N[34].xy[a]-v)*t/12)
+    span(mix(j),mix(j+.64),1.3,.15,24)
+  }
   for(let i of ids){
    start(i)
    let node=N[i],[x,q]=node.xy,R=node.r,kind=type(i,z),F=stat.floors[i],hel=node.kind==='helix',sheet=node.kind==='sheet'
@@ -84,6 +91,18 @@ function foldModel(data){
    }
    const park=kind==='Park',mall=kind==='Mall',accent=park?16:mall?9:7
    // Residue platform and promenade follow the atom support contour.
+   if(i===meet){
+     // A stepped open forum fitted to the packing contour of the selected stop.
+     band(-3.2,3.46,22,25,0,.2); disk(.28,22,1,0,.2)
+     for(let j=0;j<4;j++){
+       let r=20-j*2.35,y=.45+j*.46
+       band(.28,y-.28,r,25,0,.22)
+       disk(y,r,j===3?2:1,0,.22);ann(y+.035,r,.45,24,0,.22)
+     }
+     ann(1.89,7,.5,24);disk(1.9,2.25,24)
+     for(let j=0;j<8;j++)tree(point(j*3,.43,20.45,phase,.14),1.9)
+     continue
+   }
    if(kind==='Junction'){
      // Small landscaped stepping stones stay free of buildings.
      let rad=9+node.r*.32
@@ -111,7 +130,7 @@ function foldModel(data){
      for(let j=0;j<5;j++)ann(.55+j*.016,1.4+j*1.58,.13,19,.12*j)
      continue
    }
-   // Preserve each original atlas bar, passage and terrace, including its offset and turn.
+   // Realize the proved local design, keeping its own relative lengths and turns.
    let extent=0,peak=0
    for(let [cx,cz,w,d,h,a,z0] of design.parts){
      peak=Math.max(peak,z0+h)
@@ -119,7 +138,7 @@ function foldModel(data){
        extent=Math.max(extent,Math.hypot(cx+u*cos(a)-v*sin(a),cz+u*sin(a)+v*cos(a)))
    }
    const scale=21/extent,high=mall?31:F*3.65
-   const facing=-2.86+.17*cos(i)
+   const facing=lab.solve(design,i,high).best.angle
    const lit=mall?9:7
    const outlineColor=mall?10:3
    for(let [index,part] of design.parts.entries()){
@@ -135,16 +154,16 @@ function foldModel(data){
        let b=face(y,pad),t=face(y+thick,pad)
        strip(b,t,c);lid(t,[dx,y+thick,dz],c);lid(b,[dx,y,dz],c)
      }
-     let detail=h<.5||([7,8,11,12,13].includes(caseId)&&index>0&&(caseId!==8||index%2===1))
+     let detail=tone===4||h<.12
      if(detail){
        let col=caseId===12?3:caseId===11?22:caseId===13||caseId===7?19:lit
-       slab(bottom+.003*index,H,0,col);continue
+       slab(bottom,H,0,col);continue
      }
      let count=Math.max(1,Math.round(H/3.65)),step=H/count
      for(let f=0;f<count;f++){
        let y=bottom+step*f
        strip(face(y),face(y+step),mall?12:[4,5,4,6,5][(f+index)%5])
-       slab(y+step*.83,step*.165,.21,outlineColor)
+       slab(y+step*.83,step*.165,.055,outlineColor)
        strip(face(y+step*.73,.04),face(y+step*.82,.04),mall?9:f%3?19:7)
        const A=face(y+step*.16,.045),B=face(y+step*.73,.045)
        for(let k=0;k<4;k++){
@@ -162,14 +181,14 @@ function foldModel(data){
        let line=r=>[r[j],r[j].map((v,k)=>v+(r[c][k]-v)*u)]
        strip(line(a),line(b),j%2?lit:3)
      }
-     slab(bottom+H-.08,.14,.24,lit)
-     slab(bottom+H+.062,.08,0,mall?11:(index+caseId)%3?2:21)
-     if(width>2&&depth>2)slab(bottom+H+.15,.06,-.46,mall?12:5)
+     slab(bottom+H-.08,.1,.075,lit)
+     slab(bottom+H+.022,.036,0,mall?11:(index+caseId)%3?2:21)
+     if(width>2&&depth>2)slab(bottom+H+.06,.03,-.46,mall?12:5)
    }
    for(let j=0;j<14;j++)tree(point(j*5,.4,22.6,phase,.04),.8+rand()*1.2)
   }
   return parts
  }
- return {build,evaluate,D,type,ids,palette,stops,canonical}
+ return {lab,plaza,build,evaluate,D,type,ids,palette,stops,canonical}
 }
 if(typeof module!=='undefined')module.exports=foldModel
