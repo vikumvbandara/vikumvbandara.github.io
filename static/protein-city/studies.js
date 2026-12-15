@@ -5,11 +5,45 @@ const percent=x=>(100*x).toFixed(1)+'%'
 function comparison(values,a='Control',b='Design',label='Measure'){
  return '<table class="results"><thead><tr><th>'+label+'</th><th>'+a+'</th><th>'+b+'</th></tr></thead><tbody>'+values.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 }
+function external(url,text,cls='',title=''){
+ return '<a class="'+esc(cls)+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"'+(title?' title="'+esc(title)+'"':'')+'>'+esc(text)+'</a>'
+}
+function paperShort(p){return external(p.url,p.authors+' ('+p.year+')','paperLink',p.title)}
+function pdbLink(s){return external('https://www.rcsb.org/structure/'+s.pdb,'RCSB PDB · '+s.pdb+' ↗','pdbLink','Open the Protein Data Bank entry')}
+function researchCard(s){
+ const titles={concept:s.proxy?'Material study':'Biological concept',structure:s.proxy?'Molecular proxy':'Structure paper',method:'Mathematical method',related:'Related research'}
+ const cite=k=>{
+   const p=s[k]
+   if(!p)return ''
+   return '<div class="publication"><span>'+titles[k]+'</span><b>'+esc(p.authors)+' ('+p.year+')</b>'+
+   external(p.url,p.title,'paperTitle')+'<small>'+esc(p.journal)+'</small>'+
+   external(p.url,p.url.startsWith('https://doi.org/')?'doi.org/'+p.url.slice(16):'Open article ↗','paperDOI')+'</div>'
+ }
+ return '<div class="papers">'+['concept','method','structure','related'].map(cite).join('')+'</div>'
+}
+function showSources(b,caseNo){
+ const s=b.study.sources
+ return '<div class="kicker">'+(s.proxy?'Molecular proxy':'Protein Data Bank')+'</div><h3>'+esc(b.protein)+'</h3>'+
+ '<div class="sourceButtons">'+pdbLink(s)+external('https://www.rcsb.org/3d-view/'+s.pdb,'3D structure ↗')+'</div>'+
+ '<p>'+esc(s.record)+'</p><p class="origin">The papers support the design concept and mathematical approach. Protein City derives the numerical bounds for this building.</p>'+
+ researchCard(s)+'<h4>Study materials</h4><div class="sourceButtons">'+external('proofs.html#case-'+caseNo,'Printable proof ↗')+external('research.html#sources','All 17 records ↗')+'</div>'+
+ '<p><a href="sources.bib" download>Download references · BibTeX</a></p>'
+}
 function theorem(t){
+ const s=t.sources
+ const concept=s?' <span class="inlineRef">'+paperShort(s.concept)+(s.structure?' · '+(s.proxy?'Proxy':'Structure')+' '+paperShort(s.structure):'')+'</span>':''
+ const method=s?'<p class="methodRef">'+paperShort(s.method)+' · '+esc(s.how)+'</p>':''
+ const notes=s?t.refs.filter(v=>/Go-Pro|Pacini|Vandenbruwaene|Cleverly|Protein Geometry/.test(v)):t.refs
+ const citeNote=v=>{
+   let url=/Pacini/.test(v)?'https://theses.hal.science/tel-03640284':/Dixit/.test(v)?'https://doi.org/10.1016/j.trc.2014.09.002':
+   /Vandenbruwaene/.test(v)?'https://doi.org/10.1029/2010JF001788':/Cleverly/.test(v)?'https://doi.org/10.1093/acprof:osobl/9780199898206.003.0006':
+   /Protein Geometry/.test(v)?'https://vikumvbandara.github.io/research/urban-design-atlas/#case-'+v.match(/case (\d+)/i)?.[1]:null
+   return url?external(url,v):esc(v)
+ }
  return '<h3>'+esc(t.title)+'</h3><p>'+esc(t.question)+'</p><div class="formula">'+esc(t.formula)+'</div><p class="claim">'+esc(t.claim)+'</p>'+comparison(t.metrics)+
- '<h4>From structure to design</h4><p>'+esc(t.mapping)+'</p><h4>Assumptions and variables</h4><p>'+esc(t.model)+'</p>'+
- '<h4>Proof</h4><ol class="proof">'+t.proof.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><h4>What remains to test</h4><p>'+esc(t.limits)+'</p>'+
- '<h4>Evidence and inspiration</h4><ul class="citations">'+t.refs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+ '<h4>From structure to design</h4><p>'+esc(t.mapping)+concept+'</p><h4>Assumptions and variables</h4><p>'+esc(t.model)+'</p>'+
+ '<h4>Proof</h4>'+method+'<ol class="proof">'+t.proof.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><h4>What remains to test</h4><p>'+esc(t.limits)+'</p>'+
+ '<h4>Project context</h4><ul class="citations">'+notes.map(x=>'<li>'+citeNote(x)+'</li>').join('')+'</ul>'
 }
 function outline(b){
  return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[b.x+u*b.u*b.c-v*b.v*b.s,b.y+u*b.u*b.s+v*b.v*b.c])
@@ -82,7 +116,7 @@ function showSolar(el,lab,result){
  '<h4>Model and proof</h4><div class="formula">Fₕ = (1 − sₕ) max(0, uₕ)\nTₕ = ρ Tₕ₋₁ + (1 − ρ) Fₕ\nρ = exp(−1/2),   T₇ = 0\nJ(θ) = maxₕ Tₕ</div>'+
  '<ol class="proof"><li>Measure the shaded length of a circular promenade of radius 21.1 m at eye height 1.5 m. Blue arcs are shaded. The 36 dots are markers.</li><li>Clip each box above eye level. Its shadow is a rectangle swept along a line segment. Intersect the supporting lines of this convex polygon with the circle. Between successive cuts membership is constant. A midpoint ray test therefore decides the entire arc. Merge overlapping arcs and divide their total angle by 2π to obtain sₕ.</li><li>Let uₕ be the vertical component of the unit solar vector. Integrate 2 T′ = Fₕ − T over one hour at constant input to obtain the recurrence. Since 0 ≤ Fₕ ≤ 1 and 0 &lt; ρ &lt; 1, each new value lies in [0,1] by induction.</li>'+
  '<li>Evaluate the nine hourly inputs for each 15° increment from 0° to 345°. The least of those 24 peaks cannot exceed the control because 0° is a candidate. Break numerical ties within 10⁻¹² by mean shade. This proves finite optimality only.</li></ol>'+
- '<p>The response is a dimensionless index of direct solar exposure with a hypothetical two-hour lag. It excludes other buildings, trees, trim, diffuse light, wind and materials. It does not predict air temperature or comfort.</p><a href="research.html#solar" target="_blank" rel="noopener">Solar equations and validation ↗</a>'
+ '<p>The response is a dimensionless index of direct solar exposure with a hypothetical two-hour lag. It excludes other buildings, trees, trim, diffuse light, wind and materials. It does not predict air temperature or comfort.</p><a href="research.html#solar" target="_blank" rel="noopener">Solar equations and validation ↗</a><p>Solar direction follows the '+external('https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF','NOAA solar equations')+'. The exposure index and rotation search are local design calculations.</p>'
  const slider=el.querySelector('#solarTime')
  function draw(){
    let v=+slider.value
@@ -104,4 +138,4 @@ function cityMap(data,meet,witness){
  }
  return src+'</svg>'
 }
-if(typeof module!=='undefined')module.exports={theorem,diagrams,cityMap,esc,hull2,outline,comparison}
+if(typeof module!=='undefined')module.exports={theorem,researchCard,external,paperShort,pdbLink,diagrams,cityMap,esc,hull2,outline,comparison}

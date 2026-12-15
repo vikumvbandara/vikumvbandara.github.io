@@ -142,6 +142,25 @@ svg.tripMap{height:clamp(168px,29dvh,305px);display:block;background:#0a2232;bor
  .routeLine{font-size:13px;line-height:1.22;padding:5px 0}
 }
 @media(max-height:570px){#side.studyPanel{height:auto}}
+#side .panelHead .pdbLink{color:#9af4e0;letter-spacing:0;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#side .reader .paperLink{font-size:inherit;font-weight:600;text-underline-offset:3px;line-height:1.55}
+#side .reader .methodRef,#side .reader .origin{font-size:13px;border-left:2px solid #73cdbb;padding:7px 12px;background:#0e2937}
+#side .reader .sourceButtons{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+#side .reader .sourceButtons a{border:var(--edge);border-radius:8px;padding:7px 10px;text-decoration:none;background:#0c2a3b}
+#side .reader .sourceButtons a:hover{background:#234c5e}
+#side .reader .publication{display:grid;gap:4px;padding:15px 0;border-bottom:var(--edge);overflow-wrap:anywhere}
+.publication span{font:600 11px ui-monospace,monospace;color:#99bdd0;letter-spacing:1.3px;text-transform:uppercase}
+.publication b{font-size:15px;margin-top:3px}
+#side .reader .publication a.paperTitle{font-size:14px;line-height:1.48;text-underline-offset:3px}
+#side .reader .publication a.paperDOI{font-size:12px;color:#aac8d8;text-decoration:none}
+#side .reader .publication a.paperDOI:hover{text-decoration:underline}
+#side .reader .citeButtons{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 11px}
+#side .reader .citeButtons a{font-size:12px;border:var(--edge);border-radius:6px;padding:5px 9px;text-decoration:none;color:#bce6f4}
+#side .reader .citeButtons a:hover{background:#163447}
+#side .panelHead .heading{letter-spacing:1px}
+#side .panelHead .heading:has(.pdbLink){letter-spacing:0;font-size:12px}
+#side .tabs button:nth-child(2){flex:1.32}
+@media(max-width:390px){#side .panelHead .heading:has(.pdbLink){font-size:10px}#side .tabs button:not(.close){padding:7px 1px;font-size:12px}#side .reader .sourceButtons a{padding:6px 7px}}
 </style>
 </head>
 <body>
@@ -169,8 +188,8 @@ svg.tripMap{height:clamp(168px,29dvh,305px);display:block;background:#0a2232;bor
 <dialog id="guide">
 <div class="bar"><span class="kicker">Field notes &nbsp; / &nbsp; 01</span><button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
 <h2>17 local proofs and one city network</h2>
-<p><a href="proofs.html" target="_blank" rel="noopener">All 17 proofs and two city studies ↗</a> &nbsp; · &nbsp; <a href="research.html#solar" target="_blank" rel="noopener">Solar model ↗</a></p>
-<p>Click a building to read its mathematical argument. Use Sun &amp; shade to change the hour and compare its starting and selected orientations. The plaza study tests access during a street closure. Each stop is a residue in <a href="https://www.rcsb.org/structure/1CRN" target="_blank" rel="noopener">crambin, PDB 1CRN</a>. Every street follows a measured atomic contact. Select a building for its original atlas design and molecular reference. The Protein view traces its street stop on crambin. The city is a design experiment by Vikum Bandara.</p>
+<p><a href="proofs.html" target="_blank" rel="noopener">All 17 proofs and two city studies ↗</a> &nbsp; · &nbsp; <a href="research.html#sources" target="_blank" rel="noopener">Papers and PDB records ↗</a> &nbsp; · &nbsp; <a href="research.html#solar" target="_blank" rel="noopener">Solar model ↗</a></p>
+<p>Click a building to read its mathematical argument. Open Sources for the research papers or select the RCSB PDB link in the heading to inspect the molecular record. Use Sun &amp; shade to change the hour and compare its starting and selected orientations. The plaza study tests access during a street closure. Each stop is a residue in <a href="https://www.rcsb.org/structure/1CRN" target="_blank" rel="noopener">crambin, PDB 1CRN</a>. Every street follows a measured atomic contact. Select a building for its original atlas design and molecular reference. The Protein view traces its street stop on crambin. The city is a design experiment by Vikum Bandara.</p>
 <h3>01 &nbsp; From contacts to streets</h3>
 <p>Following Pacini (2021, §§3.1.2 and 3.3.1), count atom pairs within 5 Å between distinct residues. This gives 207 weighted contacts. Neighborhood Watch is the mean contact weight at each residue.</p>
 <div class="math">NWᵢ = Σⱼ wᵢⱼ / kᵢ &nbsp; · &nbsp; mean 12.87</div>
@@ -190,5 +209,5 @@ svg.tripMap{height:clamp(168px,29dvh,305px);display:block;background:#0a2232;bor
 <p>The Go-Pro building project motivates co-design of occupied and open space. <a href="https://theses.hal.science/tel-03640284" target="_blank" rel="noopener">Pacini (2021)</a> and <a href="https://doi.org/10.1039/C8CP04530E" target="_blank" rel="noopener">Dorantes-Gilardi et al. (2018)</a> inform packing. Dolbilin et al. (2021) motivate finite spacing and coverage checks. Nash (1950, 1951), Schelling (1971) and Dixit &amp; Denant-Boemont (2014) motivate comparisons of individual choices and collective outcomes.</p>
 <p><a href="research.html" target="_blank" rel="noopener">Full model, proofs and references ↗</a> &nbsp; · &nbsp; <a href="https://vikumvbandara.github.io/research/protein-geometry-urban-comfort/">Protein atlas ↗</a></p>
 </dialog>
-<script src="stream.js"></script><script src="three.min.js"></script><script src="data.js?v=fair2"></script><script src="solar.js?v=fair2"></script><script src="studies.js?v=fair2"></script><script src="geometry.js?v=fair2"></script><script src="app.js?v=fair2"></script>
+<script src="stream.js"></script><script src="three.min.js"></script><script src="data.js?v=papers1"></script><script src="solar.js?v=papers1"></script><script src="studies.js?v=papers1"></script><script src="geometry.js?v=papers1"></script><script src="app.js?v=papers1"></script>
 </body></html>

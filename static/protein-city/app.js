@@ -182,7 +182,7 @@ function plazaProof(){
     (preset?'<p>For the critical closure 30–32, shown in coral, the mint route is a shortest walk from home 19. The standby path remains closed in this scenario.</p>':'<p>For a custom plan, filter the precomputed distance bounds to its available junctions. The proof tab explains the method on the Fair access reference plan.</p>')+
     '<h4>All 25 available meeting points</h4>'+comparison(allowed.map(c=>[label(c.site),fmt(c.normal)+' m',c.worst===null?'Isolated':fmt(c.worst)+' m']),'Ordinary','Worst','Junction')
   }else if(n===1){
-    el.innerHTML=(preset?'':'<div class="formula">Proof for the Fair access reference plan</div>')+theorem(t)+'<a href="research.html#meeting" target="_blank" rel="noopener">City research notes ↗</a>'
+    el.innerHTML=(preset?'':'<div class="formula">Proof for the Fair access reference plan</div>')+theorem(t)+'<a href="research.html#meeting" target="_blank" rel="noopener">City research notes ↗</a><p>Shortest paths · <a href="https://doi.org/10.1007/BF01386390" target="_blank" rel="noopener">Dijkstra (1959)</a></p>'
   }else{
     let trials=M.stops(z).map(j=>M.lab.solve(designAt(j),j,stat.floors[j]*3.65||31))
     const mean=f=>trials.reduce((a,r)=>a+f(r),0)/trials.length
@@ -207,14 +207,16 @@ function inspect(i){
  (home?row('Height budget',stat.floors[i]+' levels')+row('Nearest park',fmt(Math.min(...z.p.map(j=>M.D[i][j])))+' m')+row('Nearest mall',fmt(Math.min(...z.m.map(j=>M.D[i][j])))+' m'):'')+
  '<p>Street locations refer to crambin residues. Building geometry comes from a separate atlas assignment.</p>'
  if(design){
+   const src=design.study.sources
    const links='<div class="sources"><a target="_blank" rel="noopener" href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-'+caseNo+'">Atlas case '+caseNo+' ↗</a><a target="_blank" rel="noopener" href="https://www.rcsb.org/3d-view/'+design.ref+'">'+([10,11,12,13].includes(caseNo)?'Molecular proxy':'Structure')+' · '+design.ref+' ↗</a></div>'
-   openReader(swatch(i)+'CASE '+String(caseNo).padStart(2,'0')+' / 17 &nbsp; · &nbsp; '+design.ref,chooser,['Proof','Sun & shade','Site'],(n,el)=>{
+   openReader(swatch(i)+'CASE '+String(caseNo).padStart(2,'0')+' / 17 &nbsp; · &nbsp; '+pdbLink(src),chooser,['Proof','Sun & shade','Site','Sources'],(n,el)=>{
     if(n===0){
-     el.innerHTML='<div class="kicker">'+esc(design.title)+'</div>'+theorem(design.study)+links+'<p><a href="proofs.html#case-'+caseNo+'" target="_blank" rel="noopener">Printable proofs and assumptions ↗</a></p>'
+     el.innerHTML='<div class="kicker">'+esc(design.title)+'</div><div class="citeButtons">'+external(src.concept.url,'Concept article ↗','',src.concept.title)+external(src.method.url,'Math article ↗','',src.method.title)+'</div>'+theorem(design.study)+links+'<p><a href="proofs.html#case-'+caseNo+'" target="_blank" rel="noopener">Printable proofs and assumptions ↗</a></p>'
      el.querySelector('.results').insertAdjacentHTML('afterend',diagrams(M.lab,design))
     }else if(n===1)showSolar(el,M.lab,M.lab.solve(design,i,home?stat.floors[i]*3.65:31))
+    else if(n===3)el.innerHTML=showSources(design,caseNo)
     else{
-     el.innerHTML='<h2>'+esc(design.title)+'</h2><p>'+esc(design.study.mapping)+'</p>'+info+links+'<hr>'+(home?'<button id="homeRoute">Park and mall routes</button> ':'')+'<button id="backbone">'+(view==='Protein'?'View city':'View backbone')+'</button>'
+     el.innerHTML='<h2>'+esc(design.title)+'</h2><p>'+esc(design.study.mapping)+' '+paperShort(src.concept)+'</p>'+info+links+'<hr>'+(home?'<button id="homeRoute">Park and mall routes</button> ':'')+'<button id="backbone">'+(view==='Protein'?'View city':'View backbone')+'</button>'
      if(home)$('homeRoute').onclick=()=>planner(1,i)
      $('backbone').onclick=()=>{let v=view==='Protein'?'City':'Protein';closePanel();setView(v);selected=i;mark()}
     }
@@ -301,7 +303,7 @@ function planner(tab=0,home=null){
    '<li>For these five, the second longest mall walk is just 133.53 m. The worst park walk decides the tie. Only 10, 17, 34 and 41 reduce it to 153.66 m. These parks also attain the largest minimum spacing among the five finalists.</li></ol>'+
    comparison(DATA.access.finalists.map(v=>[v.parks.map(i=>i+1).join(' · '),fmt(v.parkRadius)+' m',fmt(v.spacing)+' m']),'Longest','Spacing','Park stops')+
    '<h4>Why the earlier parks were close</h4><p>Stops 34 and 38 are 56.73 m apart in the plane, but 112.88 m apart by street. The previous score pooled parks and malls and imposed no minimum spacing. Only one complex used park 38 as its nearest park. Fair access removes the old site restrictions and compares both trips from every home.</p>'+
-   '<p>The proof applies to Fair access on the fixed street graph. A custom placement or different objective can produce a longer walk.</p><a href="research.html#access" target="_blank" rel="noopener">Full proof and verification ↗</a>'
+   '<p>The proof applies to Fair access on the fixed street graph. A custom placement or different objective can produce a longer walk.</p><a href="research.html#access" target="_blank" rel="noopener">Full proof and verification ↗</a><p>Location method · <a target="_blank" rel="noopener" href="https://doi.org/10.1016/S0377-2217(96)00154-3">Ogryczak (1997)</a></p>'
   }
  })
  $('zoomSite').hidden=true

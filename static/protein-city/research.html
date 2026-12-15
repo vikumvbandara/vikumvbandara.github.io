@@ -1,10 +1,22 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protein City · Mathematical model</title>
 <style>
 body{background:#081725;color:#d8e4ed;font:17px/1.66 system-ui,sans-serif;margin:0 auto;padding:40px 6vw 80px;max-width:815px}h1,h2,h3{line-height:1.2;color:#f4faff;letter-spacing:-.03em}h1{font-size:clamp(34px,5vw,56px);margin:24px 0}h2{margin-top:46px}header,footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}header,small{font:14px/1.6 monospace;letter-spacing:.04em;color:#96b4ca}a,strong{color:#88ebd6}table{font-size:.92em;width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px 6px;border-bottom:1px solid #284353;text-align:right}td:first-child,th:first-child{text-align:left}th{color:#91ccdb}aside,blockquote{margin:18px 0;padding:18px 20px;background:#102d40;border-radius:10px;color:#baf5ed}aside{font:16px/1.9 ui-monospace,monospace;overflow-wrap:anywhere}li{margin-bottom:12px}footer{margin-top:35px;border-top:1px solid #365369;padding-top:20px}section{overflow:auto} @media print{body,small,header,aside,blockquote,h1,h2,h3,strong,a,th{color:black;background:white}body{font-size:11pt}h2,h3{break-after:avoid}table,aside{break-inside:avoid}}
-body{overflow-wrap:anywhere}svg{display:block}figure{break-inside:avoid}h2{scroll-margin-top:15px} @media(max-width:550px){body{font-size:16px}aside{font-size:14px}td,th{padding:9px 4px}} </style>
+body{overflow-wrap:anywhere}svg{display:block}figure{break-inside:avoid}h2{scroll-margin-top:15px} @media(max-width:550px){body{font-size:16px}aside{font-size:14px}td,th{padding:9px 4px}} 
+#sources{scroll-margin-top:18px;font-size:1.56em;margin-bottom:.4em}
+.indexGrid{display:grid;grid-template-columns:1.55fr .63fr 1.03fr 1.12fr;gap:12px;align-items:start;font-size:.91em;padding:15px 0;border-bottom:1px solid #2b4554;break-inside:avoid}
+.indexGrid small{font:inherit;font-size:.91em;display:block;line-height:1.48;margin-top:.27em}
+.indexGrid a{text-underline-offset:.19em}.indexGrid .tag{line-height:1.5;color:#b6cde0;font-size:.84em;display:block}
+.indexGrid .indexMain>a{font-weight:650;color:#f4faff}
+.indexGrid .indexLinks{display:flex;gap:12px;font-size:.87em}
+.indexGrid .pdbrec{font:600 1em/1.65 ui-monospace,monospace;letter-spacing:.04em}
+.indexGrid .tag+small{margin-top:0}
+.indexGrid .tag{font:600 .76em/1.4 system-ui;text-transform:uppercase;letter-spacing:.075em;margin-bottom:.34em}
+@media(max-width:720px){.indexGrid{grid-template-columns:1fr 1fr;gap:12px 18px;padding:18px 0}.indexGrid>div:nth-child(2){text-align:right}.indexGrid>div:first-child{margin-right:-35%}}
+@media print{.indexGrid a,.indexGrid .indexMain>a,.indexGrid .tag{color:black}.indexGrid{grid-template-columns:1.55fr .63fr 1.03fr 1.12fr}}
+</style>
 <header><a href="index.html">← Protein City</a><span>VIKUM BANDARA &nbsp; / &nbsp; MODEL 03</span></header>
 <h1>From crambin to a walkable district</h1>
-<header><a href="proofs.html">17 building proofs</a><a href="#access">Fair access</a><a href="#meeting">Meeting plaza</a><a href="#solar">Solar model</a><a href="#networks">Rauzy and Nash</a><a href="#references">References</a></header>
+<header><a href="proofs.html">17 building proofs</a><a href="#sources">Articles and PDB</a><a href="#access">Fair access</a><a href="#meeting">Meeting plaza</a><a href="#solar">Solar model</a><a href="#networks">Rauzy and Nash</a><a href="#references">References</a></header>
 <p>Can the spaces between residues suggest where people could live, gather and walk? This experiment transfers the full–void question from the Go-Pro building project to one hypothetical district. Crambin provides the network. The 17 architectural designs come from the <a href="https://vikumvbandara.github.io/research/urban-design-atlas/">urban design atlas</a>. Scale, land use, architectural details, demand and objectives are design decisions.</p>
 <blockquote><strong>Fair access</strong> puts every home within 170 m of both a park and a mall. The previous maximum was 224.45 m. The closest pair of parks now stands 137.19 m apart. <a href="index.html#access">Compare the plans</a>.</blockquote>
 <h2>1 &nbsp; From measured contacts to a plan</h2>
@@ -23,9 +35,114 @@ body{overflow-wrap:anywhere}svg{display:block}figure{break-inside:avoid}h2{scrol
 <p>The city uses all 17 designs in the original atlas. Each has a permanent facade color, while the platform rim indicates residential or commercial use. Each appears exactly once. A Fisher–Yates shuffle assigns the designs to 14 apartment stops and three mall stops. A second shuffle rejects permutations that leave any design at its previous stop. Changing the objective retains the design order while reassigning the three mall designs to the selected mall stops.</p>
 <p>The original atlas provides the starting forms. Each has its own optimization problem, constraints, proof and documented control. The <a href="proofs.html">illustrated proof collection</a> compares all 17 starting forms and revisions. The clathrin model uses three traced cage faces. Each composition is scaled to a horizontal radius of 21 m, rotated as a whole and stretched vertically to the height budget of its destination. Multiple wings belong to one architectural ensemble. Facade lights, trees and water are illustrative.</p>
 <p>For the base of each building, center its coordinate cloud and project it on its leading principal plane. Sample the support h(u) = maxₐ ⟨Pᵀ(a−ā),u⟩ in 24 directions, normalizing by the largest value. Platform radius is 24.6 m × (0.87 + 0.13 h). Clathrin uses traced cage points. The other entries use the atlas point clouds or the separate 1K6F proxy. The green parks and remaining open junctions take their outlines from their own crambin residues.</p>
-<section><table><tr><th>Atlas case</th><th>Design</th><th>Reference</th></tr>
-<tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-1">1 · Hsp16.5</a></td><td>Cage district</td><td><a href="https://www.rcsb.org/structure/1SHS">1SHS</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-2">2 · TRPV1</a></td><td>Four-wing atrium</td><td><a href="https://www.rcsb.org/structure/3J5P">3J5P</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-3">3 · Beta-glycosidase</a></td><td>Interlocking housing clusters</td><td><a href="https://www.rcsb.org/structure/1GOW">1GOW</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-4">4 · Beetle antifreeze protein</a></td><td>Helical terraces</td><td><a href="https://www.rcsb.org/structure/1EZG">1EZG</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-5">5 · Ferritin</a></td><td>Three-way courtyard entrances</td><td><a href="https://www.rcsb.org/structure/1FHA">1FHA</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-6">6 · Clathrin</a></td><td>Cage courtyards</td><td><a href="https://www.rcsb.org/structure/1XI4">1XI4</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-7">7 · OmpF porin</a></td><td>Constricted pedestrian lane</td><td><a href="https://www.rcsb.org/structure/2OMF">2OMF</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-8">8 · Human aquaporin-5</a></td><td>Water-fed courtyard wall</td><td><a href="https://www.rcsb.org/structure/3D9S">3D9S</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-9">9 · Spinach aquaporin</a></td><td>Gated courtyard</td><td><a href="https://www.rcsb.org/structure/2B5F">2B5F</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-10">10 · Collagen · arapaima scale</a></td><td>Rotated residential floors</td><td><a href="https://www.rcsb.org/structure/1CAG">1CAG</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-11">11 · Collagen · human bone</a></td><td>Stepped and reversing court</td><td><a href="https://www.rcsb.org/structure/1K6F">1K6F</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-12">12 · Comet moth silk fibroin</a></td><td>Channelled facade</td><td><a href="https://www.rcsb.org/structure/3UA0">3UA0</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-13">13 · Elephant hair keratin</a></td><td>Fin-lined courtyard</td><td><a href="https://www.rcsb.org/structure/6EC0">6EC0</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-14">14 · Horse latherin</a></td><td>Water-spreading court</td><td><a href="https://www.rcsb.org/structure/3ZPM">3ZPM</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-15">15 · Crambin</a></td><td>Linked neighborhood clusters</td><td><a href="https://www.rcsb.org/structure/1CRN">1CRN</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-16">16 · Trp-cage</a></td><td>Recessed garden</td><td><a href="https://www.rcsb.org/structure/1L2Y">1L2Y</a></td></tr><tr><td><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-17">17 · Bovine trypsin</a></td><td>Pocket plaza</td><td><a href="https://www.rcsb.org/structure/3PTB">3PTB</a></td></tr></table></section>
-<p>The atlas has 17 designs from 16 biological examples. The collagen cases reflect two tissues. The original atlas shares one peptide across the two. Protein City uses 1CAG for the fish-scale platform and a second collagen model, 1K6F, for the bone platform. The tissue-level rotations still come from the original atlas. Cases 10–13 use molecular proxies. These references describe distinct structures, not 17 unrelated protein families.</p>
+<h3 id="sources">Research articles and Protein Data Bank records</h3>
+<p>Choose a building to open its proof. Each PDB code links to the molecular record. The two articles explain the biological feature and the mathematical method. The bounds and numerical comparisons are derived here for the city.</p>
+<header><a href="proofs.html#sources-1">Full citations by building</a><a href="sources.bib" download>Download references · BibTeX</a></header>
+<div class="caseDirectory">
+<div class="indexGrid" id="record-1">
+<div class="indexMain"><a href="proofs.html#case-1">01 · Hsp16.5</a><small>Cage district</small>
+<div class="indexLinks"><a href="index.html#case-1">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-1">Atlas</a><a href="proofs.html#sources-1">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/1SHS">1SHS ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1038/29106" title="Crystal structure of a small heat-shock protein">Kim et al. (1998)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1287/opre.1030.0065" title="The price of robustness">Bertsimas &amp; Sim (2004)</a></div></div>
+<div class="indexGrid" id="record-2">
+<div class="indexMain"><a href="proofs.html#case-2">02 · TRPV1</a><small>Four-wing atrium</small>
+<div class="indexLinks"><a href="index.html#case-2">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-2">Atlas</a><a href="proofs.html#sources-2">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/3J5P">3J5P ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1038/nature12822" title="Structure of the TRPV1 ion channel determined by electron cryo-microscopy">Liao et al. (2013)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1007/BF01008046" title="Computing largest empty circles with location constraints">Toussaint (1983)</a></div></div>
+<div class="indexGrid" id="record-3">
+<div class="indexMain"><a href="proofs.html#case-3">03 · Beta-glycosidase</a><small>Interlocking housing clusters</small>
+<div class="indexLinks"><a href="index.html#case-3">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-3">Atlas</a><a href="proofs.html#sources-3">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/1GOW">1GOW ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1006/jmbi.1997.1215" title="Crystal structure of the beta-glycosidase from the hyperthermophilic archeon Sulfolobus solfataricus: resilience as a key factor in thermostability">Aguilar et al. (1997)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1073/pnas.48.7.1142" title="The maximum connectivity of a graph">Harary (1962)</a></div></div>
+<div class="indexGrid" id="record-4">
+<div class="indexMain"><a href="proofs.html#case-4">04 · Beetle antifreeze protein</a><small>Helical terraces</small>
+<div class="indexLinks"><a href="index.html#case-4">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-4">Atlas</a><a href="proofs.html#sources-4">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/1EZG">1EZG ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1038/35018604" title="Mimicry of ice structure by surface hydroxyls and water of a beta-helix antifreeze protein">Liou et al. (2000)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1145/360767.360802" title="Reentrant polygon clipping">Sutherland &amp; Hodgman (1974)</a></div></div>
+<div class="indexGrid" id="record-5">
+<div class="indexMain"><a href="proofs.html#case-5">05 · Ferritin</a><small>Three-way courtyard entrances</small>
+<div class="indexLinks"><a href="index.html#case-5">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-5">Atlas</a><a href="proofs.html#sources-5">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/1FHA">1FHA ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1042/bj2960721" title="Defining the roles of the threefold channels in iron uptake, iron oxidation and iron-core formation in ferritin: a study aided by site-directed mutagenesis">Treffry et al. (1993)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1007/BF01584648" title="A note on Fermat’s problem">Kuhn (1973)</a></div></div>
+<div class="indexGrid" id="record-6">
+<div class="indexMain"><a href="proofs.html#case-6">06 · Clathrin</a><small>Cage courtyards</small>
+<div class="indexLinks"><a href="index.html#case-6">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-6">Atlas</a><a href="proofs.html#sources-6">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/1XI4">1XI4 ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1038/nature03079" title="Molecular model for a complete clathrin lattice from electron cryomicroscopy">Fotin et al. (2004)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1145/237170.237244" title="OBBTree: A hierarchical structure for rapid interference detection">Gottschalk et al. (1996)</a></div></div>
+<div class="indexGrid" id="record-7">
+<div class="indexMain"><a href="proofs.html#case-7">07 · OmpF porin</a><small>Constricted pedestrian lane</small>
+<div class="indexLinks"><a href="index.html#case-7">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-7">Atlas</a><a href="proofs.html#sources-7">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/2OMF">2OMF ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1038/358727a0" title="Crystal structures explain functional properties of two E. coli porins">Cowan et al. (1992)</a></div>
+<div><span class="tag">Math method</span><a href="https://www.teaching.math.rs/vol/tm813.pdf" title="Inequalities of Karamata, Schur and Muirhead, and some applications">Kadelburg et al. (2005)</a></div></div>
+<div class="indexGrid" id="record-8">
+<div class="indexMain"><a href="proofs.html#case-8">08 · Human aquaporin-5</a><small>Water-fed courtyard wall</small>
+<div class="indexLinks"><a href="index.html#case-8">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-8">Atlas</a><a href="proofs.html#sources-8">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/3D9S">3D9S ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1073/pnas.0801466105" title="High-resolution X-ray structure of human aquaporin 5">Horsefield et al. (2008)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1016/S0304-3975(98)00222-9" title="Fault tolerant K-center problems">Khuller et al. (2000)</a></div></div>
+<div class="indexGrid" id="record-9">
+<div class="indexMain"><a href="proofs.html#case-9">09 · Spinach aquaporin</a><small>Gated courtyard</small>
+<div class="indexLinks"><a href="index.html#case-9">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-9">Atlas</a><a href="proofs.html#sources-9">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/2B5F">2B5F ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1038/nature04316" title="Structural mechanism of plant aquaporin gating">Törnroth-Horsefield et al. (2006)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1287/moor.23.4.769" title="Robust convex optimization">Ben-Tal &amp; Nemirovski (1998)</a></div></div>
+<div class="indexGrid" id="record-10">
+<div class="indexMain"><a href="proofs.html#case-10">10 · Collagen · arapaima scale</a><small>Rotated residential floors</small>
+<div class="indexLinks"><a href="index.html#case-10">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-10">Atlas</a><a href="proofs.html#sources-10">Citations</a></div></div>
+<div><span class="tag">PDB proxy</span><a class="pdbrec" href="https://www.rcsb.org/structure/1CAG">1CAG ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1038/ncomms3634" title="Mechanical adaptability of the Bouligand-type structure in natural dermal armour">Zimmermann et al. (2013)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1016/S1385-7258(60)50006-0" title="Tests concerning random points on a circle">Kuiper (1960)</a></div></div>
+<div class="indexGrid" id="record-11">
+<div class="indexMain"><a href="proofs.html#case-11">11 · Collagen · human bone</a><small>Stepped and reversing court</small>
+<div class="indexLinks"><a href="index.html#case-11">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-11">Atlas</a><a href="proofs.html#sources-11">Citations</a></div></div>
+<div><span class="tag">PDB proxy</span><a class="pdbrec" href="https://www.rcsb.org/structure/1K6F">1K6F ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1016/j.actbio.2013.05.015" title="Investigation of the three-dimensional orientation of mineralized collagen fibrils in human lamellar bone using synchrotron X-ray phase nano-tomography">Varga et al. (2013)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1007/s11590-023-02018-4" title="The Chebyshev center as an alternative to the analytic center in the feasibility pump">Baena &amp; Castro (2023)</a></div></div>
+<div class="indexGrid" id="record-12">
+<div class="indexMain"><a href="proofs.html#case-12">12 · Comet moth silk fibroin</a><small>Channelled facade</small>
+<div class="indexLinks"><a href="index.html#case-12">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-12">Atlas</a><a href="proofs.html#sources-12">Citations</a></div></div>
+<div><span class="tag">PDB proxy</span><a class="pdbrec" href="https://www.rcsb.org/structure/3UA0">3UA0 ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1038/s41377-018-0033-x" title="Nanostructured fibers as a versatile photonic platform: radiative cooling and waveguiding through transverse Anderson localization">Shi et al. (2018)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.24033/bsmf.1957" title="Nombres algébriques et substitutions">Rauzy (1982)</a></div></div>
+<div class="indexGrid" id="record-13">
+<div class="indexMain"><a href="proofs.html#case-13">13 · Elephant hair keratin</a><small>Fin-lined courtyard</small>
+<div class="indexLinks"><a href="index.html#case-13">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-13">Atlas</a><a href="proofs.html#sources-13">Citations</a></div></div>
+<div><span class="tag">PDB proxy</span><a class="pdbrec" href="https://www.rcsb.org/structure/6EC0">6EC0 ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1371/journal.pone.0047018" title="What is the use of elephant hair?">Myhrvold et al. (2012)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1287/moor.23.4.769" title="Robust convex optimization">Ben-Tal &amp; Nemirovski (1998)</a></div></div>
+<div class="indexGrid" id="record-14">
+<div class="indexMain"><a href="proofs.html#case-14">14 · Horse latherin</a><small>Water-spreading court</small>
+<div class="indexLinks"><a href="index.html#case-14">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-14">Atlas</a><a href="proofs.html#sources-14">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/3ZPM">3ZPM ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1098/rsif.2013.0453" title="The structure of latherin, a surfactant allergen protein from horse sweat and saliva">Vance et al. (2013)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.4153/CJM-1956-045-5" title="Maximal flow through a network">Ford &amp; Fulkerson (1956)</a></div></div>
+<div class="indexGrid" id="record-15">
+<div class="indexMain"><a href="proofs.html#case-15">15 · Crambin</a><small>Linked neighborhood clusters</small>
+<div class="indexLinks"><a href="index.html#case-15">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-15">Atlas</a><a href="proofs.html#sources-15">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/1CRN">1CRN ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1073/pnas.81.19.6014" title="Water structure of a hydrophobic protein at atomic resolution: pentagon rings of water molecules in crystals of crambin">Teeter (1984)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1002/jgt.3190130114" title="Graph spanners">Peleg &amp; Schäffer (1989)</a></div></div>
+<div class="indexGrid" id="record-16">
+<div class="indexMain"><a href="proofs.html#case-16">16 · Trp-cage</a><small>Recessed garden</small>
+<div class="indexLinks"><a href="index.html#case-16">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-16">Atlas</a><a href="proofs.html#sources-16">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/1L2Y">1L2Y ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1038/nsb798" title="Designing a 20-residue protein">Neidigh et al. (2002)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1109/TNET.2007.896231" title="A unified framework for max-min and min-max fairness with applications">Radunović &amp; Le Boudec (2007)</a></div></div>
+<div class="indexGrid" id="record-17">
+<div class="indexMain"><a href="proofs.html#case-17">17 · Bovine trypsin</a><small>Pocket plaza</small>
+<div class="indexLinks"><a href="index.html#case-17">City</a><a href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-17">Atlas</a><a href="proofs.html#sources-17">Citations</a></div></div>
+<div><span class="tag">RCSB PDB</span><a class="pdbrec" href="https://www.rcsb.org/structure/3PTB">3PTB ↗</a></div>
+<div><span class="tag">Concept</span><a href="https://doi.org/10.1107/S010876818300275X" title="The geometry of the reactive site and of the peptide groups in trypsin, trypsinogen and its complexes with inhibitors">Marquart et al. (1983)</a></div>
+<div><span class="tag">Math method</span><a href="https://doi.org/10.1145/322139.322142" title="An optimal algorithm for finding the kernel of a polygon">Lee &amp; Preparata (1979)</a></div></div></div>
+<p>For OmpF, Cowan et al. report the related porin structures. The 2OMF entry lists a separate refinement manuscript as “To be published.”</p>
+<p>The atlas has 17 designs from 16 biological examples. The collagen cases reflect two tissues. The original atlas shares one peptide across the two. Protein City uses 1CAG for the fish-scale platform and a second collagen model, 1K6F, for the bone platform. The tissue-level rotations still come from the original atlas. Cases 10–13 use molecular proxies. These records describe 17 structures across several protein families.</p>
 <h3>Integer height allocation</h3>
 <p>Fix a budget of 210 height units across 14 complexes, with at least six in each. Let tᵢ = 6 + 11(NWᵢ−min NW)/(max NW−min NW) + 7·1{helix}. Minimize Σᵢ(fᵢ−tᵢ)². The targets favor taller helical forms. They are preferences, not measured capacities.</p>
 <aside>Δᵢ(f) = (f+1−tᵢ)² − (f−tᵢ)² = 2(f−tᵢ)+1.</aside>
@@ -35,6 +152,7 @@ body{overflow-wrap:anywhere}svg{display:block}figure{break-inside:avoid}h2{scrol
 <p>The new default keeps the original 14 homes and 67 streets. Every other stop can host either a park or a mall. Each service uses a different stop. Shuffling architectural forms preserves these locations and walking distances. A trip starts and ends at street centers. It omits interior travel and congestion.</p>
 <aside>p, m ⊂ V ∖ H, &nbsp; |p| = 4, &nbsp; |m| = 3, &nbsp; p ∩ m = ∅<br>rₕ(S) = min { d(h,s) | s ∈ S }<br>v(p,m) = sort↓ { rₕ(p), rₕ(m) | h ∈ H }<br>Minimize v in lexicographic order.</aside>
 <p>Here d is shortest street distance and the sorted list retains all 28 entries, including repeats. Compare plans by the longest walk first. In a tie compare the second longest, and continue until the first difference. This gives every apartment complex equal priority for both services.</p>
+<p>Ranking walks from longest to shortest applies the lexicographic minimax approach to facility location from <a href="https://doi.org/10.1016/S0377-2217(96)00154-3">Ogryczak (1997)</a>. The two services and the enumeration below are specific to this district.</p>
 <h3>Why the winner is unique</h3>
 <ol>
 <li>Choose any three of the 32 nonresidential stops for malls. Four of the remaining 29 become parks. The count is C(32,3) C(29,4) = 4,960 × 23,751 = 117,804,960. Each layout occurs once.</li>
@@ -81,6 +199,7 @@ body{overflow-wrap:anywhere}svg{display:block}figure{break-inside:avoid}h2{scrol
 <p>Separately hold all 46 demand sites fixed. Place three distinct malls on the ten candidates, ignoring parks. Give each customer to the nearest mall, splitting ties. For each of 120 triples test all 21 single-mall relocations to vacant candidates. In every triple at least one firm can gain a customer. The smallest possible maximum gain is one customer. The collective minimum mean is 111.02 m at residues 3, 13 and 26. This rules out a pure equilibrium in this constrained location game. Nash’s finite-game existence result [7–8] concerns mixed strategies in ordinary finite games. Shared site exclusion couples feasible actions, so that theorem alone does not resolve this variant.</p>
 <p>Schelling [9] motivates checking whether local choices induce unintended aggregate patterns. There is no simulated demographic sorting here. Dixit and Denant-Boemont [10] motivate testing stochastic route choice against deterministic paths before treating simulated traffic as behavior.</p>
 <h2 id="meeting">5 &nbsp; Where should people meet?</h2>
+<p>Each route uses nonnegative street lengths. The shortest-path method follows <a href="https://doi.org/10.1007/BF01386390">Dijkstra (1959)</a>. The closure scenarios are part of the city model.</p>
 <p>Suppose every home needs a route to the same plaza even when one street closes. Merely optimizing service proximity misses a bottleneck. THR 1 has a single exit to ILE 34. Any single extra link that restores service after this cut must touch THR 1. Of the unused contacts incident to it, only the 56.60 m link to ILE 35 passes the crossing, clearance and degree tests. This reserve opens only for the loss of 1–34. It leaves the ordinary 67-street scores unchanged.</p>
 <aside>R(v) = max { dₛ(h,v) | h ∈ H, s ∈ Ω }<br>v* ∈ arg min { R(v) | v ∈ J }</aside>
 <p>Take J to be the 25 open junctions. The 68 scenarios Ω include the intact network and every single ordinary street removal. A disconnected pair costs infinity. The certificate evaluates 23,800 distances per plan. For all five presets, the best ordinary center is THR 30 and the unique robust center is CYS 32.</p>
@@ -128,6 +247,7 @@ body{overflow-wrap:anywhere}svg{display:block}figure{break-inside:avoid}h2{scrol
 <p>Calibrate temperature-sensitive filament against independent probes over both heating and cooling cycles. Randomize test order within chamber runs. Repeat at multiple air speeds, humidity levels and wind directions. Vary gap-to-width ratios and measure local air velocities [11]. Record full day–night lag as well as peaks [12]. For each watering trial include the dry geometry, collect runoff and estimate evaporation from inflow minus outflow minus storage change [14]. Compare responses per unit of water.</p>
 <p>Use independent runs as replicates and evaluate held-out days. Predefine paired endpoints for temperature at occupied locations, time above a locally justified comfort threshold and walk times to services. Report uncertainty in paired differences, including null or adverse results. Thermal and aerodynamic similarity require separate checks before any scale transfer. Proposed Fremantle fieldwork would require parcels, weather, relevant pedestrian routes, local partners and consent for social observations. No chamber, field or human validation has taken place.</p>
 <h2 id="references">References and data</h2>
+<p><a href="#sources">Browse all building references</a> or <a href="sources.bib" download>download the BibTeX file</a> for the building papers, two city methods and 17 structures.</p>
 <p>Project brief · <em>Building Forms and Arrangements Inspired by Protein Structures for Social and Environmental Sustainability</em>, Go-Pro, pp. 1–4. This is an independent simulation.</p>
 <ol>
 <li>Hendrickson, W. A. &amp; Teeter, M. M. Crambin. <a href="https://doi.org/10.2210/pdb1CRN/pdb">Protein Data Bank 1CRN</a>. Chain A, ATOM records and secondary-structure annotations.</li>
@@ -135,7 +255,7 @@ body{overflow-wrap:anywhere}svg{display:block}figure{break-inside:avoid}h2{scrol
 <li>Dorantes-Gilardi et al. (2018). <a href="https://doi.org/10.1039/C8CP04530E">Goldilocks principle and protein structural responses</a>. PCCP 20, 25399–25410.</li>
 <li>Dolbilin, Garber, Leopold &amp; Schulte (2021). <a href="https://doi.org/10.1007/s00454-021-00292-6">On the regularity radius of Delone sets in ℝ³</a>. Discrete &amp; Computational Geometry 66, 996–1024.</li>
 <li>Rauzy, G. (1982). <a href="https://www.numdam.org/item/BSMF_1982__110__147_0/">Nombres algébriques et substitutions</a>, pp. 148–149.</li>
-<li>Domenjoud &amp; Vuillon (2012). Geometric palindromic closure. Uniform Distribution Theory 7(2), 109–140.</li>
+<li>Domenjoud &amp; Vuillon (2012). <a href="https://engineering-journals.org/journals/udt/udt-volume-7-issue-2/geometric-palindromic-closure/">Geometric palindromic closure</a>. Uniform Distribution Theory 7(2), 109–140.</li>
 <li>Nash, J. (1950). <a href="https://doi.org/10.1073/pnas.36.1.48">Equilibrium points in n-person games</a>. PNAS 36, 48–49.</li>
 <li>Nash, J. (1951). <a href="https://doi.org/10.2307/1969529">Non-cooperative games</a>. Annals of Mathematics 54, 286–295.</li>
 <li>Schelling, T. (1971). Dynamic models of segregation. Journal of Mathematical Sociology 1, 143–186.</li>
