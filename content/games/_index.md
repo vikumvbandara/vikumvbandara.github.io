@@ -8,7 +8,7 @@ Take a break. Play a little.
 
 ## Hex Empire 3D
 
-Lead the blue armies across eight miniature worlds, from mountain passes to island citadels. Hold cities to recruit new units, set sail from ports, and capture all three rival capitals to win.
+Lead the blue armies on a fresh random map. Choose your capital, explore mountain passes and claim island citadels. Hold cities to recruit new units, set sail from ports, and capture all three rival capitals to win.
 
 [Play Hex Empire 3D →](hex-empire-3d/)
 
