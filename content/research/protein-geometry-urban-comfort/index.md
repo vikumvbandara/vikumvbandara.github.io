@@ -10,7 +10,7 @@ How can cities add housing while making the spaces between homes comfortable pla
 
 Across 16 biological examples, the atlas explores how local arrangements give rise to larger forms. Residue contact networks describe how amino acids meet, while geometric models show where openings remain. Interactive 3D designs translate selected features into questions for urban design.
 
-[Explore Fold City](/fold-city/), an interactive district derived from crambin. Move parks and malls, compare walking distances, and trace each building back to its residue. [Read the mathematical model](/fold-city/research.html).
+[Explore Fold City](/fold-city/), an interactive district with all 17 atlas designs on a crambin street network. Shuffle the architecture, trace a building to its source, or move parks and malls to compare walking distances. [Read the mathematical model](/fold-city/research.html).
 
 ## Rotate every design
 

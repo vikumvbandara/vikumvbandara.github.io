@@ -1,7 +1,7 @@
 // Geometry kernel shared by the WebGL viewer and the UE5 mesh exporter. Metres, Y up.
 function foldModel(data){
  const {nodes:N,edges:E}=data,n=N.length,ids=N.map((_,i)=>i),tau=Math.PI*2,{sin,cos}=Math
- const type=(i,z)=>z.p.includes(i)?'Park':z.m.includes(i)?'Mall':'Apartments'
+ const type=(i,z)=>z.p.includes(i)?'Park':z.m.includes(i)?'Mall':data.homes.includes(i)?'Apartments':'Junction'
  const D=ids.map(i=>ids.map(j=>i===j?0:Infinity)),next=D.map(a=>a.map((_,j)=>j))
  for(const [i,j] of E)D[i][j]=D[j][i]=Math.hypot(...N[i].xy.map((v,h)=>v-N[j].xy[h]))
  for(let k of ids)for(let i of ids)for(let j of ids)if(D[i][k]+D[k][j]<D[i][j]){D[i][j]=D[i][k]+D[k][j];next[i][j]=next[i][k]}
@@ -11,10 +11,10 @@ function foldModel(data){
    for(let h of homes)for(let pool of [z.p,z.m]){
      let f=pool.reduce((a,b)=>D[h][a]<D[h][b]?a:b),path=[h],i=h
      while(i!==f){i=next[i][f];path.push(i)}
-     avg+=D[h][f]/78;worst=Math.max(worst,D[h][f]);paths.push({path,len:D[h][f]})
+     avg+=D[h][f]/28;worst=Math.max(worst,D[h][f]);paths.push({path,len:D[h][f]})
    }
-   let gap=Math.max(...balls.map(b=>Math.abs(b.reduce((s,i)=>s+(floors[i]?-1/39:1/7),0))))
-   for(let f=6*39;f<585;f++){
+   let gap=Math.max(...balls.map(b=>Math.abs(b.reduce((s,i)=>s+(floors[i]?-1/14:z.m.includes(i)||z.p.includes(i)?1/7:0),0))))
+   for(let f=6*14;f<210;f++){
      let i=homes.reduce((a,b)=>floors[a]-N[a].target<=floors[b]-N[b].target?a:b)
      floors[i]++
    }
@@ -22,7 +22,13 @@ function foldModel(data){
  }
  // Hex material palette. A star marks a self-lit surface.
  const palette=['132c40','33536a','7eb3bd','d1eceb','0b3549','1d6376','338798','*73f9f5','*effff3','*ffd58a','*ffa453','9c552f','66382d','245446','36845c','83c86b','*aaff99','16695c','277e89','*48c6cf','*f99153','b8d7d4','*bde4ed','*fff1c8']
- function build(z,stat){
+ // A permutation always contains exactly one instance of each atlas entry.
+ const stops=z=>[...data.homes,...z.m]
+ const canonical=[3,5,8,1,12,10,0,2,7,14,11,4,9,15,13,6,16]
+ function build(z,stat,order=canonical){
+  if(order.length!==17||new Set(order).size!==17||order.some(j=>!data.atlas[j]))throw Error('Invalid building assignment')
+  const occupied=stops(z)
+
   const parts=[]
   let raw
   function start(id){raw={id,vertices:[],colors:[]};parts.push(raw)}
@@ -58,11 +64,12 @@ function foldModel(data){
   for(let i of ids){
    start(i)
    let node=N[i],[x,q]=node.xy,R=node.r,kind=type(i,z),F=stat.floors[i],hel=node.kind==='helix',sheet=node.kind==='sheet'
+   const caseId=order[occupied.indexOf(i)],design=data.atlas[caseId]
    let seed=9876+i*219
    const rand=()=>((seed=(seed*16807)%2147483647)/2147483647)
    const S=24,phase=node.ca[1]*.34,profile=node.profile
    function point(j,y,r,turn=0,detail=.3){
-      let a=j*tau/S+turn,d=r*(1-detail+detail*profile[2*((j%S+S)%S)])
+      let a=j*tau/S+turn,d=r*(1-detail+detail*(design?design.outline[(j%S+S)%S]:profile[2*((j%S+S)%S)]))
       return [x+cos(a)*d,y,q+sin(a)*d]
    }
    let ring=(...args)=>Array.from({length:S+1},(_,j)=>point(j,...args))
@@ -77,10 +84,26 @@ function foldModel(data){
    }
    const park=kind==='Park',mall=kind==='Mall',accent=park?16:mall?9:7
    // Residue platform and promenade follow the atom support contour.
-   let base=park?23.5:R+4
-   band(-3.3,3.6,base,0,0,.17);band(-1.4,.48,base+.12,accent,0,.17)
-   disk(.30,base,park?14:1,0,.17);ann(.34,base-.65,1.5,park?15:2,0,.17)
-   ann(.38,base-2.45,.22,accent,0,.17)
+   if(kind==='Junction'){
+     // Small landscaped stepping stones stay free of buildings.
+     let rad=9+node.r*.32
+     band(-3.3,3.6,rad,0,0,.42);disk(.32,rad,1,0,.42)
+     ann(.36,rad-.3,.44,19,0,.42)
+     for(let [a,b] of E)if(i===a||i===b){
+       let other=N[i===a?b:a].xy,angle=Math.atan2(other[1]-q,other[0]-x)
+       span(node.xy,[x+rad*.87*cos(angle),q+rad*.87*sin(angle)],3.4,.4,2)
+     }
+     disk(.46,4,13);ann(.47,4,.36,7)
+     for(let j=0;j<node.k+3;j++){
+       let t=j*2.4+phase,radial=rand()*3
+       tree([x+radial*cos(t),.48,q+radial*sin(t)],1.2+rand()*2.1)
+     }
+     continue
+   }
+   let base=park?23.5:24.6
+   band(-3.3,3.6,base,0,0,.13);band(-1.4,.48,base+.12,accent,0,.13)
+   disk(.30,base,park?14:1,0,.13);ann(.34,base-.65,1.5,park?15:2,0,.13)
+   ann(.38,base-2.45,.22,accent,0,.13)
    if(park){
      disk(.41,17,13);ann(.45,16,2,21)
      disk(.48,11.8,17);disk(.51,10.6,18);ann(.54,10.6,.35,16)
@@ -88,46 +111,65 @@ function foldModel(data){
      for(let j=0;j<5;j++)ann(.55+j*.016,1.4+j*1.58,.13,19,.12*j)
      continue
    }
-   const levels=mall?5:F,h=mall?4.25:3.85
-   const turn=f=>phase+(mall?.18:hel?.109:sheet?.009:.057)*f
-   const scale=f=>mall?1.02-.037*f:hel?.87-.17*f/F+.055*sin(f*.48):sheet?.88-.045*Math.floor(f/3):.79+.12*cos(f*.5)
-   const outline=(f,y,r=1)=>ring(y,R*r*scale(f),turn(f),sheet?.54:.35)
-   for(let f=0;f<levels;f++){
-      let y=f*h+.45,top=y+h,outer=outline(f,y),t=outline(f,top-.55),b=outline(f,y,.90),a=outline(f,top-.55,.90)
-      strip(b,a,j=>mall?(j%3===0?9:j%5===0?10:12):(rand()<.085?23:[4,5,4,5,6][Math.floor(rand()*5)]))
-      strip(t,outline(f,top),mall?9:3)
-      strip(outline(f,top),outline(f+1,top,.84),mall?11:2)
-      strip(t,a,1);strip(outer,b,1)
-      strip(outline(f,top-.92,.951),outline(f,top-.65,.951),j=>(f+j+i)%4?accent:1)
-      strip(outline(f,y,.923),outline(f,top-.55,.923),j=>j%(mall?4:6)===0?mall?10:2:null)
-      if(f%4===0||mall){
-        strip(outline(f,top,1.035),outline(f,top,1),accent)
-        strip(outline(f,top-.37,1.035),outline(f,top,1.035),mall?10:7)
-      }
+   // Preserve each original atlas bar, passage and terrace, including its offset and turn.
+   let extent=0,peak=0
+   for(let [cx,cz,w,d,h,a,z0] of design.parts){
+     peak=Math.max(peak,z0+h)
+     for(let u of [-w/2,w/2])for(let v of [-d/2,d/2])
+       extent=Math.max(extent,Math.hypot(cx+u*cos(a)-v*sin(a),cz+u*sin(a)+v*cos(a)))
    }
-   let H=.45+h*levels
-   // Continuous external ribs track rotating floor contours.
-   for(let j=0;j<24;j+=mall?4:hel?6:8){
-     let ridge=Array.from({length:levels+1},(_,f)=>point(j,f*h+.45,R*scale(f)*1.065,turn(f),sheet?.54:.35))
-     for(let u of [1,2]){
-       let second=ridge.map(([a,y,b],f)=>point(j+u*.5,f*h+.45,R*scale(f)*1.065,turn(f),sheet?.54:.35))
-       strip(ridge,second,u===1?accent:mall?11:21)
-       ridge=second
+   const scale=21/extent,high=mall?31:F*3.65
+   const facing=-2.86+.17*cos(i)
+   const lit=mall?9:7
+   const outlineColor=mall?10:3
+   for(let [index,part] of design.parts.entries()){
+     let [cx,cz,w,d,h,a,z0,tone]=part
+     let yaw=a+facing,dx=x+scale*(cx*cos(facing)-cz*sin(facing)),dz=q+scale*(cx*sin(facing)+cz*cos(facing))
+     let bottom=.52+high*z0/peak,H=high*h/peak
+     let width=w*scale,depth=d*scale
+     function face(y,pad=0){
+       let u=width/2+pad,v=depth/2+pad
+       return [[-u,-v],[u,-v],[u,v],[-u,v],[-u,-v]].map(([r,s])=>[dx+r*cos(yaw)-s*sin(yaw),y,dz+r*sin(yaw)+s*cos(yaw)])
      }
+     function slab(y,thick,pad,c){
+       let b=face(y,pad),t=face(y+thick,pad)
+       strip(b,t,c);lid(t,[dx,y+thick,dz],c);lid(b,[dx,y,dz],c)
+     }
+     let detail=h<.5||([7,8,11,12,13].includes(caseId)&&index>0&&(caseId!==8||index%2===1))
+     if(detail){
+       let col=caseId===12?3:caseId===11?22:caseId===13||caseId===7?19:lit
+       slab(bottom+.003*index,H,0,col);continue
+     }
+     let count=Math.max(1,Math.round(H/3.65)),step=H/count
+     for(let f=0;f<count;f++){
+       let y=bottom+step*f
+       strip(face(y),face(y+step),mall?12:[4,5,4,6,5][(f+index)%5])
+       slab(y+step*.83,step*.165,.21,outlineColor)
+       strip(face(y+step*.73,.04),face(y+step*.82,.04),mall?9:f%3?19:7)
+       const A=face(y+step*.16,.045),B=face(y+step*.73,.045)
+       for(let k=0;k<4;k++){
+         let cols=Math.max(1,Math.floor((k%2?depth:width)/1.7))
+         let pos=(row,t)=>row[k].map((v,j)=>v+(row[k+1][j]-v)*t)
+         for(let t=0;t<cols;t++){
+           let v=(t+.14)/cols,u=(t+.86)/cols
+           strip([pos(A,v),pos(A,u)],[pos(B,v),pos(B,u)],rand()<.115?23:mall?11:rand()>.54?4:5)
+         }
+       }
+     }
+     for(let j=0;j<4;j++){
+       let a=face(bottom,.065),b=face(bottom+H,.065),c=(j+1)%4
+       let u=Math.min(.2,.34/(j%2?depth:width))
+       let line=r=>[r[j],r[j].map((v,k)=>v+(r[c][k]-v)*u)]
+       strip(line(a),line(b),j%2?lit:3)
+     }
+     slab(bottom+H-.08,.14,.24,lit)
+     slab(bottom+H+.062,.08,0,mall?11:(index+caseId)%3?2:21)
+     if(width>2&&depth>2)slab(bottom+H+.15,.06,-.46,mall?12:5)
    }
-   let cap=R*scale(levels),rot=turn(levels)
-   disk(H+.06,cap,3,rot);disk(H+.10,.86*cap,mall?11:0,rot)
-   ann(H+.17,.76*cap,.45,accent,rot);disk(H+.21,.51*cap,mall?9:5,rot)
-   if(!mall){
-     band(H+.1,2.6,cap*.4,5,rot);disk(H+2.72,.405*cap,2,rot);ann(H+2.78,.4*cap,.7,7,rot)
-     if(hel){band(H+2.75,6,.22,3);band(H+8.75,.9,.32,9)}
-   }else{
-     for(let j=0;j<6;j++)band(H+.28+j*.6,.5,cap*(.55-j*.062),j===5?8:10,rot)
-   }
-   for(let j=0;j<9;j++)tree(point(j*5,.4,base-2.05,phase,.13),.9+1.23*rand())
+   for(let j=0;j<14;j++)tree(point(j*5,.4,22.6,phase,.04),.8+rand()*1.2)
   }
   return parts
  }
- return {build,evaluate,D,type,ids,palette}
+ return {build,evaluate,D,type,ids,palette,stops,canonical}
 }
 if(typeof module!=='undefined')module.exports=foldModel

@@ -11,7 +11,19 @@ let sun=new T.DirectionalLight(0xffeed8,2.2);sun.position.set(-320,440,140);scen
 let rim=new T.DirectionalLight(0x85edff,1.55);rim.position.set(230,120,-300);scene.add(rim)
 let view='City',selected=-1,mode='balanced',z=DATA.opt[mode],stat=M.evaluate(z),motion=true,tour=false,clock=0
 const names={balanced:'Balanced',mean:'Short walks',local:'Local balance',custom:'Custom'}
-const hex={Apartments:0x7df4ff,Mall:0xffb357,Park:0xadff88,helix:0x70f5e1,sheet:0xffc36b,loop:0xa999ff}
+const hex={Junction:0x618799,Apartments:0x7df4ff,Mall:0xffb357,Park:0xadff88,helix:0x70f5e1,sheet:0xffc36b,loop:0xa999ff}
+let order=[]
+function drawAssignments(){
+ let next
+ do {
+   next=DATA.atlas.map((_,i)=>i)
+   for(let k=16;k>0;k--){let j=Math.floor(Math.random()*(k+1));[next[k],next[j]]=[next[j],next[k]]}
+ }while(next.some((v,j)=>order[j]===v))
+ order=next
+}
+drawAssignments()
+const indexAt=i=>order[M.stops(z).indexOf(i)]
+const designAt=i=>DATA.atlas[indexAt(i)]
 const label=i=>N[i].name+' '+(i+1)
 const positions=N.map(o=>new V(o.xy[0],1,o.xy[1])),ca=N.map(o=>new V(...o.ca).multiplyScalar(15))
 const cameraTarget=new V(),focus=new V()
@@ -78,18 +90,18 @@ const glass=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,flatS
 const light=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
 let objects=[],trips=[]
 const batched=new T.Group();city.add(batched)
-const marker=new T.Mesh(new T.RingGeometry(1,1.058,72),new T.MeshBasicMaterial({color:0xffffbf,side:T.DoubleSide,depthTest:false,transparent:true,opacity:.94}));marker.renderOrder=7;scene.add(marker)
+const marker=new T.Mesh(new T.RingGeometry(1,1.058,72),new T.MeshBasicMaterial({color:0xffffbf,side:T.DoubleSide,depthTest:true,transparent:true,opacity:.94}));marker.renderOrder=7;scene.add(marker)
 function mark(){
- marker.visible=selected>=0
+ marker.material.depthTest=view==='City';marker.visible=selected>=0
  if(!marker.visible)return
  marker.position.copy(view==='Protein'?ca[selected]:positions[selected])
- marker.scale.setScalar(view==='City'?25:15)
+ marker.scale.setScalar(view==='City'?25:15);if(view==='City')marker.position.y=.61
  if(view==='Protein')marker.quaternion.copy(cam.quaternion);else marker.rotation.set(-Math.PI/2,0,0)
 }
 function rebuild(){
  stat=M.evaluate(z)
  batched.children.forEach(m=>m.geometry.dispose());batched.clear();objects=[]
- for(let part of M.build(z,stat)){
+ for(let part of M.build(z,stat,order)){
    let n=part.colors.length,ar=new Float32Array(9*n),colors=new Float32Array(9*n),low=0,high=n
    part.colors.forEach((c,t)=>{
      let start=(M.palette[c][0]==='*'?--high:low++)*9
@@ -112,18 +124,18 @@ function rebuild(){
 const fmt=x=>x.toFixed(1),pct=x=>fmt(100*x)+'%'
 function updateStats(){
  $('planName').textContent=view==='Protein'?'Crambin · Chain A':names[mode]+' plan'
- $('subtitle').textContent=view==='Protein'?'X-ray structure':view==='Network'?'67 streets':'46 sites'
+ $('subtitle').textContent=view==='Protein'?'X-ray structure':view==='Network'?'67 streets':'17 designs'
  let entries=view==='Protein'?[['Residues',46],['Contacts',207],['Mean NW','12.87']]:[['Mean walk',fmt(stat.avg)+' m'],['Longest',fmt(stat.worst)+' m'],['Local gap',pct(stat.gap)]]
  $('stats').innerHTML=entries.map(([name,val])=>'<div class="stat"><small>'+name+'</small><b>'+val+'</b></div>').join('')
- $('legend').innerHTML=(view==='Protein'?['helix','sheet','loop']:['Apartments','Park','Mall']).map((s,i)=>'<span><i class="dot" style="--c:#'+hex[s].toString(16)+'"></i>'+(view==='Protein'?['α-helix','β-sheet','Loop'][i]:['39 complexes','4 parks','3 malls'][i])+'</span>').join('')
+ $('legend').innerHTML=(view==='Protein'?['helix','sheet','loop']:['Apartments','Park','Mall']).map((s,i)=>'<span><i class="dot" style="--c:#'+hex[s].toString(16)+'"></i>'+(view==='Protein'?['α-helix','β-sheet','Loop'][i]:['14 complexes','4 parks','3 malls'][i])+'</span>').join('')
 }
 function setView(v){
- if(v==='Protein'&&$('goal'))closePanel()
+ if(v==='Protein'&&$('goal'))closePanel();else if(!side.hidden&&$('site')&&selected>=0){view=v;inspect(selected)}
  view=v;for(let key in groups)groups[key].visible=key===v
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))
  reset();updateStats();mark();$('hover').style.display='none'
  $('note').hidden=v!=='Protein'
- $('note').textContent=v==='Network'?'Street graph · Select any residue number':'Cα backbone · 207 contacts · 3 disulfide bonds'
+ $('note').textContent=v==='Network'?'Street graph · Select any residue number':'Crambin street map · 207 contacts · 3 disulfide bonds'
 }
 function options(ids){return ids.map(i=>'<option value="'+i+'">'+label(i)+' · '+M.type(i,z)+'</option>').join('')}
 const side=$('side')
@@ -133,14 +145,20 @@ function showPanel(title,body){
 }
 function closePanel(){side.hidden=true;selected=-1;mark()}
 function inspect(i){
+ const design=designAt(i),caseNo=indexAt(i)+1
+ const list=[...M.stops(z)].sort((a,b)=>indexAt(a)-indexAt(b))
+ let optionList='<optgroup label="Atlas buildings">'+list.map(j=>'<option value="'+j+'">'+String(indexAt(j)+1).padStart(2,'0')+' · '+designAt(j).protein+'</option>').join('')+'</optgroup><optgroup label="Parks and junctions">'+options(M.ids.filter(j=>!designAt(j)))+'</optgroup>'
+ let details=design?'<div class="kicker">Atlas '+String(caseNo).padStart(2,'0')+' / 17 &nbsp; · &nbsp; '+design.ref+'</div><h3>'+design.title+'</h3><p>'+design.idea+'</p><div class="sources"><a target="_blank" rel="noopener" href="https://vikumvbandara.github.io/research/urban-design-atlas/#case-'+caseNo+'">Atlas design ↗</a><a target="_blank" rel="noopener" href="https://www.rcsb.org/3d-view/'+design.ref+'">'+([10,11,12,13].includes(caseNo)?'Molecular proxy':'Structure')+' ↗</a></div><hr>':''
+
  selected=i;mark();let a=N[i],t=M.type(i,z),home=t==='Apartments'
  const row=(k,v)=>'<div class="bar"><small>'+k+'</small><strong>'+v+'</strong></div>'
- showPanel(label(i),'<p>'+t+' · '+({helix:'α-helix',sheet:'β-sheet',loop:'Loop'})[a.kind]+'</p><select id="site" aria-label="Choose a residue">'+options(M.ids)+'</select>'+
+ showPanel(design?'Explore buildings':label(i),'<select id="site" aria-label="Choose a building or stop">'+optionList+'</select>'+details+
+ row('Street stop',label(i)+' · '+t)+
  row('Contact degree',a.k)+row('Neighborhood Watch',a.nw.toFixed(2))+row('Street links',E.filter(e=>e.includes(i)).length)+
- (home?row('Residential floors',stat.floors[i])+row('Nearest park',fmt(Math.min(...z.p.map(j=>M.D[i][j])))+' m')+row('Nearest mall',fmt(Math.min(...z.m.map(j=>M.D[i][j])))+' m'):'')+
- '<hr><div class="row"><button class="primary" id="zoomSite">Focus site</button><button id="backbone">'+(view==='Protein'?'View city':'View protein')+'</button></div>')
+ (home?row('Height budget',stat.floors[i]+' levels')+row('Nearest park',fmt(Math.min(...z.p.map(j=>M.D[i][j])))+' m')+row('Nearest mall',fmt(Math.min(...z.m.map(j=>M.D[i][j])))+' m'):'')+
+ '<hr><div class="row"><button class="primary" id="zoomSite">Focus site</button><button id="backbone">'+(view==='Protein'?'View city':'View backbone')+'</button></div>')
  $('site').value=i;$('site').onchange=e=>inspect(+e.target.value)
- $('zoomSite').onclick=()=>{focus.copy(view==='Protein'?ca[i]:positions[i]);if(view==='City')focus.y=home?stat.floors[i]*1.85:10;tarDist=195;tarPitch=.42;setOrbit(false);if(innerWidth<801)side.hidden=true}
+ $('zoomSite').onclick=()=>{focus.copy(view==='Protein'?ca[i]:positions[i]);if(view==='City')focus.y=home?stat.floors[i]*1.85:t==='Mall'?15:3;tarDist=156*Math.max(1,1.06/cam.aspect);tarPitch=.61;setOrbit(false);if(innerWidth<801)side.hidden=true}
  $('backbone').onclick=()=>{setView(view==='Protein'?'City':'Protein');if(innerWidth<801)side.hidden=true}
 }
 const optimum=M.evaluate(DATA.opt.balanced).score
@@ -154,7 +172,7 @@ function planner(){
  $('goal').value=mode
  function choose(k){mode=k;z=DATA.opt[k];rebuild();planner()}
  $('goal').onchange=e=>choose(e.target.value)
- function fill(){let i=+$('from').value;selected=i;mark();$('to').innerHTML=options((z.p.includes(i)?DATA.poolP:DATA.poolM).filter(j=>M.type(j,z)==='Apartments'))}
+ function fill(){let i=+$('from').value;selected=i;mark();$('to').innerHTML=options((z.p.includes(i)?DATA.poolP:DATA.poolM).filter(j=>M.type(j,z)==='Junction'))}
  $('from').onchange=fill;fill()
  $('to').onchange=()=>{selected=+$('to').value;mark()}
  $('move').onclick=()=>{let i=+$('from').value,j=+$('to').value
@@ -162,7 +180,14 @@ function planner(){
  $('undo').onclick=()=>choose('balanced')
 }
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v))
-$('pick').onclick=()=>inspect(selected<0?12:selected);$('plan').onclick=planner;$('methods').onclick=()=>$('guide').showModal()
+$('shuffle').onclick=()=>{
+ if(view!=='City')setView('City')
+ closePanel();drawAssignments();rebuild();setOrbit(false);reset()
+ $('shuffle').classList.add('on')
+ $('message').hidden=false
+ clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>{$('message').hidden=true;$('shuffle').classList.remove('on')},2100)
+}
+$('pick').onclick=()=>inspect(selected>=0&&designAt(selected)?selected:M.stops(z)[order.indexOf(0)]);$('plan').onclick=planner;$('methods').onclick=()=>$('guide').showModal()
 $('plus').onclick=()=>zoom(.77);$('minus').onclick=()=>zoom(1.3)
 $('reset').onclick=()=>{setOrbit(false);reset()};$('top').onclick=()=>{setOrbit(false);reset();tarPitch=1.5707;tarYaw=0}
 function zoom(f){tarDist=Math.min(3000,Math.max(54,tarDist*f))}
@@ -196,7 +221,7 @@ cv.onpointermove=e=>{
   hoverTime=performance.now()
   let i=hit(e.x,e.y),h=$('hover')
   cv.style.cursor=i===undefined?'grab':'pointer';h.style.display=i===undefined?'none':'block'
-  if(i!==undefined){h.textContent=label(i)+' · '+M.type(i,z);h.style.left=Math.min(innerWidth-193,e.x+13)+'px';h.style.top=Math.max(4,e.y-38)+'px'}
+  if(i!==undefined){h.textContent=(designAt(i)?.protein||label(i))+' · '+M.type(i,z);h.style.left=Math.max(0,Math.min(innerWidth-h.offsetWidth-8,e.x+13))+'px';h.style.top=Math.max(4,e.y-38)+'px'}
   return
  }
  pointers.set(e.pointerId,e)
