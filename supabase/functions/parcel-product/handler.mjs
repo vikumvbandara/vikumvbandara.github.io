@@ -33,7 +33,7 @@ function limited(request) {
   }
   return ++rate.count>20;
 }
-export async function handle(req,publicKey) {
+export async function handle(req,publicKey,credentials={}) {
   const origin=req.headers.get('origin');
   const headers={'Access-Control-Allow-Origin':site,'Access-Control-Allow-Methods':'GET, OPTIONS',
     'Access-Control-Allow-Headers':'authorization, apikey, content-type',
@@ -53,7 +53,10 @@ export async function handle(req,publicKey) {
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),6800);
   try{
-    const data=await readProduct(url,controller.signal,prefix);
+    if (item && (!credentials.id || !credentials.secret)) {
+      return send({manual:true,reason:'ebay_not_connected'});
+    }
+    const data=await readProduct(url,controller.signal,prefix,credentials);
     if (!data) return send({error:'listing_unavailable'},422);
     if (item){
       if(cache.size>=200) cache.delete(cache.keys().next().value);

@@ -13,31 +13,39 @@ export function listing(input) {
   return {id,variant,url:'https://www.ebay.com/itm/'+id+(variant?'?var='+variant:'')};
 }
 
-function decode(s) {
-  return (s||'').replace(/&#(x[0-9a-f]+|\d+);/gi,(_,code)=>{
-    const v=Number.parseInt(code.replace(/^x/i,''),/^x/i.test(code)?16:10);
-    return v>0 && v<=0x10ffff ? String.fromCodePoint(v) : ' ';
-  }).replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&nbsp;',' ').replaceAll('&amp;','&')
-    .replace(/\s+/g,' ').trim().replace(/\s*\|\s*eBay\s*$/i,'').trim();
+let cached;
+async function appToken({id,secret},signal) {
+  if (cached?.id===id && cached.until>Date.now()) return cached.token;
+  const response=await fetch('https://api.ebay.com/identity/v1/oauth2/token',{
+    method:'POST',signal,redirect:'error',
+    headers:{Authorization:'Basic '+btoa(id+':'+secret),'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({grant_type:'client_credentials',scope:'https://api.ebay.com/oauth/api_scope'})
+  });
+  if (!response.ok) throw Error('eBay authorization failed');
+  const {access_token:token,expires_in:ttl}=await response.json();
+  if (!token) throw Error('Missing eBay authorization');
+  cached={id,token,until:Date.now()+1000*(Number(ttl)-90)};
+  return token;
 }
-function field(html, name) {
-  const at=html.search(new RegExp('(?:class|data-testid)=["\']'+name+'(?:["\' ])','i'));
-  if(at<0) return '';
-  const part=html.slice(at,at+1500).split(/<\/(?:div|h1)>/i)[0];
-  return decode(('<div '+part).replace(/<[^>]+>/g,' '));
-}
-export function ebayDetails(html,data) {
-  const result={};
-  const title=decode(data.title)||field(html,'x-item-title__mainTitle');
-  if (!title || /^(eBay|pardon our interruption|access denied|security measure|robot check|captcha|checking your browser|page not found|something went wrong|verify yourself|just a moment|verify you are human|error page)(?:$|[.:! -])/i.test(title)) return null;
-  result.title=title.slice(0,150);
-  const display=field(html,'x-price-primary');
-  const quoted=display.match(/^(?:US\s*\$|USD\s*\$?)\s*([\d,]+(?:\.\d{1,2})?)(?![\d.])/i);
-  const price=Number(quoted?.[1].replaceAll(',',''));
-  if (/\bto\b|[-–—]\s*(?:US|\$)|(?:CAD|AUD|GBP|EUR|C |AU )\$?/i.test(display)) return result;
-  if (Number.isFinite(price) && price>0 && price<=1e7) result.priceUSD=price;
-  else if (data.priceUSD) result.priceUSD=data.priceUSD;
-  // eBay item specifics often describe the product itself, not a packed box.
-  if (data.weightKg && /"shippingWeight"\s*:/i.test(html)) result.weightKg=data.weightKg;
+
+export async function browseItem({id,variant},credentials,signal) {
+  if(!credentials?.id || !credentials?.secret) return null;
+  const token=await appToken(credentials,signal);
+  const url=new URL('https://api.ebay.com/buy/browse/v1/item/get_item_by_legacy_id');
+  url.searchParams.set('legacy_item_id',id);
+  if(variant) url.searchParams.set('legacy_variation_id',variant);
+  const response=await fetch(url,{signal,redirect:'error',headers:{
+    Authorization:'Bearer '+token,Accept:'application/json','X-EBAY-C-MARKETPLACE-ID':'EBAY_US'
+  }});
+  if(response.status===401) cached=null;
+  if(!response.ok) return null;
+  const item=await response.json();
+  if(typeof item.title!=='string'||!item.title.trim() || (item.legacyItemId && String(item.legacyItemId)!==id)) return null;
+  if(item.itemEndDate && Date.parse(item.itemEndDate)<Date.now()) return null;
+  const result={title:item.title.trim().slice(0,150)};
+  if(variant && item.itemId!=='v1|'+id+'|'+variant) return {...result,checkVariant:true};
+  const price=Number(item.price?.value);
+  if(item.price?.currency==='USD' && Number.isFinite(price) && price>0 && price<=1e7 &&
+     item.buyingOptions?.includes('FIXED_PRICE')) result.priceUSD=price;
   return result;
 }

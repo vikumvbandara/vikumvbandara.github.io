@@ -665,6 +665,11 @@ async function fetchProduct() {
     const headers=CONFIG.productPublicKey && endpoint.origin==='https://tmsamlowojaxdtkvtejx.supabase.co' ? {apikey:CONFIG.productPublicKey} : {};
     const data=await json(endpoint,controller,{headers});
     if(controller!==productController) return;
+    if(data.manual && link.ebay) {
+      feedback('eBay automatic lookup isn’t connected. Paste the listing title and price below.');
+      offerImport(link);
+      return;
+    }
     const title=typeof data.title==='string' && data.title.trim();
     const hasPrice=positive(data.priceUSD) && data.priceUSD<=1e7;
     const hasWeight=positive(data.weightKg) && data.weightKg<=100000;

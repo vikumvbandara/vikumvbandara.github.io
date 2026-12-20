@@ -1,4 +1,4 @@
-import {listing, ebayDetails} from "./ebay.mjs";
+import {listing, browseItem} from "./ebay.mjs";
 // Accept only explicit storefront hosts. Check each redirect before contacting it.
 const stores = ["amazon.com", "bestbuy.com", "ebay.com", "target.com", "walmart.com",
   "newegg.com", "bhphotovideo.com", "apple.com", "costco.com", "homedepot.com"];
@@ -102,12 +102,11 @@ export function metadata(html) {
   return Object.keys(result).length ? result : null;
 }
 
-export async function readProduct(raw, signal, readText) {
-  const initial = listing(raw);
+export async function readProduct(raw, signal, readText, credentials={}) {
   let url = safeURL(raw);
   for (let hop = 0; url && hop <= 3; hop++) {
     const item = listing(url.href);
-    if (initial && (item?.id !== initial.id || item?.variant !== initial.variant)) return null;
+    if (item) return browseItem(item, credentials, signal);
     const response = await fetch(url, {signal, redirect: "manual", headers: {Accept:"text/html"}});
     if (response.status >= 300 && response.status < 400) {
       await response.body?.cancel();
@@ -115,16 +114,7 @@ export async function readProduct(raw, signal, readText) {
       continue;
     }
     if (!response.ok || !/^text\/html\b/i.test(response.headers.get("Content-Type") || "")) return null;
-    const html=await readText(response, 4 * 1024 * 1024);
-    const data=metadata(html) || {};
-    if (!item) return Object.keys(data).length ? data : null;
-    const result=ebayDetails(html,data);
-    if (result && item.variant) {
-      // The default displayed price can belong to a different variation.
-      delete result.priceUSD;
-      result.checkVariant=true;
-    }
-    return result;
+    return metadata(await readText(response, 4 * 1024 * 1024));
   }
   return null;
 }
