@@ -625,13 +625,22 @@ function offerImport(link) {
 $('readListing').addEventListener('click',()=>{
   const lines=value('listingText').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const usd=/(?:^|\s)(?:US\s*\$|USD\s*\$?|\$)\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?![\d.,])/ig;
-  const matches=lines.flatMap(line=>/\b(?:shipping|postage|delivery|discount|tax|save|was|approx(?:imately)?|CAD|AUD|EUR|GBP|LKR)\b|(?:^|\s)(?:AU|C|CA)\s*\$/i.test(line)?[]:[...line.matchAll(usd)]);
+  const extra=/^(?:shipping|postage|delivery|discount|tax|save|was|approx(?:imately)?|returns|condition)\b/i;
+  const content=lines.filter(line=>!extra.test(line));
+  const matches=content.flatMap(line=>[...line.matchAll(usd)]);
   const price=Number(matches[0]?.[1].replaceAll(',',''));
-  if(matches.length!==1 || !positive(price) || price>1e7){
-    feedback('Paste a single USD item price and title. Leave out shipping and discounts.',true);
+  const line=matches[0]?.input||'';
+  const before=line.slice(0,matches[0]?.index).trim();
+  const after=line.slice((matches[0]?.index||0)+(matches[0]?.[0].length||0)).trim();
+  const ambiguous=/\b(?:[A-Z]{1,3}|from|starting at|to|approx(?:imately)?)$/i.test(before) && matches[0]?.[0].trim().startsWith('$');
+  const incomplete=/(?:\b(?:from|starting at|monthly|payments?|installments?|per month|per week|bid|bids|financing|shipping)\b|\/\s*(?:mo|month|wk|week)\b)/i.test(line);
+  if(matches.length!==1 || !positive(price) || price>1e7 || ambiguous || incomplete ||
+     (after && !/^USD$/i.test(after)) || /(?:\$|\b(?:CAD|AUD|HKD|NZD|GBP|LKR|EUR)\b)/i.test(before)){
+    feedback('Paste one full USD price on its own line, with the item title above or below it.',true);
     return;
   }
-  const title=lines[0].replace(usd,'').replace(/(?:\s*\|\s*eBay|[\s:–—-]+)$/i,'').trim();
+  const title=content.map(x=>x===line?before:x).map(x=>x.replace(/(?:\s*\|\s*eBay|[\s:–—-]+)$/i,'').trim())
+    .find(x=>x && !/^(?:price|item price|buy it now|title|US|USD|https?:\/\/.*)$/i.test(x));
   if(title){$('title').value=title.slice(0,150);autofilled.add('title');$('url').setCustomValidity('');}
   $('price').value=(cents(price)/100).toFixed(2);
   autofilled.add('price');

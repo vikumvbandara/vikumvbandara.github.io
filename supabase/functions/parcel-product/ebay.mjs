@@ -43,6 +43,8 @@ export async function browseItem({id,variant},credentials,signal) {
   if(typeof item.title!=='string'||!item.title.trim() || (item.legacyItemId && String(item.legacyItemId)!==id)) return null;
   if(item.itemEndDate && Date.parse(item.itemEndDate)<Date.now()) return null;
   const result={title:item.title.trim().slice(0,150)};
+  if(item.estimatedAvailabilities?.length && item.estimatedAvailabilities.every(
+    status=>status.estimatedAvailabilityStatus==='OUT_OF_STOCK')) return null;
   if(variant && item.itemId!=='v1|'+id+'|'+variant) return {...result,checkVariant:true};
   const price=Number(item.price?.value);
   if(item.price?.currency==='USD' && Number.isFinite(price) && price>0 && price<=1e7 &&
