@@ -3,13 +3,19 @@
 const figure = document.querySelector('#nl-scene');
 const stage = figure.querySelector('.nl-stage');
 const controls = figure.querySelector('.nl-controls');
-const backup = stage.firstElementChild;
 function fallback() {
   controls.hidden = true;
-  stage.replaceChildren(backup);
-  figure.querySelector('figcaption').textContent = 'Static view of the 18-card starting position. Use the interactive lab above to follow card 1.';
+  const message = document.createElement('p');
+  message.textContent = 'The 3D model is unavailable in this browser. ';
+  const link = document.createElement('a');
+  link.href = '#experiment';
+  link.textContent = 'Follow card 1 in the 2D lab.';
+  message.append(link);
+  stage.replaceChildren(message);
+  figure.querySelector('figcaption').hidden = true;
 }
 async function openScene() {
+  stage.querySelector('p').textContent = 'Loading the 3D model…';
   const [frames] = await Promise.all([
     fetch('moves.json').then(r=>r.json()),
     new Promise((resolve,reject)=>{

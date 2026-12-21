@@ -11,9 +11,6 @@
 #main .nf li { margin-top: 0; }
 .nl-jump { display: flex; gap: 7px 22px; flex-wrap: wrap; font-size: 14px; }
 .nl-intro { font: 500 clamp(20px, 2.5vw, 27px)/1.4 Georgia, serif; margin: 26px 0 16px; }
-.nl-cover { margin: 0 0 36px; }
-#main .nl-cover img { width: 100%; border-radius: 9px; margin: 0; }
-.nl-cover figcaption { color: var(--muted); font: 14px/1.55 system-ui,sans-serif; margin-top: 9px; }
 #nl-frame { display: block; width: 100%; border: 0; border-radius: 10px; color-scheme: light; background: #fbf8f0; }
 #main .nl-out { font-size: 14px; margin-top: 9px; }
 #main .nl-sum { font: 16px/1.9 ui-monospace, monospace; background: var(--surface); padding: .9em 1em; border-left: 3px solid var(--link); }
@@ -33,11 +30,12 @@
 }
 @media print {
   .nl-jump, #nl-frame, .nl-out { display: none; }
-  .nf, .nl-cover, .nl-math { break-inside: avoid; }
+  .nf, .nl-math { break-inside: avoid; }
 }
 .nl-scene { margin: 22px 0; }
-.nl-stage { border-radius: 10px; background: #092633; overflow: hidden; }
-#main .nl-stage img, .nl-stage canvas { display: block; margin: 0; width: 100%; height: auto; }
+.nl-stage { border-radius: 10px; background: var(--surface); overflow: hidden; }
+.nl-stage p { margin: 0; padding: 1em; color: var(--muted); }
+.nl-stage canvas { display: block; margin: 0; width: 100%; height: auto; }
 .nl-controls:not([hidden]), .nl-controls div, .nl-controls label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .nl-controls { padding-block: 15px; justify-content: space-between; }
 .nl-controls output, .nl-controls label { font: 600 14px system-ui,sans-serif; }

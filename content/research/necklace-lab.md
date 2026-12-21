@@ -8,16 +8,12 @@ necklace: true
 <nav class="nl-jump" aria-label="Necklace Lab sections">
 <a href="../">Bulgarian solitaire article</a>
 <a href="#experiment">Try the lab</a>
+<a href="#model">3D model</a>
 <a href="#proof">Mathematics</a>
 <a href="#resources">PDF and code</a>
 </nav>
 
 <div class="nl-intro">When the piles look the same again, is every card back where it started?</div>
-
-<figure class="nl-cover">
-<img src="tabletop.webp" width="2000" height="800" alt="Eighteen cards in five stacks beside a ten-point circle. The highlighted bottom card corresponds to a gold chord.">
-<figcaption>The 18-card puzzle in two views. The gold line on the right represents the highlighted card on the left. <a href="#model">Explore the 3D model</a>.</figcaption>
-</figure>
 
 ## Start with five cards
 
@@ -115,6 +111,6 @@ The [original article](../) by Vikum Bandara and Svetlana Poznanović proves the
 - [Unreal Engine 5 project](NecklaceLab-UE5.zip) · C++ source for the 18-card scene
 - [Bulgarian solitaire with distinguishable cells](https://arxiv.org/abs/2611.10437) · Original preprint
 
-The cover illustration was rendered in Blender. The interactive 3D view runs in WebGL with card positions exported from the C++ project. The Unreal Engine 5.5 scene is available as source and still needs a native build and visual check.
+The interactive 3D view runs in WebGL with card positions exported from the C++ project. The Unreal Engine 5.5 scene is available as source and still needs a native build and visual check.
 
 [Home](/) · [Bulgarian solitaire](../) · [Return to the experiment](#experiment)
