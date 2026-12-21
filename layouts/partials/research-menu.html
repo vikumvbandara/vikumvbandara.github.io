@@ -3,7 +3,13 @@
   <div class="nav-submenu-links">
     <a href="{{ if .IsHome }}#research{{ else }}{{ "about/#research" | relURL }}{{ end }}">Overview</a>
     <a href="{{ "research/collatz-conjecture/" | relURL }}"{{ if eq .RelPermalink ("research/collatz-conjecture/" | relURL) }} aria-current="page"{{ end }}>Collatz conjecture</a>
-    <a href="{{ "research/bulgarian-solitaire/" | relURL }}"{{ if eq .RelPermalink ("research/bulgarian-solitaire/" | relURL) }} aria-current="page"{{ end }}>Bulgarian solitaire</a>
+    <details class="solitaire-menu">
+      <summary>Bulgarian solitaire</summary>
+      <div class="nav-submenu-links">
+        <a href="{{ "research/bulgarian-solitaire/" | relURL }}"{{ if eq .RelPermalink ("research/bulgarian-solitaire/" | relURL) }} aria-current="page"{{ end }}>Research article</a>
+        <a href="{{ "research/bulgarian-solitaire/necklace-lab/" | relURL }}"{{ if eq .RelPermalink ("research/bulgarian-solitaire/necklace-lab/" | relURL) }} aria-current="page"{{ end }}>Necklace Lab</a>
+      </div>
+    </details>
     <a href="{{ "research/protein-geometry-urban-comfort/" | relURL }}"{{ if eq .RelPermalink ("research/protein-geometry-urban-comfort/" | relURL) }} aria-current="page"{{ end }}>Protein Geometry and Urban Design</a>
     <a href="{{ "protein-city/" | relURL }}">Protein City</a>
   </div>

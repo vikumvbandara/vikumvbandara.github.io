@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Necklace Lab · Bulgarian solitaire</title>
+<style>
+:root{--ink:#321e3d;--orange:#b74410;--teal:#096f69;--paper:#fbf8f0;--line:#ded9d0;--muted:#665f67}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1070px;margin:auto;padding:26px 32px 38px}h1,h2,p{margin:0}h1{font:700 clamp(34px,4vw,51px)/1.1 Georgia,serif;letter-spacing:-1.6px}h2{font-size:18px;letter-spacing:-.35px}
+small,.sub{font-size:14px;color:var(--muted)}.tag{font-size:11px;font-weight:750;letter-spacing:1.8px;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.row,header,.controls,.stats,.leg{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,.controls{justify-content:space-between}
+header p{margin-top:8px;color:var(--muted)}button,select{color:var(--ink);border:1px solid #cfc9c1;border-radius:8px;background:#fffefa;padding:10px 14px;min-height:44px;font:650 14px system-ui;cursor:pointer;transition:background .15s}
+button:hover,select:hover{background:#efece7}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+button.strong{color:white;background:var(--ink);border-color:var(--ink)}button.strong:hover{background:#523960}
+.choose{justify-content:space-between;gap:4px}.set{padding:18px 0 13px;margin-top:22px;border-top:1px solid var(--line)}
+#patterns{gap:7px;margin:10px 0 8px}#patterns button{padding:10px;display:flex;align-items:center;gap:4px}
+#patterns button[aria-pressed=true]{background:#e0f0ea;border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.bead{display:inline-block;width:13px;height:13px;border-radius:50%;border:1.4px solid #938d91;vertical-align:middle}
+.full{background:var(--teal);border-color:var(--teal)}
+.stats{display:grid;grid-template-columns:1.5fr 1.2fr 1fr 1fr;border-block:1px solid var(--line);padding:13px 0;margin:5px 0 18px}
+.stats div{padding-left:18px;border-left:1px solid var(--line)}.stats div:first-child{padding:0;border:0}
+.stats strong{display:block;font:700 26px/1.2 Georgia,serif}.stats strong:last-child{color:var(--teal)}
+.stats div:last-child strong{color:var(--orange)}.stats small{font-size:13px;display:block;margin-bottom:3px}
+.controls{margin-bottom:12px}.controls strong{font-variant-numeric:tabular-nums}.controls .row{gap:6px}
+.frame{background:#fffefa;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.plots{display:grid;grid-template-columns:1fr 1fr}.plot{min-width:0;padding:16px 16px 9px;text-align:center}.plot+.plot{border-left:1px solid var(--line)}
+svg{display:block;width:100%;max-width:355px;margin:3px auto;font-family:system-ui,sans-serif;font-weight:600}
+svg text{pointer-events:none;user-select:none}g[role=button]{cursor:pointer;outline:none}g[role=button]:hover rect,g[role=button]:focus-visible rect{stroke:var(--orange);stroke-width:2.4}
+.leg{gap:11px;justify-content:center;font-size:13px;padding:11px 5px;border-top:1px solid var(--line)}
+.dot{display:inline-block;height:10px;width:10px;border-radius:2px;margin-right:5px}
+#status{background:#f0ebe4;text-align:center;padding:12px 14px;font-size:15px}#status b{color:var(--orange)}
+#reading{margin:13px 0;font-size:15px;line-height:1.55}
+details{border-top:1px solid var(--line);padding:12px 0;margin-top:14px}summary{font-weight:650;cursor:pointer;color:var(--teal)}
+details p{font-size:15px;max-width:760px;margin-top:12px}math,.math{font:italic 18px Georgia,serif}
+footer{margin-top:8px;color:var(--muted);font-size:12px}a{color:var(--teal)}
+@media(max-width:720px){main{padding:18px 15px}header{gap:14px}.stats{grid-template-columns:1fr 1fr;row-gap:14px}.stats div:nth-child(3){border:0;padding-left:0}.stats strong{font-size:23px}.controls{gap:8px}.set{margin-top:14px}#patterns button{padding:8px;gap:3px}.bead{width:12px;height:12px}.controls button{padding:8px 11px}.plot{padding:13px 3px 7px}.plot h2{font-size:16px}.plot p{font-size:12px}.leg{gap:7px;font-size:12px}header p{font-size:15px}}
+@media(max-width:560px){.plots{grid-template-columns:1fr}.plot+.plot{border:0;border-top:1px solid var(--line)}svg{max-width:263px;margin:0 auto}.plot{padding:8px 2px 6px}.choose{display:block}.choose #shuffle{margin-bottom:6px}.controls{position:sticky;top:0;background:var(--paper);z-index:2;padding:7px 0}.controls button{font-size:13px;padding:6px 9px}.controls .row{gap:5px}.controls strong{font-size:14px}.controls{margin-bottom:6px}#shuffle{min-height:37px;padding:6px 9px}.stats{margin-bottom:2px}.plot p{font-size:13px}}
+.back{margin-bottom:22px;font-size:14px}
+.embedded .back,.embedded header>div,.embedded footer{display:none}
+.embedded .set{padding-top:6px;margin-top:0;border-top:0}
+.embedded header{float:right;position:relative;z-index:1}
+.embedded .choose{clear:both;padding-top:5px}
+.embedded main{padding:22px}
+.embedded .controls{position:static}
+@media(max-width:650px){.embedded header{float:none;margin-bottom:10px}.embedded main{padding:13px}.embedded .set{padding-top:0}}
+@media(max-width:360px){#patterns button{padding:7px}.stats small{font-size:12px}.controls .row{flex-wrap:wrap}#patterns .bead{width:10px;height:10px}}
+</style></head>
+<body><main>
+<script>if(window.self!==window.top)document.body.classList.add('embedded')</script>
+<nav class="back"><a href="/">Home</a> · <a href="./">Back to the walkthrough</a></nav>
+<header><div><div class="tag">Bulgarian solitaire · T₂</div><h1>Necklace Lab</h1><p>Change the necklace. Follow one card through a full turn.</p></div>
+<label><span class="sub">Example</span> <select id="size"><option>5 cards</option><option selected>8 cards</option><option>18 cards</option><option>19 cards</option><option>31 cards</option></select></label></header>
+<section class="set"><h2 id="prompt">Choose a necklace</h2><div class="row choose"><div id="patterns" class="row"></div><button id="shuffle">Shuffle labels</button></div>
+<p class="sub"><i class="bead full"></i> Extra cell &nbsp; <i class="bead"></i> Gap &nbsp; · &nbsp; Rotations count as one necklace. Shuffling keeps the starting shape.</p></section>
+<div class="stats"><div><small>Cycle lengths after <span id="sweep"></span> moves</small><strong id="cycles"></strong></div><div><small>Fixed after a sweep</small><strong id="fixed"></strong></div><div><small>Shape period</small><strong id="shape"></strong></div><div><small>Labeled period</small><strong id="period"></strong></div></div>
+<div class="controls"><strong id="time"></strong><div class="row"><button id="reset">Reset</button><button id="play">Play</button><button id="step">+1 move</button><button id="turn" class="strong"></button></div></div>
+<section class="frame">
+<div class="plots">
+<div class="plot"><h2>Card positions</h2><p class="sub">Choose a card to track it.</p><svg id="cards" viewBox="0 0 320 308" aria-label="Selectable Ferrers diagram"></svg></div>
+<div class="plot"><h2 id="polytitle"></h2><p id="hint" class="sub"></p><svg id="polygon" viewBox="0 0 320 308" role="img" aria-label="Chord corresponding to the selected card"></svg></div>
+</div>
+<div class="leg" id="key"></div><div id="status" aria-live="polite"></div></section>
+<p id="reading"></p>
+<details><summary>How do the cards become chords?</summary>
+<p>Write <i>N</i> for the number of slots, <i>k</i> for the extra cells and <i>g = N − k</i> for the gaps. Read the outer diagonal from the top left to the bottom right. Let <i>R(x)</i> count the extra cells among the first <i>x</i> slots.</p>
+<p>For a card in column <i>a</i> and row <i>q</i> counted from the bottom, set <i>b = N + 1 − q</i>. If either slot <i>a</i> or <i>b</i> is filled, draw a chord on <i>H = N + g + 1</i> vertices. Number the vertices clockwise from zero. Its endpoints, modulo <i>H</i>, are</p>
+<p class="math">u = a + b − R(b)<br>v = a + b + g − R(a − 1).</p>
+<p>Each move collects the bottom cards left to right and stacks them in reverse order, bottom to top. The new pile comes first. Each colored chord rotates one vertex clockwise if the last slot is filled and two if it is empty. In one sweep the total is <i>N + g = H − 1</i>, equivalent to one vertex counterclockwise.</p>
+<p>When both endpoints are gaps, the card represents their two ranks among the gaps. A move advances both ranks by one if the last slot is empty. Over a sweep the ranks make one complete turn, so these cards return to their starting cells.</p>
+<p>The periods above come from running the labeled game until it returns exactly. Changing the necklace restarts the game with a fresh numbering by columns. Shuffle labels randomly reassigns the numbers on the starting shape and recomputes the period. Reset restores the current starting labels. A sweep always means <i>N</i> moves, even when the shape returns sooner.</p>
+</details>
+<footer>Based on Bandara and Poznanović, <a href="https://arxiv.org/abs/2611.10437">Bulgarian solitaire with distinguishable cells</a>, §§4–5. The polygon construction is a further interpretation of the return map.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), ink='#321e3d',orange='#b74410',teal='#096f69',gray='#716e75';
+const colors=[teal,'#71438b','#315b94'], lights=['#d0eae5','#eadff1','#dfebfa'];
+let n,N,k,g,H,initial,seed,board,selected,t,clock=null,period,ell,words;
+const rotate=s=>s.slice(-1)+s.slice(0,-1);
+function necklaces(){
+ const result=[];
+ for(let i=(1<<N)-1;i>=0;i--){
+  const s=i.toString(2).padStart(N,'0');
+  if(s.split('1').length!==k+1)continue;
+  let v=rotate(s);while(v<s)v=rotate(v);
+  if(v===s)result.push(s);
+ }
+ return result;
+}
+function setup(){
+ pause();n=parseInt($('size').value);N=1;
+ while(N*(N+1)/2<=n)N++;
+ k=n-N*(N-1)/2;g=N-k;H=N+g+1;words=necklaces();
+ $('prompt').textContent='Choose a necklace · '+k+' of '+N+' slots filled';
+ $('patterns').innerHTML=words.map((s,i)=>'<button aria-label="Pattern '+s+'" title="'+s+'">'+[...s].map(z=>'<i class="bead '+(z==='1'?'full':'')+'"></i>').join('')+'</button>').join('');
+ [...$('patterns').children].forEach((b,i)=>b.onclick=()=>choose(i));
+ $('sweep').textContent=N;$('turn').textContent='+'+N+' moves';
+ choose(0);
+}
+function start(s){
+ let id=0;
+ return {s,p:[...s].map((z,i)=>Array.from({length:N-1-i+Number(z)},()=>++id)).filter(x=>x.length)};
+}
+function move(B){
+ const p=B.p, top=p.map(x=>x[0]).reverse();
+ return {s:rotate(B.s),p:[top,...p.map(x=>x.slice(1)).filter(x=>x.length)]};
+}
+function cards(B){
+ const R=[0];for(let z of B.s)R.push(R.at(-1)+Number(z));
+ return B.p.flatMap((col,i)=>col.map((id,j)=>{
+  const a=i+1,b=N-j,blank=B.s[a-1]==='0'&&B.s[b-1]==='0';
+  const u=blank?a-R[a]-1:(a+b-R[b])%H,v=blank?b-R[b]-1:(a+b+g-R[a-1])%H;
+  const d=Math.min(Math.abs(v-u),H-Math.abs(v-u)),c=blank?-1:d-g-1;
+  return {id,a,b,u,v,d,c};
+ }));
+}
+function choose(i,shuffle=false){
+ pause();initial=words[i];t=0;board=start(initial);
+ if(shuffle){
+  const ids=board.p.flat();
+  for(let z=ids.length-1;z>0;z--){
+   const j=Math.floor(Math.random()*(z+1));
+   [ids[z],ids[j]]=[ids[j],ids[z]];
+  }
+  board.p=board.p.map(col=>col.map(()=>ids.pop()));
+ }
+ seed=board;
+ if(!shuffle)selected=cards(board).find(x=>x.c===0).id;
+ [...$('patterns').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ let tmp=board;period=0;ell=0;
+ do{tmp=move(tmp);period++;if(!ell&&tmp.s===initial)ell=period}while(JSON.stringify(tmp)!==JSON.stringify(board));
+ $('period').textContent=period;$('shape').textContent=ell;
+ const list=cards(board),lens=colors.map((_,i)=>list.filter(x=>x.c===i).length).filter(Boolean);
+ $('cycles').textContent=lens.join(' + ');$('fixed').textContent=list.filter(x=>x.c===-1).length;
+ $('key').innerHTML=[...lens.map((l,i)=>[colors[i],l+'-cycle']),...(g>1?[[gray,'Fixed after '+N]]:[]),[orange,'Selected']].map(([c,s])=>'<span><i class="dot" style="background:'+c+'"></i>'+s+'</span>').join('');
+ $('reading').innerHTML=({5:'Press <b>+3 moves</b> five times. The heights repeat at each click. With the original labels, card 1 starts in the same position as A in the example and needs all five clicks to return.',18:'Try the alternating necklace. Its shape returns after only <b>2 moves</b>, yet all four necklaces need <b>60 moves</b> to restore every label.',19:'Compare the two gaps. Opposite gaps exchange places after three moves, and the only gap pair stays the same. The labeled period falls from <b>54 to 27</b>.',8:'The two necklaces each have one seven-cycle after four moves. Opposite gaps halve the labeled period from <b>28 to 14</b>.',31:'Every arrangement gives a <b>14-cycle</b>, a <b>7-cycle</b> of diameters, and ten fixed cards after eight moves. Look for the diameters by selecting a purple card.'})[n];
+ draw();
+}
+function draw(how=0,delta=0){
+ const list=cards(board),card=list.find(q=>q.id===selected),blank=card.c===-1;
+ const sz=286/N,mid=(z)=>17+(z-.5)*sz,ypos=z=>11+(z-.5)*sz;
+ let view='';
+ for(let i=1;i<=N;i++)if(board.s[i-1]==='0')view+='<rect x="'+(mid(i)-sz/2+2)+'" y="'+(ypos(i)-sz/2+2)+'" width="'+(sz-4)+'" height="'+(sz-4)+'" rx="4" stroke="#b4aba8" stroke-dasharray="4 3" fill="none"/>';
+ for(let q of list){
+  const on=q.id===selected;
+  const bg=on?orange:q.c<0?'#edeae5':lights[q.c],fg=on?'white':q.c<0?gray:colors[q.c];
+  view+='<g transform="translate('+mid(q.a)+' '+ypos(q.b)+')" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="Card '+q.id+'" data-id="'+q.id+'"><rect x="'+(-sz/2+1.4)+'" y="'+(-sz/2+1.4)+'" width="'+(sz-2.8)+'" height="'+(sz-2.8)+'" rx="5" fill="'+bg+'"/><text y=".34em" font-size="'+Math.min(sz*.46,21)+'" text-anchor="middle" fill="'+fg+'">'+q.id+'</text></g>';
+ }
+ $('cards').innerHTML=view;
+ $('time').textContent='Move '+t+' of '+period;
+ const M=blank?g:H;
+ $('polytitle').textContent=blank?'Gap ranks · '+g+' gaps':'Chord rotation · '+H+' vertices';
+ $('hint').textContent=blank?'The pair returns after each sweep.':'Faint lines show the same color cycle.';
+ const point=(i,r)=>[160+r*Math.sin(2*Math.PI*i/M),154-r*Math.cos(2*Math.PI*i/M)];
+ const line=(q,c,w,alpha)=>{const [x,y]=point(q.u,119),[z,h]=point(q.v,119);return '<line x1="'+x+'" y1="'+y+'" x2="'+z+'" y2="'+h+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+alpha+'" stroke-linecap="round"/>'};
+ let poly='<circle cx="160" cy="154" r="119" stroke="#c3b9b5" stroke-width="1.5" fill="none"/>';
+ if(!blank)poly+=list.filter(q=>q.c===card.c).map(q=>line(q,colors[q.c],1.75,.44)).join('');
+ for(let i=0;i<M;i++){const [x,y]=point(i,119),[z,h]=point(i,139);poly+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+ink+'"/><text text-anchor="middle" x="'+z+'" y="'+(h+5)+'" fill="'+ink+'" font-size="14">'+(i+(blank?1:0))+'</text>'}
+ poly+='<g id="active">'+line(card,orange,4.3,1)+[card.u,card.v].map(i=>{const [x,y]=point(i,119);return '<circle cx="'+x+'" cy="'+y+'" r="7" stroke="white" stroke-width="1.5" fill="'+orange+'"/>'}).join('')+'</g>';
+ $('polygon').innerHTML=poly;
+ const advance=how===N?(blank?0:-1):how===1?(blank?delta:1+delta):0;
+ if(advance&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&$('active').animate){
+  $('active').style.transformOrigin='160px 154px';
+  $('active').animate([{transform:'rotate('+(-360*advance/M)+'deg)'},{transform:'rotate(0deg)'}],{duration:330,easing:'ease-out'});
+ }
+ const pair=[card.u,card.v].map(z=>z+(blank?1:0)).sort((a,b)=>a-b);
+ const desc=blank?'Gap pair '+pair.join(' and '):'Chord '+pair.join('–')+' · Distance '+card.d;
+ const info=how===N?(blank?'Same gap pair':'One vertex counterclockwise'):how===1?(advance===0?'Same gap ranks':advance===1?'One vertex clockwise':'Two vertices clockwise'):'Column '+card.a+', row '+(N+1-card.b);
+ $('status').innerHTML='<b>Card '+selected+'</b> &nbsp;·&nbsp; '+desc+' &nbsp;·&nbsp; <span style="display:inline-block">'+info+'</span>';
+}
+function advance(how){const delta=Number(board.s.at(-1)==='0');for(let i=0;i<how;i++){board=move(board);t++}if(t>=period){if(t===period)pause();else t%=period}draw(how,delta)}
+function pause(){clearInterval(clock);clock=null;$('play').textContent='Play'}
+function pick(e){
+ const item=e.target.closest('[data-id]');if(!item)return;
+ pause();selected=Number(item.dataset.id);draw();
+ if(e.type==='keydown')$('cards').querySelector('[data-id="'+selected+'"]').focus();
+}
+$('cards').onclick=pick;
+$('cards').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
+$('play').onclick=()=>{if(clock)return pause();$('play').textContent='Pause';clock=setInterval(()=>advance(1),820)};
+$('shuffle').onclick=()=>choose(words.indexOf(initial),true);
+$('reset').onclick=()=>{pause();board=seed;t=0;draw()};
+$('step').onclick=()=>{pause();advance(1)};
+$('turn').onclick=()=>{pause();advance(N)};
+$('size').onchange=setup;setup();
+</script></body></html>

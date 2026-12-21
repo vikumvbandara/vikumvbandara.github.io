@@ -120,7 +120,15 @@ strong { font-weight: 700; }
   .site-footer { padding-bottom: 0; }
 }
 
-.nav-submenu { position: relative; }
+.nav-submenu { position: relative; min-width: 0; }
+.solitaire-menu > summary { padding: 4px 0; }
+.solitaire-menu > summary::after { content: "▸"; display: inline-block; margin-left: .6em; }
+.solitaire-menu[open] > summary::after { transform: rotate(90deg); }
+.solitaire-menu > .nav-submenu-links { margin: 2px 0 6px 8px; }
+@media (max-width: 420px) {
+  .site-nav, .nav-submenu { max-width: 100%; }
+  .site-nav .nav-submenu-links a { white-space: normal; }
+}
 .nav-submenu summary { color: var(--muted); cursor: pointer; list-style: none; }
 .nav-submenu summary::-webkit-details-marker { display: none; }
 .nav-submenu summary:hover { color: var(--foreground); text-decoration: underline; }

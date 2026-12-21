@@ -1,0 +1,17 @@
+<figure class="nl-scene" id="nl-scene">
+  <div class="nl-stage">
+    <img src="tabletop.webp" alt="The initial five stacks and highlighted diagonal from mark zero to four." loading="lazy">
+  </div>
+  <div class="nl-controls" hidden>
+    <output aria-live="polite"></output>
+    <div>
+      <button type="button" data-move="0">Reset</button>
+      <button type="button" data-move="-1">Back</button>
+      <button type="button" data-move="1">+1 move</button>
+      <button type="button" data-move="6">+6 moves</button>
+    </div>
+    <label>View angle <input type="range" min="0" max="48" value="27" aria-label="Tilt the 3D board in degrees"></label>
+  </div>
+  <figcaption>The browser view uses the same C++ model as the <a href="NecklaceLab-UE5.zip">Unreal Engine 5 project</a>. The gold tile is card 1. The pale tiles represent pairs of gaps.</figcaption>
+</figure>
+<script type="module" src="/js/necklace-scene.js"></script>

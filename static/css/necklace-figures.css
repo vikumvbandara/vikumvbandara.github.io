@@ -1,0 +1,82 @@
+/* Static diagrams share the main site's theme and remain usable without scripts. */
+.nf {
+  --nf-teal: light-dark(#00736e, #5ed3be);
+  --nf-purple: light-dark(#6b48a4, #c4a6ff);
+  --nf-gold: light-dark(#bc5006, #ffab59);
+  margin: 1.6rem 0;
+  padding: clamp(13px, 2.8vw, 28px);
+  color: var(--foreground);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: .55rem;
+  text-align: center;
+  font: 15px/1.4 system-ui, sans-serif;
+}
+.nf ol, .nf-duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 21px 10px;
+}
+.nf ol { margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nf strong { display: block; font-size: clamp(13px, 2.4vw, 16px); line-height: 1.4; color: inherit; }
+.nf-height { display: block; font: 14px/1.5 ui-monospace, monospace; }
+.nf figcaption {
+  text-align: left;
+  color: var(--muted);
+  border-top: 1px solid var(--rule);
+  padding-top: .85rem;
+  margin-top: 1.2rem;
+  font: 14px/1.55 system-ui, sans-serif;
+}
+.nf svg { display: block; width: 100%; margin: .65rem auto; }
+.nf svg text { font: 650 16px system-ui, sans-serif; text-anchor: middle; }
+.nf-eight svg { max-width: 374px; }
+.nf-clock svg { max-width: 237px; }
+.nf-board {
+  --unit: clamp(29px, 5vw, 41px);
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  align-items: end;
+  height: calc(3 * var(--unit) + 12px);
+  margin: .9rem auto 1.1rem;
+}
+.nf-pile { display: flex; flex-direction: column-reverse; gap: 6px; }
+.nf-pile span {
+  display: grid;
+  place-items: center;
+  width: var(--unit);
+  height: var(--unit);
+  border: 1px solid #9aaebb;
+  border-radius: 15%;
+  background: linear-gradient(145deg, #fcfefe, #d1dfe8);
+  box-shadow: inset 0 1px #fff, 0 3px #8298a9, 0 5px 6px #22394822;
+  color: #233d53;
+  font: 750 calc(.5 * var(--unit))/1 ui-monospace, monospace;
+}
+.nf-pile .nf-track {
+  color: #502002;
+  border-color: #c2530c;
+  background: linear-gradient(145deg, #ffcf72, #ff8d34);
+  box-shadow: inset 0 1px #ffe8af, 0 3px #a04408, 0 5px 6px #57230d24;
+}
+.nf-start li { position: relative; }
+.nf-start li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  inset: 45% -14px auto auto;
+  color: var(--muted);
+  line-height: 1;
+  font-size: 20px;
+}
+@media (max-width: 705px) {
+  .nf-eight .nf-duo { grid-template-columns: 1fr; }
+  .nf-eight .nf-duo > div + div { border-top: 1px solid var(--rule); padding-top: 18px; }
+  .nf ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nf-start li:nth-child(2)::after { display: none; }
+  .nf-board { --unit: clamp(27px, 8vw, 40px); }
+}
+@media (max-width: 420px) {
+  .nf-height { font-size: 12px; }
+  .nf-clock svg text { font-size: 19px; }
+}

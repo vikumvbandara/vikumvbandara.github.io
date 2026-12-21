@@ -1,0 +1,20 @@
+<figure class="nf nf-start" aria-label="Five cards through three moves">
+  <ol>
+    {{- range $i, $piles := slice (slice "ABC" "D" "E") (slice "EDA" "BC") (slice "BE" "DA" "C") (slice "CDB" "E" "A") }}
+    <li>
+      <strong>{{ if eq $i 0 }}Start{{ else }}Move {{ $i }}{{ end }}</strong>
+      <div class="nf-board" role="img" aria-label="Stacks from bottom to top, {{ delimit $piles ", " }}">
+        {{- range $piles }}
+        <div class="nf-pile">
+          {{- range split . "" }}
+          <span{{ if eq . "A" }} class="nf-track"{{ end }}>{{ . }}</span>
+          {{- end }}
+        </div>
+        {{- end }}
+      </div>
+      <span class="nf-height">Heights {{ range $j, $p := $piles }}{{ if $j }}, {{ end }}{{ len $p }}{{ end }}</span>
+    </li>
+    {{- end }}
+  </ol>
+  <figcaption>Read each stack from bottom to top. Compare the position of A at the start and after move 3.</figcaption>
+</figure>

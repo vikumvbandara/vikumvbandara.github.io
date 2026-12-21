@@ -8,6 +8,8 @@ manuscript: true
 School of Mathematical and Statistical Sciences, Clemson University  
 [arXiv:2611.10437v1](https://arxiv.org/abs/2611.10437v1) · [Preprint PDF](/papers/bulgarian-solitaire.pdf)
 
+[Explore the Necklace Lab](/research/bulgarian-solitaire/necklace-lab/) · Follow five cards, then see why different necklaces can give the same cycle lengths.
+
 ## Follow one orbit
 
 Start with five cards in stacks of heights **3, 1, 1**. After three moves the heights return. Choose **T₂** and advance three moves to see which letters occupy the original positions. It takes fifteen moves for all five letters to return together.

@@ -1,0 +1,53 @@
+<figure class="nf nf-eight">
+  <div class="nf-duo">
+    {{- range $i, $pattern := slice "1100" "1010" }}
+    <div>
+      <strong>{{ if eq $i 0 }}Adjacent{{ else }}Alternating{{ end }}</strong>
+      <svg viewBox="0 0 354 171" role="img" aria-label="{{ if eq $i 0 }}Stacks of heights 4, 3, 1. Slots one and two are full.{{ else }}Stacks of heights 4, 2, 2. Slots one and three are full.{{ end }} The four slots form a ring, starting at the top and reading clockwise.">
+        <defs>
+          <linearGradient id="nf-stone-{{ $i }}" x2=".4" y2="1">
+            <stop stop-color="#f5fafb"/><stop offset="1" stop-color="#c2d0d9"/>
+          </linearGradient>
+          <linearGradient id="nf-emerald-{{ $i }}" x2=".35" y2="1">
+            <stop stop-color="#1b928d"/><stop offset="1" stop-color="#005c61"/>
+          </linearGradient>
+          <g id="nf-base-{{ $i }}">
+            <rect y="3" width="32" height="31" rx="5" fill="#718698"/>
+            <rect width="32" height="31" rx="5" stroke="#9aafbe" fill="url(#nf-stone-{{ $i }})"/>
+          </g>
+        </defs>
+        <g transform="translate(5 12)">
+          <use href="#nf-base-{{ $i }}" y="38"/><use href="#nf-base-{{ $i }}" y="76"/><use href="#nf-base-{{ $i }}" y="114"/>
+          <use href="#nf-base-{{ $i }}" x="38" y="76"/><use href="#nf-base-{{ $i }}" x="38" y="114"/><use href="#nf-base-{{ $i }}" x="76" y="114"/>
+          {{- range $j, $bead := split $pattern "" }}
+          <g transform="translate({{ mul 38 $j }} {{ mul 38 $j }})">
+            {{- if eq $bead "1" }}
+            <rect y="3" width="32" height="31" rx="5" fill="#003d43"/>
+            <rect width="32" height="31" rx="5" fill="url(#nf-emerald-{{ $i }})"/>
+            {{- else }}
+            <rect width="32" height="31" rx="5" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1.5" fill="none"/>
+            {{- end }}
+            <text x="16" y="21" fill="{{ if eq $bead "1" }}white{{ else }}var(--foreground){{ end }}">{{ add $j 1 }}</text>
+          </g>
+          {{- end }}
+        </g>
+        <path d="M169 86h21m-7-7 7 7-7 7" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="275" cy="86" r="54" stroke="var(--muted)" stroke-width="2" fill="none"/>
+        {{- range $j, $bead := split $pattern "" }}
+        <g transform="translate(275 86) rotate({{ mul 90 $j }}) translate(0 -54) rotate({{ mul -90 $j }})">
+          {{- if eq $bead "1" }}
+          <circle cy="3" r="17" fill="#003d43"/>
+          <circle r="17" fill="url(#nf-emerald-{{ $i }})"/>
+          {{- else }}
+          <circle r="16" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.6"/>
+          {{- end }}
+          <text y="5.5" fill="{{ if eq $bead "1" }}white{{ else }}var(--foreground){{ end }}">{{ add $j 1 }}</text>
+        </g>
+        {{- end }}
+      </svg>
+      <span class="nf-height">Heights {{ if eq $i 0 }}4, 3, 1{{ else }}4, 2, 2{{ end }}</span>
+    </div>
+    {{- end }}
+  </div>
+  <figcaption>The six gray cards make the staircase. Match the numbered positions on its edge to the beads, starting at the top and moving clockwise.</figcaption>
+</figure>

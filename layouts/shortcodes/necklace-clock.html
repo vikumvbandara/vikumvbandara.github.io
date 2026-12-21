@@ -1,0 +1,27 @@
+<figure class="nf nf-clock">
+  <div class="nf-duo">
+    {{- range $i, $count := slice 10 5 }}
+    <div>
+      <strong>{{ if eq $i 0 }}Off-center chord{{ else }}Diameter{{ end }}</strong>
+      <svg viewBox="-116 -116 232 232" role="img" aria-label="{{ if eq $i 0 }}Orange chord from 0 to 4, with nine other positions in teal.{{ else }}Orange diameter from 0 to 5, with four other positions in purple.{{ end }}">
+        <circle r="84" fill="none" stroke="var(--muted)" stroke-width="1" opacity=".55"/>
+        {{- $end := cond (eq $i 0) "49.375 67.957" "0 84" }}
+        {{- range $turn := seq 1 (sub $count 1) }}
+        <path d="M0 -84 L{{ $end }}" transform="rotate({{ mul 36 $turn }})" stroke="{{ if eq $i 0 }}var(--nf-teal){{ else }}var(--nf-purple){{ end }}" stroke-width="2" opacity=".78"/>
+        {{- end }}
+        <path d="M0 -84 L{{ $end }}" stroke="var(--surface)" stroke-width="7"/>
+        <path d="M0 -84 L{{ $end }}" stroke="var(--nf-gold)" stroke-width="4.8"/>
+        {{- range $j := seq 0 9 }}
+        <g transform="rotate({{ mul 36 $j }})">
+          {{- $selected := or (eq $j 0) (eq $j (add 4 $i)) }}
+          <circle cy="-84" r="{{ if $selected }}6{{ else }}4.1{{ end }}" fill="{{ if $selected }}var(--nf-gold){{ else }}var(--foreground){{ end }}"/>
+          <text transform="translate(0 -103) rotate({{ mul -36 $j }})" y="5.4" fill="{{ if $selected }}var(--nf-gold){{ else }}var(--foreground){{ end }}">{{ $j }}</text>
+        </g>
+        {{- end }}
+      </svg>
+      <span class="nf-height">{{ $count }} positions</span>
+    </div>
+    {{- end }}
+  </div>
+  <figcaption>The orange line shows one card. The other lines show every position it visits when you check once per sweep.</figcaption>
+</figure>

@@ -1,0 +1,47 @@
+/* Necklace Lab keeps the personal site's navigation and contrast settings. */
+#main { max-width: 970px; margin-inline: auto; }
+#main > h1 { margin-bottom: .55em; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.055em; }
+#main > p, #main > ul, .nl-math, #main > noscript {
+  font: 17px/1.68 system-ui, sans-serif;
+  max-width: 77ch;
+}
+#main > h2 { font-size: clamp(18px, 2.5vw, 24px); letter-spacing: -.03em; }
+#main > ul { padding-left: 1.2em; }
+#main li + li { margin-top: .45em; }
+#main .nf li { margin-top: 0; }
+.nl-jump { display: flex; gap: 7px 22px; flex-wrap: wrap; font-size: 14px; }
+.nl-intro { font: 500 clamp(20px, 2.5vw, 27px)/1.4 Georgia, serif; margin: 26px 0 16px; }
+.nl-cover { margin: 0 0 36px; }
+#main .nl-cover img { width: 100%; border-radius: 9px; margin: 0; }
+.nl-cover figcaption { color: var(--muted); font: 14px/1.55 system-ui,sans-serif; margin-top: 9px; }
+#nl-frame { display: block; width: 100%; border: 0; border-radius: 10px; color-scheme: light; background: #fbf8f0; }
+#main .nl-out { font-size: 14px; margin-top: 9px; }
+#main .nl-sum { font: 16px/1.9 ui-monospace, monospace; background: var(--surface); padding: .9em 1em; border-left: 3px solid var(--link); }
+.nl-sum span { display: inline-block; min-width: 12ch; }
+.nl-math { border-block-start: 1px solid var(--rule); padding-block: .75em; }
+.nl-math:last-of-type { border-block-end: 1px solid var(--rule); }
+.nl-math summary { color: var(--link); cursor: pointer; font-weight: 600; }
+.nl-math[open] summary { margin-bottom: .9em; }
+.nl-math p:last-child { margin-bottom: 0; }
+.nl-equation { font: italic 20px/1.6 Georgia, serif; margin-inline: 1.2em; }
+@media (max-width: 630px) {
+  #main > p, #main > ul, .nl-math { font-size: 16px; }
+  .nl-jump { font-size: 13px; gap: 5px 14px; }
+  #main .nl-sum { font-size: 14px; line-height: 1.75; }
+  .nl-sum span { display: block; font-weight: bold; }
+  .nl-sum span + span { margin-top: 6px; }
+}
+@media print {
+  .nl-jump, #nl-frame, .nl-out { display: none; }
+  .nf, .nl-cover, .nl-math { break-inside: avoid; }
+}
+.nl-scene { margin: 22px 0; }
+.nl-stage { border-radius: 10px; background: #092633; overflow: hidden; }
+#main .nl-stage img, .nl-stage canvas { display: block; margin: 0; width: 100%; height: auto; }
+.nl-controls:not([hidden]), .nl-controls div, .nl-controls label { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nl-controls { padding-block: 15px; justify-content: space-between; }
+.nl-controls output, .nl-controls label { font: 600 14px system-ui,sans-serif; }
+.nl-controls button { cursor: pointer; background: var(--surface); color: var(--foreground); font: 600 14px system-ui,sans-serif; border: 1px solid var(--rule); border-radius: 6px; min-height: 40px; padding: 6px 12px; }
+.nl-controls button:hover { border-color: var(--link); }
+.nl-scene figcaption { color: var(--muted); font: 14px/1.55 system-ui,sans-serif; padding-top: 8px; }
+@media(max-width:500px){.nl-controls button{padding: 6px 8px; font-size:13px}.nl-controls div{gap:5px}}

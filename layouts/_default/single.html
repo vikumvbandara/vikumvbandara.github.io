@@ -17,6 +17,11 @@
     } catch (error) { /* The page also works when storage is unavailable. */ }
   </script>
   <link rel="stylesheet" href="{{ "css/vikum-about.css?v=4" | relURL }}">
+  {{ if .Params.necklace }}
+  <link rel="stylesheet" href="{{ "css/necklace.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "css/necklace-figures.css" | relURL }}">
+  <script src="{{ "js/necklace.js" | relURL }}" defer></script>
+  {{ end }}
   {{ if .Params.poem }}<link rel="stylesheet" href="{{ "css/poem.css?v=4" | relURL }}">{{ end }}
   {{ if .Params.manuscript }}<link rel="stylesheet" href="{{ "css/research.css?v=2" | relURL }}">{{ end }}
   {{ if .Params.pinball }}
